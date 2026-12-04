@@ -47,6 +47,8 @@ El proyecto utiliza el Worker existente `multiweb-lab`, con fecha de compatibili
 
 Para Workers Builds, verifica que el directorio raíz sea el repositorio y que la orden de compilación sea `npm run build`. Mantén las órdenes de despliegue y preview de la integración existente. La configuración de Workers Builds vive en Cloudflare y es distinta de la compilación local configurada en Wrangler. Revisa el preview, la respuesta 404 y la rama de producción antes de integrar los cambios. [Configuración de Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [Activos estáticos](https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/)
 
+Workers Builds usa `npx wrangler preview` para la rama de desarrollo. Este comando requiere el bloque `previews` de Wrangler. El bloque está vacío porque Build Toolkit sirve archivos estáticos y no necesita recursos de Cloudflare específicos de la vista previa. [Configuración de Workers Previews](https://developers.cloudflare.com/workers/previews/configuration/#wrangler-configuration-file)
+
 ## Indexación y monetización
 
 El build genera páginas con `noindex` mientras no haya un origen HTTPS en `SITE_URL`. Al configurar ese valor para producción se generan las URL canónicas, las etiquetas sociales y el sitemap anunciado en `robots.txt`. Cloudflare Workers Builds conserva `noindex` en ramas distintas de `main`, incluso si reciben la variable. Una URL real se confirma antes de solicitar indexación.
