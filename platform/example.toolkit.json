@@ -1,0 +1,17 @@
+{
+  "slug": "sample-toolkit",
+  "workerName": "multiweb-sample-toolkit",
+  "name": "Sample Toolkit",
+  "language": "en",
+  "accent": "#137567",
+  "content": "demo",
+  "description": "Plan material quantities from measured area, allowance and package coverage using a local tool.",
+  "origin": null,
+  "operator": null,
+  "contactEmail": null,
+  "storageSuffix": "toolkit",
+  "categories": [{ "id": "planning", "title": "Project planning" }],
+  "tools": [{ "slug": "waste-estimator", "category": "planning", "name": "Package and waste estimator", "description": "Calculate order quantities from a measured area, an extra allowance and the coverage in a package." }],
+  "adsense": { "publisher": null, "sellerVerification": false },
+  "consent": { "mode": "off" }
+}
