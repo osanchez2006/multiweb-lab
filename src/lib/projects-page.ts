@@ -1,19 +1,14 @@
 import { toolPath } from '../content/catalog.ts';
 import { downloadFile } from './download.ts';
 import { estimate, quantityText } from './estimate.ts';
+import { mountShopping } from './shopping-page.ts';
+import { ui } from './ui.ts';
 import {
   addZone, browserProjects, changeProject, createProject, duplicateProject, findProject, importProject,
   MAX_BACKUP_BYTES, PROJECT_KEY, projectBackup, ProjectError, renameProject, type Project, type ProjectDraft,
 } from './projects.ts';
 import type { Currency } from './tools.ts';
 import type { UnitSystem } from './units.ts';
-
-export function ui<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, classes?: string): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
-  if (classes) node.className = classes;
-  return node;
-}
 
 export function mountProjects(root: HTMLElement) {
   const store = browserProjects();
@@ -90,6 +85,7 @@ export function mountProjects(root: HTMLElement) {
         row.append(summary, actions);
         return row;
       }));
+      shopping.render(project);
       if (focus) heading.focus();
     } catch (problem) {
       selected = undefined;
@@ -105,7 +101,7 @@ export function mountProjects(root: HTMLElement) {
     notify(message);
   }
 
-  function mutate(message: string, action: (project: Project) => void): boolean {
+  function mutate(message: string, action: (project: Project) => void, showProblem = showError): boolean {
     if (!selected) return false;
     try {
       const id = selected.id;
@@ -113,7 +109,7 @@ export function mountProjects(root: HTMLElement) {
       render();
       notify(message);
       return true;
-    } catch (problem) { showError(problem); return false; }
+    } catch (problem) { showProblem(problem); return false; }
   }
 
   function openDialog(project?: Project) {
@@ -191,5 +187,6 @@ export function mountProjects(root: HTMLElement) {
   });
   window.addEventListener('hashchange', () => render(true));
   window.addEventListener('storage', (event) => { if (event.key === PROJECT_KEY || event.key === null) render(); });
+  const shopping = mountShopping(get('project-shopping'), mutate);
   render();
 }

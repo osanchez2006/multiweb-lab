@@ -1,6 +1,7 @@
 ---
 import '../styles/site.css';
 import BrandMark from '../components/BrandMark.astro';
+import { publishedContact } from '../lib/commercial';
 
 interface Props {
   title: string;
@@ -11,6 +12,7 @@ interface Props {
 const { title, description, noindex = false } = Astro.props;
 const canonical = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const documentTitle = `${title} | Build Toolkit`;
+const contact = publishedContact(Astro.site?.href, process.env.SITE_CONTACT_EMAIL);
 ---
 <!doctype html>
 <html lang="en">
@@ -35,6 +37,7 @@ const documentTitle = `${title} | Build Toolkit`;
         <a class="brand" href="/" aria-label="Build Toolkit home"><BrandMark />Build Toolkit</a>
         <nav aria-label="Main navigation">
           <a href="/#calculators">Calculators</a>
+          <a href="/projects/" aria-current={Astro.url.pathname === '/projects/' ? 'page' : undefined}>My Projects</a>
           <a href="/how-it-works/">How it works</a>
         </nav>
       </div>
@@ -46,8 +49,11 @@ const documentTitle = `${title} | Build Toolkit`;
       <div class="shell footer-inner">
         <span class="footer-brand"><BrandMark monochrome />Build Toolkit</span>
         <nav aria-label="Footer navigation">
+          <a href="/about/">About</a>
           <a href="/how-it-works/">Method and assumptions</a>
           <a href="/privacy/">Privacy</a>
+          <a href="/limitations/">Terms and limitations</a>
+          {contact && <a href="/contact/">Contact</a>}
         </nav>
       </div>
     </footer>

@@ -1,5 +1,6 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
+import ProjectShopping from '../../components/ProjectShopping.astro';
 import { currencies } from '../../lib/tools';
 ---
 <SiteLayout title="My Projects" description="Save and organise Build Toolkit estimates by room, revisit your measurements and download project backups from your browser." noindex>
@@ -47,6 +48,7 @@ import { currencies } from '../../lib/tools';
         <ul class="project-list" data-estimate-list></ul>
         <a href="/#calculators">Browse calculators</a>
       </section>
+      <ProjectShopping />
     </section>
     <dialog class="project-dialog" data-project-dialog aria-labelledby="project-dialog-title">
       <h2 id="project-dialog-title" data-project-dialog-title>New project</h2>

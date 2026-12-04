@@ -1,0 +1,47 @@
+---
+import { authorizedAds, type AdPlacement } from '../lib/commercial';
+
+interface Props { placement: AdPlacement }
+const { placement } = Astro.props;
+const config = authorizedAds(Astro.site?.href, process.env);
+const slot = config?.slots[placement];
+const slotId = `sponsored-${placement}`;
+---
+{config && slot && (
+  <>
+    <aside class="sponsored-slot shell" id={slotId} aria-label="Advertisement" hidden></aside>
+    <script define:vars={{ slotId, slot, publisher: config.publisher, origin: config.origin }}>
+      if (location.origin === origin) {
+        const container = document.getElementById(slotId);
+        window.addEventListener('buildtoolkit:ads-consent', (event) => {
+          if (event.detail?.granted !== true) {
+            container.hidden = true;
+            container.replaceChildren();
+            return;
+          }
+          if (!container.hidden) return;
+          const label = document.createElement('span');
+          label.textContent = 'Advertisement';
+          const ad = document.createElement('ins');
+          ad.className = 'adsbygoogle';
+          ad.dataset.adClient = publisher;
+          ad.dataset.adSlot = slot;
+          ad.dataset.adFormat = 'auto';
+          ad.dataset.fullWidthResponsive = 'true';
+          container.append(label, ad);
+          container.hidden = false;
+          if (!document.querySelector('[data-buildtoolkit-ads]')) {
+            const loader = document.createElement('script');
+            loader.async = true;
+            loader.crossOrigin = 'anonymous';
+            loader.dataset.buildtoolkitAds = '';
+            loader.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + publisher;
+            loader.addEventListener('error', () => { container.hidden = true; container.replaceChildren(); }, { once: true });
+            document.head.append(loader);
+          }
+          (window.adsbygoogle ??= []).push({});
+        });
+      }
+    </script>
+  </>
+)}

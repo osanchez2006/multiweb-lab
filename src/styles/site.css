@@ -152,6 +152,9 @@ h3 { font-size: 1.12rem; letter-spacing: -.01em; }
   list-style: none;
 }
 .home-directory .tool-cards { margin-top: 1.6rem; }
+.directory-filters { max-width: 39rem; margin-top: 1.3rem; }
+.directory-filters input { border: 1px solid var(--steel); font: inherit; }
+.tool-card-copy small { color: var(--steel); font-size: .79rem; }
 .tool-card {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -294,6 +297,22 @@ fieldset { min-width: 0; margin: 0; border: 0; padding: 0; }
   min-width: 0;
   width: 100%;
   font: inherit;
+}
+.project-shopping h2 { display: flex; align-items: center; gap: .45rem; }
+.shopping-heading { display: grid; grid-template-columns: minmax(0, 1fr) max-content auto; align-items: center; gap: .55rem; }
+.shopping-heading input { accent-color: var(--graphite); width: 1.25rem; height: 1.25rem; }
+.shopping-quantity, .shopping-totals { font-family: var(--mono); }
+.shopping-item .project-meta { margin-block: .25rem; }
+.print-project { display: none; }
+.sponsored-slot { margin-block: 3rem; min-block-size: 15rem; }
+.sponsored-slot > span { display: block; color: var(--steel); font-size: .85rem; }
+.sponsored-slot .adsbygoogle { display: block; min-block-size: 13rem; }
+@media print {
+  body:has(.project-shopping) :is(.site-header, .site-footer, .skip-link, .projects-page > :not([data-project-detail]),
+    [data-project-detail] > :not(.project-shopping), .shopping-controls, .shopping-heading input, .project-shopping dialog) { display: none !important; }
+  .projects-page, .project-panel, .project-shopping { margin: 0; padding: 0; border: 0; }
+  .print-project { display: block; }
+  .shopping-item, .shopping-totals { break-inside: avoid; }
 }
 
 .estimate-panel { background: var(--graphite); color: var(--white); }

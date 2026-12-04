@@ -1,4 +1,5 @@
 import { estimate } from './estimate.ts';
+import { estimatedMaterials, type ManualMaterial, type PurchaseEdit } from './shopping.ts';
 import { currencies, slugs, tools, type Currency, type Field, type Slug, type Values } from './tools.ts';
 import type { UnitSystem } from './units.ts';
 
@@ -21,6 +22,7 @@ export type SavedEstimate = {
 export type Project = {
   id: string; name: string; currency: Currency; units: UnitSystem; notes: string;
   zones: Zone[]; estimates: SavedEstimate[]; createdAt: string; updatedAt: string;
+  manualMaterials: ManualMaterial[]; purchaseEdits: PurchaseEdit[];
 };
 export type ProjectDraft = Pick<Project, 'name' | 'currency' | 'units' | 'notes'>;
 export type EstimateDraft = Pick<SavedEstimate, 'name' | 'zoneId' | 'tool' | 'units' | 'currency'> & { values: Values };
@@ -110,10 +112,42 @@ function parseProject(input: unknown): Project {
   const estimates = uniqueList(data.estimates, MAX_ESTIMATES, parseSavedEstimate);
   const zoneIds = new Set(zones.map(({ id }) => id));
   if (estimates.some(({ zoneId }) => zoneId !== null && !zoneIds.has(zoneId))) return invalid();
+  const manualMaterials = uniqueList(data.manualMaterials === undefined ? [] : data.manualMaterials, 100, parseManualMaterial);
+  if (manualMaterials.some(({ zoneId }) => zoneId !== null && !zoneIds.has(zoneId))) return invalid();
+  const edits = uniqueList(data.purchaseEdits === undefined ? [] : data.purchaseEdits, 240, parsePurchaseEdit);
+  const materialIds = edits.length ? new Set(estimatedMaterials({ estimates }).map(({ id }) => id)) : new Set<string>();
   return {
     id: verifyId(data.id), name: name(data.name), currency: choice(data.currency, currencies),
     units: choice(data.units, ['metric', 'imperial']), notes: notes(data.notes), zones, estimates,
+    manualMaterials, purchaseEdits: edits.filter(({ id }) => materialIds.has(id)),
     createdAt: timestamp(data.createdAt), updatedAt: timestamp(data.updatedAt),
+  };
+}
+
+function numberInRange(input: unknown, min: number, max: number): number {
+  if (typeof input !== 'number' || !Number.isFinite(input) || input < min || input > max) return invalid();
+  return input;
+}
+
+function parseManualMaterial(input: unknown): ManualMaterial {
+  const data = record(input);
+  if (typeof data.unit !== 'string' || !data.unit.trim() || data.unit.length > 32 || typeof data.bought !== 'boolean') return invalid();
+  return {
+    id: verifyId(data.id), name: name(data.name), zoneId: data.zoneId === null ? null : verifyId(data.zoneId),
+    quantity: numberInRange(data.quantity, 0.001, 1_000_000), unit: data.unit.trim(),
+    currency: choice(data.currency, currencies), price: data.price === null ? null : numberInRange(data.price, 0, 1_000_000),
+    bought: data.bought,
+  };
+}
+
+function parsePurchaseEdit(input: unknown): PurchaseEdit {
+  const data = record(input);
+  if (typeof data.id !== 'string' || !/^[\da-z:/e.+-]{45,180}$/i.test(data.id) ||
+    typeof data.productCode !== 'string' || data.productCode.length > 80 || typeof data.bought !== 'boolean') return invalid();
+  return {
+    id: data.id, productCode: data.productCode.trim(),
+    price: data.price === null ? null : numberInRange(data.price, 0, 1_000_000),
+    bought: data.bought,
   };
 }
 
@@ -154,7 +188,7 @@ export class ProjectStore {
   update<T>(change: (projects: Project[]) => T): T {
     const data = this.read();
     const result = change(data.projects);
-    uniqueList(data.projects, MAX_PROJECTS, parseProject);
+    data.projects = uniqueList(data.projects, MAX_PROJECTS, parseProject);
     const text = JSON.stringify(data);
     if (new TextEncoder().encode(text).length > MAX_STORAGE_BYTES) {
       throw new ProjectError('Project storage is full. Export a backup and free some space.');
@@ -202,8 +236,14 @@ export function duplicateProject(projects: Project[], original: Project, suffix 
   const copy = createProject(projects, { ...original, name: original.name.slice(0, MAX_NAME - suffix.length) + suffix });
   const remap = new Map(original.zones.map(({ id }) => [id, crypto.randomUUID()]));
   copy.zones = original.zones.map((zone) => ({ ...zone, id: remap.get(zone.id)! }));
+  const estimateIds = new Map(original.estimates.map(({ id }) => [id, crypto.randomUUID()]));
+  const mapZone = (id: string | null) => id === null ? null : remap.get(id)!;
   copy.estimates = original.estimates.map((saved) =>
-    ({ ...saved, values: { ...saved.values }, id: crypto.randomUUID(), zoneId: saved.zoneId === null ? null : remap.get(saved.zoneId)! }));
+    ({ ...saved, values: { ...saved.values }, id: estimateIds.get(saved.id)!, zoneId: mapZone(saved.zoneId) }));
+  copy.manualMaterials = original.manualMaterials.map((material) =>
+    ({ ...material, id: crypto.randomUUID(), zoneId: mapZone(material.zoneId) }));
+  copy.purchaseEdits = original.purchaseEdits.map((edit) =>
+    ({ ...edit, id: estimateIds.get(edit.id.slice(0, 36))! + edit.id.slice(36) }));
   return copy;
 }
 
@@ -243,4 +283,39 @@ export function storeEstimate(project: Project, draft: EstimateDraft, estimateId
   if (prior) project.estimates[index] = saved;
   else project.estimates.push(saved);
   return saved;
+}
+
+export function saveManualMaterial(project: Project, input: Omit<ManualMaterial, 'id' | 'bought'>, id?: string) {
+  const prior = id ? project.manualMaterials.find((line) => line.id === id) : undefined;
+  if (id && !prior) throw new ProjectError('This material is no longer available.');
+  if (!prior && project.manualMaterials.length >= 100) throw new ProjectError('This project already has 100 manual materials.');
+  const entry = parseManualMaterial({ ...input, id: prior?.id ?? crypto.randomUUID(), bought: prior?.bought ?? false });
+  if (prior) Object.assign(prior, entry);
+  else project.manualMaterials.push(entry);
+}
+
+export function savePurchaseEdit(project: Project, input: PurchaseEdit) {
+  const line = estimatedMaterials(project).find(({ id }) => id === input.id);
+  if (!line) throw new ProjectError('This material is no longer available.');
+  const entry = parsePurchaseEdit(input);
+  if (entry.price !== null && entry.price * line.purchase.packs > Number.MAX_SAFE_INTEGER / 100) {
+    throw new ProjectError('The price and quantity give a cost above the supported range.');
+  }
+  const index = project.purchaseEdits.findIndex(({ id }) => id === entry.id);
+  if (index >= 0) project.purchaseEdits[index] = entry;
+  else project.purchaseEdits.push(entry);
+}
+
+export function setPurchased(project: Project, ids: readonly string[], bought: boolean) {
+  const selected = new Set(ids);
+  const edits = new Map(project.purchaseEdits.map((edit) => [edit.id, edit]));
+  for (const { id } of estimatedMaterials(project)) {
+    if (!selected.has(id)) continue;
+    const prior = edits.get(id);
+    edits.set(id, { id, productCode: prior?.productCode ?? '', price: prior?.price ?? null, bought });
+  }
+  project.purchaseEdits = [...edits.values()];
+  for (const material of project.manualMaterials) {
+    if (selected.has(material.id)) material.bought = bought;
+  }
 }

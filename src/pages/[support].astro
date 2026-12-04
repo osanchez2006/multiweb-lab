@@ -1,0 +1,18 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { publishedContact } from '../lib/commercial';
+
+export function getStaticPaths() {
+  const address = publishedContact(import.meta.env.SITE, process.env.SITE_CONTACT_EMAIL);
+  return address ? [{ params: { support: 'contact' }, props: { address } }] : [];
+}
+const { address } = Astro.props;
+---
+<SiteLayout title="Contact Build Toolkit" description="Contact Build Toolkit about a calculator, a documentation issue or an accessibility problem.">
+  <article class="shell info-page">
+    <h1>Contact</h1>
+    <div class="reading">
+      <p>For a calculator, documentation or accessibility issue, email <a href={`mailto:${address}`}>{address}</a>. Include the page address and a brief description. Use sample values when measurements or pricing are private.</p>
+    </div>
+  </article>
+</SiteLayout>

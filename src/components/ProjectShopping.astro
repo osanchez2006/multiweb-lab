@@ -1,0 +1,76 @@
+---
+import ToolkitIcon from './ToolkitIcon.astro';
+import { currencies } from '../lib/tools';
+---
+<section class="project-section project-shopping" aria-labelledby="project-shopping-title" data-project-shopping>
+  <h2 id="project-shopping-title" tabindex="-1"><ToolkitIcon kind="shopping-list" />Project shopping list</h2>
+  <p class="print-project" data-shopping-print-name></p>
+  <p>Add the same product reference to matching estimates to combine their already rounded quantities. Order increments and packaging can differ by supplier.</p>
+  <div class="project-toolbar shopping-controls">
+    <button class="button button-primary" type="button" data-shopping-add>Add material</button>
+    <button class="button button-quiet" type="button" data-shopping-download>Export shopping CSV</button>
+    <button class="button button-quiet" type="button" data-shopping-print>Print shopping list</button>
+  </div>
+  <div class="shopping-controls fields">
+    <div class="field">
+      <label for="shopping-zone">Shopping list zone</label>
+      <select id="shopping-zone" data-shopping-zone></select>
+    </div>
+    <div class="field">
+      <label for="shopping-status">Purchase status</label>
+      <select id="shopping-status" data-shopping-status>
+        <option value="all">All materials</option>
+        <option value="pending">Pending only</option>
+      </select>
+    </div>
+  </div>
+  <p class="print-project" data-shopping-scope></p>
+  <p data-shopping-empty>No materials in this view.</p>
+  <ul class="project-list shopping-rows" data-shopping-rows></ul>
+  <ul class="project-list shopping-totals" data-shopping-totals aria-label="Estimated costs by currency"></ul>
+  <dialog class="project-dialog" data-shopping-dialog aria-labelledby="edit-shopping-title">
+    <h2 id="edit-shopping-title" data-shopping-title>Add material</h2>
+    <form data-shopping-form>
+      <div class="field" data-manual-only>
+        <label for="material-name">Material name</label>
+        <input id="material-name" name="name" maxlength="80" required />
+      </div>
+      <div class="fields" data-manual-only>
+        <div class="field">
+          <label for="material-quantity">Quantity</label>
+          <input id="material-quantity" name="quantity" type="number" min=".001" max="1000000" step="any" required />
+        </div>
+        <div class="field">
+          <label for="material-unit">Purchase unit</label>
+          <input id="material-unit" name="unit" maxlength="32" required />
+        </div>
+      </div>
+      <div class="fields" data-manual-only>
+        <div class="field">
+          <label for="material-zone">Material zone</label>
+          <select id="material-zone" name="zone"></select>
+        </div>
+        <div class="field">
+          <label for="material-currency">Material currency</label>
+          <select id="material-currency" name="currency">
+            {currencies.map((currency) => <option value={currency}>{currency}</option>)}
+          </select>
+        </div>
+      </div>
+      <div class="field" data-estimated-only>
+        <label for="material-product">Product reference (optional)</label>
+        <input id="material-product" name="product" maxlength="80" aria-describedby="product-help" />
+        <small id="product-help">Use the same supplier and product code only for the exact same item.</small>
+      </div>
+      <div class="field">
+        <label for="material-price" data-shopping-price-label>Price per purchase unit (optional)</label>
+        <input id="material-price" name="price" type="number" min="0" max="1000000" step="any" inputmode="decimal" />
+      </div>
+      <p class="form-error" data-shopping-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button class="button button-primary" type="submit">Save material</button>
+        <button class="button button-quiet" type="button" data-shopping-cancel>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+</section>
