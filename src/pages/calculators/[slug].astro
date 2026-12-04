@@ -1,0 +1,46 @@
+---
+import Calculator from '../../components/Calculator.astro';
+import ToolCards from '../../components/ToolCards.astro';
+import { catalog } from '../../content/catalog';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { slugs, tools, type Slug } from '../../lib/tools';
+
+export function getStaticPaths() {
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+const slug = Astro.params.slug as Slug;
+const copy = catalog[slug];
+const title = tools[slug].name;
+---
+<SiteLayout title={title} description={copy.description}>
+  <div class="shell tool-page">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="/#calculators">Calculators</a> <span aria-hidden="true">/</span> <span aria-current="page">{copy.material}</span></nav>
+    <header class="tool-intro">
+      <h1>{title}</h1>
+      <p class="lede">{copy.intro}</p>
+    </header>
+    <Calculator slug={slug} />
+    <article class="method">
+      <div class="reading">
+        <h2>How to calculate {copy.material.toLowerCase()}</h2>
+        <p>{copy.formula}</p>
+        <div class="example">
+          <h3>Worked example</h3>
+          <p>{copy.example}</p>
+        </div>
+        <h2>Common questions</h2>
+        {copy.questions.map(([question, answer]) => (
+          <details>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
+    </article>
+    <section class="related" aria-labelledby="related-title">
+      <h2 id="related-title">Other calculators</h2>
+      <ToolCards exclude={slug} />
+    </section>
+  </div>
+</SiteLayout>

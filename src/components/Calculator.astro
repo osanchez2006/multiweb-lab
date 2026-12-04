@@ -1,0 +1,276 @@
+---
+import { catalog } from '../content/catalog';
+import { estimate, metricText, packageDetail, quantityText } from '../lib/estimate';
+import { currencies, defaultValues, tools, type Field, type Slug } from '../lib/tools';
+import { inputNumber, unitLabel } from '../lib/units';
+
+interface Props { slug: Slug }
+const { slug } = Astro.props;
+const { surface, product } = catalog[slug];
+const groups: Field[][] = tools[slug].fields;
+const initial = estimate(slug, defaultValues(slug), 'EUR');
+---
+<div class="calculator-grid" data-calculator={slug}>
+  <form class="calculator-form" autocomplete="off">
+    <fieldset class="calculator-controls" disabled>
+      <legend class="sr-only">Estimate inputs</legend>
+      <div class="settings">
+        <div class="field">
+          <label for="units">Units</label>
+          <select id="units" data-units>
+            <option value="metric">Metric</option>
+            <option value="imperial">Imperial (US)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="currency">Currency</label>
+          <select id="currency" data-currency>
+            {currencies.map((currency) => <option value={currency}>{currency}</option>)}
+          </select>
+        </div>
+      </div>
+      {groups.map((fields, groupIndex) => (
+        <fieldset class="field-group">
+          <legend>{groupIndex === 0 ? surface : product}</legend>
+          <div class="fields">
+            {fields.map((field) => (
+              <div class="field">
+                <label for={field.id}>
+                  {field.label}
+                  {field.optional && <span class="optional"> (optional)</span>}
+                </label>
+                <div class="input-shell">
+                  <input
+                    id={field.id}
+                    type="number"
+                    inputmode={field.integer ? 'numeric' : 'decimal'}
+                    min={inputNumber(field.min, field.dimension, 'metric')}
+                    max={inputNumber(field.max, field.dimension, 'metric')}
+                    step={field.integer ? '1' : 'any'}
+                    required={!field.optional}
+                    value={field.initial === undefined ? undefined : inputNumber(field.initial, field.dimension, 'metric')}
+                    aria-describedby={[field.price || unitLabel(field.dimension, 'metric') ? `${field.id}-unit` : '', field.help ? `${field.id}-help` : ''].filter(Boolean).join(' ') || undefined}
+                    data-field={field.id}
+                  />
+                  <span class="input-unit" id={`${field.id}-unit`} data-unit-for={field.id}>{field.price ? 'EUR' : unitLabel(field.dimension, 'metric')}</span>
+                </div>
+                {field.help && <small id={`${field.id}-help`}>{field.help}</small>}
+              </div>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <p class="form-error" id="estimate-error" data-error hidden></p>
+      <div class="form-actions">
+        <button class="button button-primary" type="submit">Update estimate</button>
+        <button class="button button-quiet" type="reset">Reset example</button>
+      </div>
+    </fieldset>
+    <noscript><p class="notice">Enable JavaScript to calculate with your own measurements and download a CSV. The sample estimate and method are shown on this page.</p></noscript>
+  </form>
+
+  <aside class="estimate-panel" aria-labelledby="estimate-heading">
+    <h2 id="estimate-heading">Your estimate</h2>
+    <p class="sr-only" role="status" data-announcement></p>
+    <p data-stale hidden class="stale-note">Update the estimate to see the new material quantities and shopping list.</p>
+    <div data-results>
+      <dl class="metrics">
+        {initial.metrics.map((metric, index) => (
+          <div>
+            <dt>{metric.label}</dt>
+            <dd data-metric={index}>{metricText(metric, 'metric')}</dd>
+          </div>
+        ))}
+      </dl>
+      <section class="shopping-list" aria-labelledby="shopping-heading">
+        <h3 id="shopping-heading">Shopping list</h3>
+        <ul data-purchases>
+          {initial.purchases.map((purchase) => (
+            <li class="purchase">
+              <strong>{purchase.item}</strong>
+              <strong class="purchase-quantity">{quantityText(purchase)}</strong>
+              <small>{packageDetail(purchase, 'metric')}</small>
+            </li>
+          ))}
+        </ul>
+        <div class="total-row">
+          <span>Estimated materials cost</span>
+          <strong data-cost>Add a price</strong>
+        </div>
+        <button class="button button-download" type="button" data-download disabled>Download CSV</button>
+      </section>
+    </div>
+  </aside>
+</div>
+
+<script>
+  import { shoppingCsv } from '../lib/csv';
+  import { estimate, InputError, metricText, moneyFormatter, packageDetail, quantityText } from '../lib/estimate';
+  import { defaultValues, tools, type Currency, type Field, type Slug } from '../lib/tools';
+  import { fromDisplay, inputNumber, unitLabel, type UnitSystem } from '../lib/units';
+
+  const calculator = document.querySelector<HTMLElement>('[data-calculator]');
+  if (calculator) {
+    const slug = calculator.dataset.calculator as Slug;
+    const groups: Field[][] = tools[slug].fields;
+    const fields = groups.flat();
+    const form = calculator.querySelector('form')!;
+    const controls = form.querySelector('fieldset')!;
+    const unitSelect = form.querySelector<HTMLSelectElement>('[data-units]')!;
+    const currencySelect = form.querySelector<HTMLSelectElement>('[data-currency]')!;
+    const error = form.querySelector<HTMLElement>('[data-error]')!;
+    const results = calculator.querySelector<HTMLElement>('[data-results]')!;
+    const stale = calculator.querySelector<HTMLElement>('[data-stale]')!;
+    const purchases = calculator.querySelector<HTMLElement>('[data-purchases]')!;
+    const cost = calculator.querySelector<HTMLElement>('[data-cost]')!;
+    const download = calculator.querySelector<HTMLButtonElement>('[data-download]')!;
+    const announcement = calculator.querySelector<HTMLElement>('[data-announcement]')!;
+    const inputs = new Map(Array.from(form.querySelectorAll<HTMLInputElement>('[data-field]'), (input) => [input.id, input]));
+    const inputUnits = new Map(Array.from(form.querySelectorAll<HTMLElement>('[data-unit-for]'), (label) => [label.dataset.unitFor, label]));
+    const metricOutputs = calculator.querySelectorAll<HTMLElement>('[data-metric]');
+    const descriptions = new Map(Array.from(inputs.values(), (input) => [input, input.getAttribute('aria-describedby')]));
+    const projected = new Map<string, { display: string; base: number }>();
+    let system: UnitSystem = 'metric';
+    let result: ReturnType<typeof estimate> | undefined;
+
+    function readValues() {
+      return Object.fromEntries(fields.map((field) => {
+        const input = inputs.get(field.id)!;
+        const cached = projected.get(field.id);
+        if (cached?.display === input.value) return [field.id, cached.base];
+        if (input.value === '') return [field.id, undefined];
+        const reading = input.valueAsNumber;
+        if (reading === Number(input.min)) return [field.id, field.min];
+        if (reading === Number(input.max)) return [field.id, field.max];
+        return [field.id, fromDisplay(reading, field.dimension, system)];
+      }));
+    }
+
+    function projectValues(values: ReturnType<typeof defaultValues>) {
+      for (const field of fields) {
+        const input = inputs.get(field.id)!;
+        const canonical = values[field.id];
+        input.min = inputNumber(field.min, field.dimension, system);
+        input.max = inputNumber(field.max, field.dimension, system);
+        input.value = canonical === undefined ? '' : inputNumber(canonical, field.dimension, system);
+        if (canonical === undefined) projected.delete(field.id);
+        else projected.set(field.id, { display: input.value, base: canonical });
+        inputUnits.get(field.id)!.textContent = field.price ? currencySelect.value : unitLabel(field.dimension, system);
+      }
+    }
+
+    function clearError() {
+      error.hidden = true;
+      const invalid = form.querySelector<HTMLInputElement>('[aria-invalid]');
+      if (!invalid) return;
+      invalid.removeAttribute('aria-invalid');
+      const description = descriptions.get(invalid);
+      if (description) invalid.setAttribute('aria-describedby', description);
+      else invalid.removeAttribute('aria-describedby');
+    }
+
+    function invalidate() {
+      clearError();
+      announcement.textContent = '';
+      result = undefined;
+      results.hidden = true;
+      stale.hidden = false;
+      download.disabled = true;
+    }
+
+    function recalculate(announce: boolean) {
+      clearError();
+      try {
+        result = estimate(slug, readValues(), currencySelect.value as Currency);
+      } catch (problem) {
+        if (!(problem instanceof InputError)) throw problem;
+        invalidate();
+        const input = inputs.get(problem.field)!;
+        const description = descriptions.get(input);
+        error.hidden = false;
+        error.textContent = problem.message;
+        input.setAttribute('aria-invalid', 'true');
+        input.setAttribute('aria-describedby', [description, error.id].filter(Boolean).join(' '));
+        if (announce) input.focus();
+        return;
+      }
+
+      const formatMoney = moneyFormatter(result.currency);
+      result.metrics.forEach((metric, index) => { metricOutputs[index].textContent = metricText(metric, system); });
+      purchases.replaceChildren(...result.purchases.map((purchase) => {
+        const row = document.createElement('li');
+        row.className = 'purchase';
+        const item = document.createElement('strong');
+        item.textContent = purchase.item;
+        const quantity = document.createElement('strong');
+        quantity.className = 'purchase-quantity';
+        quantity.textContent = quantityText(purchase);
+        const detail = document.createElement('small');
+        detail.textContent = packageDetail(purchase, system);
+        row.append(item, quantity, detail);
+        if (purchase.cost !== undefined) {
+          const itemCost = document.createElement('small');
+          itemCost.className = 'purchase-quantity';
+          itemCost.textContent = formatMoney.format(purchase.cost);
+          row.append(itemCost);
+        }
+        return row;
+      }));
+      cost.textContent = result.cost === undefined
+        ? (result.purchases.length > 1 ? 'Enter all prices' : 'Add a price')
+        : formatMoney.format(result.cost);
+      stale.hidden = true;
+      results.hidden = false;
+      download.disabled = false;
+      if (announce) {
+        const items = result.purchases.map((purchase) => `${quantityText(purchase)} of ${purchase.item.toLowerCase()}`).join(', ');
+        announcement.textContent = `Estimate updated. Buy ${items}. ${cost.textContent}.`;
+      }
+    }
+
+    unitSelect.addEventListener('change', () => {
+      const values = readValues();
+      const wasCurrent = Boolean(result);
+      system = unitSelect.value as UnitSystem;
+      projectValues(values);
+      if (wasCurrent) recalculate(false);
+    });
+    currencySelect.addEventListener('change', () => {
+      for (const field of fields.filter(({ price }) => price)) inputUnits.get(field.id)!.textContent = currencySelect.value;
+      if (result) recalculate(false);
+    });
+    form.addEventListener('input', (event) => {
+      if (event.target instanceof HTMLInputElement) {
+        projected.delete(event.target.id);
+        invalidate();
+      }
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      recalculate(true);
+    });
+    form.addEventListener('reset', (event) => {
+      event.preventDefault();
+      system = 'metric';
+      unitSelect.value = system;
+      currencySelect.value = 'EUR';
+      projectValues(defaultValues(slug));
+      recalculate(true);
+    });
+    download.addEventListener('click', () => {
+      if (!result) return;
+      const url = URL.createObjectURL(new Blob([shoppingCsv(result, system)], { type: 'text/csv;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `build-toolkit-${slug}-shopping-list.csv`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    unitSelect.value = system;
+    currencySelect.value = 'EUR';
+    projectValues(defaultValues(slug));
+    controls.disabled = false;
+    recalculate(false);
+  }
+</script>
