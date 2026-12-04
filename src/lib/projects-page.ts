@@ -1,0 +1,195 @@
+import { toolPath } from '../content/catalog.ts';
+import { downloadFile } from './download.ts';
+import { estimate, quantityText } from './estimate.ts';
+import {
+  addZone, browserProjects, changeProject, createProject, duplicateProject, findProject, importProject,
+  MAX_BACKUP_BYTES, PROJECT_KEY, projectBackup, ProjectError, renameProject, type Project, type ProjectDraft,
+} from './projects.ts';
+import type { Currency } from './tools.ts';
+import type { UnitSystem } from './units.ts';
+
+export function ui<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, classes?: string): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (classes) node.className = classes;
+  return node;
+}
+
+export function mountProjects(root: HTMLElement) {
+  const store = browserProjects();
+  const get = <T extends HTMLElement = HTMLElement>(key: string) => root.querySelector<T>(`[data-${key}]`)!;
+  const details = get('project-detail');
+  const list = get('project-list');
+  const status = get('project-status');
+  const error = get('project-error');
+  const heading = get('project-title');
+  const dialog = get<HTMLDialogElement>('project-dialog');
+  const form = get<HTMLFormElement>('project-form');
+  const dialogError = get('project-dialog-error');
+  const fileInput = get<HTMLInputElement>('project-file');
+  const zoneForm = get<HTMLFormElement>('zone-form');
+  let selected: Project | undefined;
+  let editing: string | undefined;
+
+  function showError(problem: unknown, target = error) {
+    target.hidden = false;
+    target.textContent = problem instanceof ProjectError ? problem.message : 'The project could not be updated.';
+  }
+
+  function notify(message: string) {
+    error.hidden = true;
+    status.hidden = false;
+    status.textContent = message;
+  }
+
+  function render(focus = false) {
+    try {
+      const { projects } = store.read();
+      const id = location.hash.match(/^#project=([a-f\d-]{36})$/i)?.[1];
+      selected = projects.find((project) => project.id === id);
+      get('project-toolbar').hidden = false;
+      get('project-empty').hidden = projects.length > 0;
+      list.replaceChildren(...projects.map((project) => {
+        const row = ui('li');
+        const link = ui('a', project.name);
+        link.href = `#project=${project.id}`;
+        link.addEventListener('click', () => { if (location.hash === link.hash) heading.focus(); });
+        if (project.id === id) link.setAttribute('aria-current', 'location');
+        row.append(link, ui('span', `${project.estimates.length} estimate(s) · ${project.currency}`, 'project-meta'));
+        return row;
+      }));
+      details.hidden = !selected;
+      if (!selected) return;
+      const project = selected;
+      heading.textContent = project.name;
+      const projectNotes = get('project-notes');
+      projectNotes.textContent = project.notes;
+      projectNotes.hidden = !project.notes;
+      get('zone-list').replaceChildren(...project.zones.map(({ name }) => ui('li', name)));
+      get('estimate-empty').hidden = project.estimates.length > 0;
+      get('estimate-list').replaceChildren(...project.estimates.map((saved) => {
+        const result = estimate(saved.tool, saved.values, saved.currency);
+        const zone = project.zones.find(({ id: zoneId }) => zoneId === saved.zoneId)?.name ?? 'Unassigned';
+        const row = ui('li', undefined, 'saved-estimate');
+        const summary = ui('div');
+        summary.append(ui('strong', saved.name), ui('p', `${zone} · ${saved.currency}`, 'project-meta'),
+          ui('p', result.purchases.map((purchase) => `${purchase.item}: ${quantityText(purchase, project.units)}`).join(' · ')));
+        const actions = ui('div', undefined, 'project-toolbar');
+        const edit = ui('a', 'Edit estimate');
+        edit.href = `${toolPath(saved.tool)}#edit=${project.id}/${saved.id}`;
+        edit.setAttribute('aria-label', `Edit estimate ${saved.name}`);
+        const remove = ui('button', 'Remove estimate', 'button button-quiet');
+        remove.type = 'button';
+        remove.setAttribute('aria-label', `Remove estimate ${saved.name}`);
+        remove.addEventListener('click', () => {
+          if (!window.confirm(`Remove “${saved.name}” from this project?`)) return;
+          mutate('Estimate removed.', (entry) => { entry.estimates = entry.estimates.filter(({ id }) => id !== saved.id); });
+          heading.focus();
+        });
+        actions.append(edit, remove);
+        row.append(summary, actions);
+        return row;
+      }));
+      if (focus) heading.focus();
+    } catch (problem) {
+      selected = undefined;
+      details.hidden = true;
+      get('project-empty').hidden = true;
+      showError(problem);
+    }
+  }
+
+  function openProject(project: Project, message: string) {
+    history.replaceState(null, '', `#project=${project.id}`);
+    render(true);
+    notify(message);
+  }
+
+  function mutate(message: string, action: (project: Project) => void): boolean {
+    if (!selected) return false;
+    try {
+      const id = selected.id;
+      store.update((projects) => changeProject(projects, id, action));
+      render();
+      notify(message);
+      return true;
+    } catch (problem) { showError(problem); return false; }
+  }
+
+  function openDialog(project?: Project) {
+    editing = project?.id;
+    form.reset();
+    dialogError.hidden = true;
+    get('project-dialog-title').textContent = editing ? 'Edit project details' : 'New project';
+    if (project) {
+      for (const key of ['name', 'units', 'currency', 'notes'] as const) {
+        (form.elements.namedItem(key) as HTMLInputElement).value = project[key];
+      }
+    }
+    dialog.showModal();
+  }
+
+  get('new-project').addEventListener('click', () => openDialog());
+  get('edit-project').addEventListener('click', () => openDialog(selected));
+  get('cancel-project').addEventListener('click', () => dialog.close());
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    const draft: ProjectDraft = {
+      name: String(data.get('name')), units: data.get('units') as UnitSystem,
+      currency: data.get('currency') as Currency, notes: String(data.get('notes')),
+    };
+    try {
+      const project = store.update((projects) => editing
+        ? changeProject(projects, editing, (entry) => renameProject(entry, draft))
+        : createProject(projects, draft));
+      dialog.close();
+      openProject(project, editing ? 'Project updated.' : 'Project created.');
+    } catch (problem) { showError(problem, dialogError); }
+  });
+  get('duplicate-project').addEventListener('click', () => {
+    if (!selected) return;
+    const id = selected.id;
+    try {
+      const project = store.update((projects) => duplicateProject(projects, findProject(projects, id)));
+      openProject(project, 'Project duplicated.');
+    } catch (problem) { showError(problem); }
+  });
+  get('delete-project').addEventListener('click', () => {
+    if (!selected || !window.confirm(`Delete “${selected.name}” and its saved estimates from this browser?`)) return;
+    const id = selected.id;
+    try {
+      store.update((projects) => {
+        const position = projects.indexOf(findProject(projects, id));
+        projects.splice(position, 1);
+      });
+      history.replaceState(null, '', location.pathname);
+      render();
+      get<HTMLButtonElement>('new-project').focus();
+      notify('Project deleted.');
+    } catch (problem) { showError(problem); }
+  });
+  zoneForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = String(new FormData(zoneForm).get('zoneName'));
+    if (mutate('Zone added.', (project) => addZone(project, name))) zoneForm.reset();
+  });
+  get('export-project').addEventListener('click', () => {
+    if (selected) downloadFile(`build-toolkit-${selected.id}-project.json`, projectBackup(selected), 'application/json');
+  });
+  get('import-project').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    try {
+      if (file.size > MAX_BACKUP_BYTES) throw new ProjectError('The backup exceeds the 1 MB import limit.');
+      const text = await file.text();
+      const project = store.update((projects) => importProject(projects, text));
+      openProject(project, 'Project imported.');
+    } catch (problem) { showError(problem); }
+    finally { fileInput.value = ''; }
+  });
+  window.addEventListener('hashchange', () => render(true));
+  window.addEventListener('storage', (event) => { if (event.key === PROJECT_KEY || event.key === null) render(); });
+  render();
+}

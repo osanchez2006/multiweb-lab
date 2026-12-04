@@ -1,9 +1,10 @@
 import type { Dimension } from './units.ts';
 
-export const slugs = ['paint', 'flooring', 'tile'] as const;
+export const slugs = ['paint', 'flooring', 'tile', 'concrete', 'pavers', 'brick', 'gravel', 'wallpaper'] as const;
 export type Slug = (typeof slugs)[number];
 export const currencies = ['EUR', 'USD', 'GBP', 'CAD', 'AUD', 'NZD', 'MXN', 'CHF', 'JPY', 'INR', 'BRL', 'ZAR'] as const;
 export type Currency = (typeof currencies)[number];
+export type Values = Readonly<Record<string, number | undefined>>;
 export type Field = {
   id: string;
   label: string;
@@ -14,6 +15,9 @@ export type Field = {
   optional?: boolean;
   integer?: boolean;
   price?: boolean;
+  priceBasis?: Dimension;
+  options?: readonly string[];
+  when?: { field: string; value: number };
   help?: string;
 };
 
@@ -31,6 +35,19 @@ const floorDeduction: Field = {
   id: 'deduction', label: 'Area to subtract', dimension: 'area', min: 0, max: 1_000_000, initial: 0,
   help: 'For example, the footprint of cabinets you will leave in place.',
 };
+const surfaceLength = { ...length, label: 'Surface length', initial: 4 };
+const surfaceWidth = { ...width, label: 'Surface width', initial: 3 };
+const height = { ...length, id: 'height', label: 'Wall height', initial: 2.5 };
+const count: Field = { id: 'count', label: 'Identical areas', dimension: 'number', min: 1, max: 1000, initial: 1, integer: true };
+const depth: Field = { id: 'depth', label: 'Layer depth', dimension: 'tileLength', min: 0.001, max: 10, initial: 0.05 };
+const face: Field = { id: 'faceLength', label: 'Face length', dimension: 'tileLength', min: 0.005, max: 10, initial: 0.2 };
+const joint: Field = { id: 'joint', label: 'Joint width', dimension: 'tileLength', min: 0, max: 0.1, optional: true };
+const pieces: Field = { id: 'pack', label: 'Pieces per pack', dimension: 'number', min: 1, max: 100000, integer: true, optional: true };
+const priceMode = (options: readonly string[]): Field =>
+  ({ id: 'mode', label: 'Purchase mode', dimension: 'number', min: 0, max: options.length - 1, initial: 0, integer: true, options });
+const inMode = (value: number) => ({ field: 'mode', value });
+const bulkPrice = (id: string, label: string, priceBasis: Dimension, mode: number): Field =>
+  ({ ...price, id, label, priceBasis, when: inMode(mode) });
 
 export const tools = {
   paint: {
@@ -72,7 +89,72 @@ export const tools = {
       ],
     ],
   },
+  concrete: {
+    name: 'Concrete calculator',
+    fields: [
+      [surfaceLength, surfaceWidth, { ...depth, label: 'Slab thickness', initial: 0.1 },
+        { ...count, label: 'Identical slabs' }, waste],
+      [priceMode(['Ready-mix by volume', 'Premixed bags']),
+        { id: 'yield', label: 'Mixed yield per bag', dimension: 'yieldVolume', min: 0.0001, max: 10, optional: true,
+          help: 'Use the mixed volume stated on the bag. Bag weight alone does not establish mixed yield.' },
+        bulkPrice('volumePrice', 'Price per volume unit', 'bulkVolume', 0),
+        { ...price, label: 'Price per bag', when: inMode(1) }],
+    ],
+  },
+  pavers: {
+    name: 'Paver calculator',
+    fields: [
+      [surfaceLength, surfaceWidth, floorDeduction],
+      [{ ...face, label: 'Paver length' }, { ...face, id: 'faceWidth', label: 'Paver width', initial: 0.1 },
+        { ...joint, help: 'Enter the planned gap between adjacent pavers. Blank uses the face area.' },
+        waste, pieces, { ...price, label: 'Price per pack or loose paver', help: 'If pieces per pack is blank, enter the price of one paver.' }],
+    ],
+  },
+  brick: {
+    name: 'Brick calculator',
+    fields: [
+      [{ ...surfaceLength, label: 'Wall length', initial: 5 }, { ...height, initial: 2 },
+        { ...floorDeduction, label: 'Door and window area', help: 'Enter the total area of openings in this wall.' }],
+      [{ ...face, label: 'Brick face length', initial: 0.215 }, { ...face, id: 'faceWidth', label: 'Brick face height', initial: 0.065 },
+        { ...joint, label: 'Mortar joint thickness', initial: 0.01, optional: false }, waste,
+        { ...pieces, label: 'Bricks per pack or pallet' },
+        { ...price, label: 'Price per pack or loose brick', help: 'If bricks per pack is blank, enter the price of one brick.' }],
+    ],
+  },
+  gravel: {
+    name: 'Gravel calculator',
+    fields: [
+      [surfaceLength, surfaceWidth, depth, count, { ...waste, label: 'Extra allowance' }],
+      [priceMode(['Loose gravel by volume', 'Loose gravel by weight', 'Bags by weight']),
+        { id: 'density', label: 'Bulk density', dimension: 'density', min: 1, max: 10000, optional: true,
+          help: 'Use the supplier’s bulk density for the grade and condition you intend to buy.' },
+        { id: 'pack', label: 'Bag weight', dimension: 'bagMass', min: 0.01, max: 5000, optional: true, when: inMode(2) },
+        bulkPrice('volumePrice', 'Price per volume unit', 'bulkVolume', 0),
+        bulkPrice('weightPrice', 'Price per weight unit', 'bulkMass', 1),
+        { ...price, label: 'Price per bag', when: inMode(2) }],
+    ],
+  },
+  wallpaper: {
+    name: 'Wallpaper calculator',
+    fields: [
+      [{ ...priceMode(['Rectangular room', 'One wall']), label: 'Surface to cover' },
+        { ...length, label: 'Room or wall length', initial: 4 }, { ...width, initial: 3, when: inMode(0) }, height],
+      [{ ...face, id: 'rollWidth', label: 'Roll width', initial: 0.53 },
+        { ...length, id: 'rollLength', label: 'Roll length', initial: 10.05 },
+        { id: 'trim', label: 'Total trim allowance per drop', dimension: 'tileLength', min: 0, max: 2, initial: 0.1,
+          help: 'Combine the top and bottom trimming allowances.' },
+        { id: 'match', label: 'Pattern match', dimension: 'number', min: 0, max: 1, initial: 0, integer: true,
+          options: ['Free match', 'Straight match'] },
+        { id: 'repeat', label: 'Pattern repeat', dimension: 'tileLength', min: 0.001, max: 5, optional: true,
+          when: { field: 'match', value: 1 }, help: 'Enter the vertical repeat printed on the roll.' },
+        { ...price, label: 'Price per roll' }],
+    ],
+  },
 } satisfies Record<Slug, { name: string; fields: Field[][] }>;
+
+export function fieldActive(field: Field, values: Values): boolean {
+  return !field.when || values[field.when.field] === field.when.value;
+}
 
 export function defaultValues(slug: Slug): Record<string, number | undefined> {
   const fields: Field[][] = tools[slug].fields;

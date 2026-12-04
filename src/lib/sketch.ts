@@ -1,4 +1,4 @@
-import { tools, type Field, type Slug } from './tools.ts';
+import { fieldActive, tools, type Field, type Slug } from './tools.ts';
 import { toDisplay, unitLabel, type Dimension, type UnitSystem } from './units.ts';
 
 type Values = Readonly<Record<string, number | undefined>>;
@@ -12,12 +12,18 @@ export type Sketch = {
   description: string;
   detail: string;
   tile?: { width: number; height: number };
+  patternPath?: string;
 };
 
 const sketchFields: Record<Slug, readonly string[]> = {
   paint: ['length', 'width', 'height'],
   flooring: ['length', 'width'],
   tile: ['length', 'width', 'tileLength', 'tileWidth'],
+  concrete: ['length', 'width', 'depth', 'count'],
+  pavers: ['length', 'width', 'faceLength', 'faceWidth', 'joint'],
+  brick: ['length', 'height', 'faceLength', 'faceWidth', 'joint'],
+  gravel: ['length', 'width', 'depth', 'count'],
+  wallpaper: ['mode', 'length', 'width', 'height', 'rollWidth'],
 };
 
 const numberFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
@@ -33,13 +39,17 @@ export function buildSketch(slug: Slug, values: Values, system: UnitSystem): Ske
   const groups: Field[][] = tools[slug].fields;
   const measurements = new Map<string, number>();
   for (const field of groups.flat().filter(({ id }) => isSketchField(slug, id))) {
+    if (!fieldActive(field, values)) continue;
     const value = values[field.id];
-    if (value === undefined || !Number.isFinite(value) || value < field.min || value > field.max) return;
+    if (value === undefined && field.optional) continue;
+    if (value === undefined || !Number.isFinite(value) || value < field.min || value > field.max ||
+      (field.integer && !Number.isInteger(value))) return;
     measurements.set(field.id, value);
   }
 
   const length = measurements.get('length')!;
-  const width = measurements.get('width')!;
+  const elevation = slug === 'brick' || slug === 'wallpaper';
+  const width = measurements.get(elevation ? 'height' : 'width')!;
   const scale = Math.min(210 / length, 96 / width);
   const drawnLength = px(Math.max(20, length * scale));
   const drawnWidth = px(Math.max(20, width * scale));
@@ -61,22 +71,40 @@ export function buildSketch(slug: Slug, values: Values, system: UnitSystem): Ske
 
   let detail = '';
   let tile: Sketch['tile'];
+  let patternPath: string | undefined;
   if (slug === 'paint') {
     detail = `Wall height ${display(measurements.get('height')!, 'length', system)}`;
-  } else if (slug === 'tile') {
-    const tileLength = measurements.get('tileLength')!;
-    const tileWidth = measurements.get('tileWidth')!;
+  } else if (slug === 'tile' || slug === 'brick' || slug === 'pavers') {
+    const tileLength = measurements.get(slug === 'tile' ? 'tileLength' : 'faceLength')!;
+    const tileWidth = measurements.get(slug === 'tile' ? 'tileWidth' : 'faceWidth')!;
+    const joint = measurements.get('joint') ?? 0;
+    const course = slug === 'tile' ? 1 : 2;
     tile = {
-      width: px(Math.max(6, Math.min(drawnLength, (tileLength / length) * drawnLength))),
-      height: px(Math.max(6, Math.min(drawnWidth, (tileWidth / width) * drawnWidth))),
+      width: px(Math.max(6, Math.min(drawnLength, ((tileLength + joint) / length) * drawnLength))),
+      height: px(Math.max(6, Math.min(drawnWidth, ((tileWidth + joint) / width) * drawnWidth * course))),
     };
-    detail = `Tile face ${display(tileLength, 'tileLength', system)} × ${display(tileWidth, 'tileLength', system)}`;
+    const name = slug === 'pavers' ? 'Paver' : slug === 'brick' ? 'Brick' : 'Tile';
+    detail = `${name} face ${display(tileLength, 'tileLength', system)} × ${display(tileWidth, 'tileLength', system)}`;
+    if (joint) detail += ` · joint ${display(joint, 'tileLength', system)}`;
+    const { width: w, height: h } = tile;
+    patternPath = course === 1 ? `M0 ${h}V0H${w}` : `M0 ${h / 2}V0H${w} M0 ${h / 2}H${w} M${w / 2} ${h / 2}V${h}`;
+  } else if (slug === 'concrete' || slug === 'gravel') {
+    const depth = display(measurements.get('depth')!, 'tileLength', system);
+    const count = measurements.get('count')!;
+    detail = slug === 'concrete' ? `Slab thickness ${depth} · ${count} identical slab(s)`
+      : `Layer depth ${depth} · ${count} identical area(s)`;
+  } else if (slug === 'wallpaper') {
+    const roll = measurements.get('rollWidth')!;
+    tile = { width: px(Math.max(6, Math.min(drawnLength, (roll / length) * drawnLength))), height: drawnWidth };
+    patternPath = `M0 0V${drawnWidth}`;
+    detail = `Roll width ${display(roll, 'tileLength', system)}`;
+    if (measurements.has('width')) detail += ` · adjacent wall ${display(measurements.get('width')!, 'length', system)}`;
   }
 
   return {
     frame: { x, y, width: drawnLength, height: drawnWidth },
-    axis, lengthLabel, widthLabel, detail, tile,
-    description: `Length ${lengthLabel.text}, width ${widthLabel.text}.${detail ? ` ${detail}.` : ''}`,
+    axis, lengthLabel, widthLabel, detail, tile, patternPath,
+    description: `Length ${lengthLabel.text}, ${elevation ? 'height' : 'width'} ${widthLabel.text}.${detail ? ` ${detail}.` : ''}`,
   };
 }
 
@@ -102,7 +130,7 @@ export function renderSketch(container: HTMLElement, sketch: Sketch | undefined)
   const pattern = svg.querySelector<SVGPatternElement>('pattern');
   if (pattern) {
     setNumbers(pattern, { x: sketch.frame.x, y: sketch.frame.y, ...sketch.tile });
-    if (sketch.tile) pattern.querySelector('path')!.setAttribute('d', `M0 ${sketch.tile.height}V0H${sketch.tile.width}`);
+    if (sketch.patternPath) pattern.querySelector('path')!.setAttribute('d', sketch.patternPath);
   }
   svg.querySelector('desc')!.textContent = sketch.description;
   detail.textContent = sketch.detail;

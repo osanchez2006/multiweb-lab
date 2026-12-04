@@ -199,6 +199,9 @@ fieldset { min-width: 0; margin: 0; border: 0; padding: 0; }
 .field-group + .field-group { margin-top: 1rem; }
 .field-group legend { padding: 0 .55rem 0 0; font-size: 1.06rem; font-weight: 600; }
 .field { display: grid; min-width: 0; align-content: start; gap: .22rem; }
+.field-wide { grid-column: 1 / -1; }
+.project-dialog .field + .field, .project-dialog .fields, .project-dialog textarea { margin-block-start: .45rem; }
+.project-dialog .fields + .field { margin-block-start: .65rem; }
 .field label { font-size: .95rem; font-weight: 600; line-height: 1.3; }
 .optional { color: var(--steel); font-size: .86rem; font-weight: 400; }
 .field small { display: block; color: var(--steel); font-size: .85rem; line-height: 1.35; }
@@ -256,6 +259,42 @@ fieldset { min-width: 0; margin: 0; border: 0; padding: 0; }
   color: var(--graphite);
 }
 .form-error { font-weight: 600; }
+
+.estimate-actions { display: grid; gap: .55rem; }
+.estimate-actions .button { margin: 0; }
+.saved-message { margin-block: .8rem .35rem; overflow-wrap: anywhere; }
+.saved-link { color: var(--white); }
+.projects-page { padding-block: clamp(1.6rem, 5vw, 3.2rem); }
+.project-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-block: .65rem; }
+.project-panel, .project-dialog {
+  border: 1px solid var(--rule);
+  border-radius: .22rem;
+  padding: clamp(1rem, 3vw, 1.55rem);
+  background: var(--white);
+  color: var(--graphite);
+}
+.project-panel { margin-block: 1rem; overflow-wrap: anywhere; }
+.project-panel h2, .project-dialog h2 { font-size: 1.42rem; }
+.project-panel h3 { font-size: 1.16rem; }
+.project-panel [data-project-notes] { white-space: pre-wrap; }
+.project-section { border-top: 1px solid var(--rule); padding-top: 1rem; margin-top: 1rem; }
+.project-list { display: grid; gap: .45rem; padding: 0; margin: .55rem 0; list-style: none; }
+.project-list > li { padding-block: .45rem; border-bottom: 1px solid var(--rule); }
+.project-meta { color: var(--steel); font-size: .9rem; }
+.project-list > li > .project-meta { margin-inline-start: .75rem; }
+.zone-form { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.zone-form .field { flex: 1 1 10rem; max-width: 24rem; }
+.project-dialog { width: min(28rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); }
+.project-dialog::backdrop { background: rgb(25 38 51 / .66); }
+.project-dialog form { margin-top: .75rem; }
+.project-dialog textarea, .project-dialog input:not([type="checkbox"]), .zone-form input {
+  border: 1px solid var(--steel);
+  padding: .5rem .62rem;
+  border-radius: .18rem;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+}
 
 .estimate-panel { background: var(--graphite); color: var(--white); }
 .estimate-panel :focus-visible { outline-color: var(--amber); }
