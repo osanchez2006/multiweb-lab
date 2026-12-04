@@ -1,5 +1,6 @@
 ---
 import '../styles/site.css';
+import BrandMark from '../components/BrandMark.astro';
 
 interface Props {
   title: string;
@@ -24,13 +25,14 @@ const documentTitle = `${title} | Build Toolkit`;
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
     {canonical && <meta property="og:url" content={canonical} />}
-    <meta name="theme-color" content="#f5f2eb" />
+    <meta name="theme-color" content="#f2f4f6" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="shell header-inner">
-        <a class="brand" href="/" aria-label="Build Toolkit home"><span class="brand-mark" aria-hidden="true"></span>Build Toolkit<span class="brand-period" aria-hidden="true">.</span></a>
+        <a class="brand" href="/" aria-label="Build Toolkit home"><BrandMark />Build Toolkit</a>
         <nav aria-label="Main navigation">
           <a href="/#calculators">Calculators</a>
           <a href="/how-it-works/">How it works</a>
@@ -42,7 +44,7 @@ const documentTitle = `${title} | Build Toolkit`;
     </main>
     <footer class="site-footer">
       <div class="shell footer-inner">
-        <span class="footer-brand">Build Toolkit<span class="brand-period" aria-hidden="true">.</span></span>
+        <span class="footer-brand"><BrandMark monochrome />Build Toolkit</span>
         <nav aria-label="Footer navigation">
           <a href="/how-it-works/">Method and assumptions</a>
           <a href="/privacy/">Privacy</a>

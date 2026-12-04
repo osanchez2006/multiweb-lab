@@ -1,0 +1,47 @@
+---
+import { buildSketch } from '../lib/sketch';
+import { defaultValues, type Slug } from '../lib/tools';
+
+interface Props { slug: Slug }
+const { slug } = Astro.props;
+const sketch = buildSketch(slug, defaultValues(slug), 'metric')!;
+const patternId = `sketch-fill-${slug}`;
+const caption = {
+  paint: 'Room outline in plan view. Measure openings and wall height separately.',
+  flooring: 'Plank joints show a typical stagger. Check board widths and cuts on site.',
+  tile: 'The grid illustrates tile direction. Check joint widths, edge cuts and pattern layout on site.',
+}[slug];
+const title = {
+  paint: 'Room measurements schematic',
+  flooring: 'Flooring layout schematic',
+  tile: 'Tile layout schematic',
+}[slug];
+---
+<figure class="room-sketch" data-room-sketch>
+  <h2>Measurement sketch</h2>
+  <svg class="sketch-surface" viewBox="0 0 344 152" width="344" height="152" role="img"
+    aria-labelledby={`sketch-title-${slug}`} aria-describedby={`sketch-desc-${slug}`}>
+    <title id={`sketch-title-${slug}`}>{title}</title>
+    <desc id={`sketch-desc-${slug}`}>{sketch.description}</desc>
+    {slug !== 'paint' && (
+      <defs>
+        <pattern id={patternId} x={sketch.frame.x} y={sketch.frame.y}
+          width={sketch.tile?.width ?? 44} height={sketch.tile?.height ?? 20} patternUnits="userSpaceOnUse">
+          <path class="sketch-grid" d={sketch.tile
+            ? `M0 ${sketch.tile.height}V0H${sketch.tile.width}`
+            : 'M0 0H44 M0 10H44 M13 0V10 M35 10V20'} />
+        </pattern>
+      </defs>
+    )}
+    <rect class="sketch-frame" data-sketch-frame {...sketch.frame}
+      fill={slug === 'paint' ? 'none' : `url(#${patternId})`} />
+    <path class="sketch-axis" data-sketch-axis d={sketch.axis} />
+    <text class="sketch-label" data-sketch-label="length" x={sketch.lengthLabel.x}
+      y={sketch.lengthLabel.y} text-anchor="middle">{sketch.lengthLabel.text}</text>
+    <text class="sketch-label" data-sketch-label="width" x={sketch.widthLabel.x}
+      y={sketch.widthLabel.y} dominant-baseline="middle">{sketch.widthLabel.text}</text>
+  </svg>
+  <p class="sketch-empty" data-sketch-empty hidden>Enter dimensions within the field limits to see the sketch.</p>
+  <p class="sketch-detail" data-sketch-detail hidden={!sketch.detail}>{sketch.detail}</p>
+  <figcaption>{caption}</figcaption>
+</figure>

@@ -98,12 +98,41 @@ test('tile validates fractional pack sizes and preserves an exact pack boundary 
   }
 });
 
+const sketchCases = [
+  { slug: 'paint', field: 'Room length', label: 'Room measurements schematic' },
+  { slug: 'flooring', field: 'Room length', label: 'Flooring layout schematic' },
+  { slug: 'tile', field: 'Surface length', label: 'Tile layout schematic' },
+];
+
+for (const { slug, field, label } of sketchCases) {
+  test(`${slug} updates its measurement sketch before calculation and restores it on reset`, async ({ page }) => {
+    await page.goto(`/calculators/${slug}/`);
+    const sketch = page.getByRole('img', { name: label });
+    const frame = sketch.locator('[data-sketch-frame]');
+    const startingWidth = await frame.getAttribute('width');
+
+    await page.getByLabel(field, { exact: true }).fill('8');
+    await expect(frame).not.toHaveAttribute('width', startingWidth!);
+    await expect(sketch).toHaveAccessibleDescription(/Length 8 m/);
+    await page.getByLabel('Units', { exact: true }).selectOption('imperial');
+    await expect(sketch).toHaveAccessibleDescription(/Length 26.25 ft/);
+
+    await page.getByLabel(field, { exact: true }).fill('');
+    await expect(sketch).toBeHidden();
+    await expect(page.getByText('Enter dimensions within the field limits to see the sketch.')).toBeVisible();
+    await page.getByRole('button', { name: 'Reset example' }).click();
+    await expect(sketch).toBeVisible();
+    await expect(frame).toHaveAttribute('width', startingWidth!);
+  });
+}
+
 test('key material guidance stays available with JavaScript disabled', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
   try {
     await page.goto('/calculators/paint/');
     await expect(page.getByText(/Enable JavaScript to calculate/)).toBeVisible();
     await expect(page.getByText('9.24 L', { exact: true })).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Room measurements schematic' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Download CSV' })).toBeDisabled();
     await page.getByText('What coverage should I enter?', { exact: true }).click();
     await expect(page.getByText(/Use the coverage per coat on the product label/)).toBeVisible();

@@ -25,14 +25,23 @@ npm run test:e2e
 npm audit
 ```
 
-`npm test` comprueba las fórmulas, los límites del redondeo, las unidades, los importes y el CSV. Playwright prueba el sitio compilado en Chromium con perfiles de escritorio y móvil. Cubre la navegación por teclado, los errores de formulario, el cambio de unidades, la descarga real, la lectura sin JavaScript y una evaluación automatizada de accesibilidad con axe.
+`npm test` comprueba las fórmulas, los límites del redondeo, las unidades, los importes, el CSV y la geometría de los esquemas. Playwright prueba el sitio compilado en Chromium con perfiles de escritorio y móvil. Cubre la navegación por teclado, los errores de formulario, el cambio de unidades, la descarga real, la lectura sin JavaScript, la actualización de los esquemas y una evaluación automatizada de accesibilidad con axe.
 
-### Resultado de esta entrega
+### Línea base de la primera entrega
 
 - 10 pruebas unitarias y 24 pruebas de navegador. Las comprobaciones de axe no detectaron infracciones en las seis páginas de contenido de escritorio y móvil.
 - Validación de tipos, compilación estática y empaquetado con `wrangler deploy --dry-run` satisfactorios. `npm audit` no encontró vulnerabilidades conocidas.
 - Verificadas las seis URL canónicas, el sitemap y `robots.txt` con un origen de prueba. Verificado `noindex` en la rama de desarrollo y en la página 404.
-- La portada no carga JavaScript. Cada calculadora utiliza aproximadamente 3,6 KiB de JavaScript y 3,3 KiB de CSS comprimidos con gzip, aparte del HTML.
+
+## Identidad visual
+
+El símbolo y el favicon representan una escuadra con marcas de medición. [`ToolkitIcon.astro`](src/components/ToolkitIcon.astro) contiene doce dibujos en una retícula de 24 unidades. El directorio muestra las herramientas disponibles en el catálogo, junto con su icono.
+
+La interfaz usa subconjuntos Latin1 WOFF2 de los paquetes oficiales IBM Plex Sans 2.0.0 e IBM Plex Mono 2.5.0. Se sirven desde [`public/fonts/`](public/fonts/) junto con la [licencia OFL](public/fonts/OFL-IBM-Plex.txt). [Distribución oficial de IBM Plex](https://github.com/IBM/plex)
+
+[`RoomSketch.astro`](src/components/RoomSketch.astro) presenta una vista esquemática de las dimensiones. Pintura muestra la planta y la altura de pared, suelos ilustra juntas escalonadas y baldosas adapta la retícula al tamaño de la pieza. Las cotas cambian al editar las medidas y conservan la selección de unidades. La geometría está acotada para mantener visible el esquema con proporciones extremas. El formulario sigue calculando el presupuesto y la lista de compra al pulsar `Update estimate`.
+
+La revisión visual pasó 14 pruebas unitarias y 30 pruebas de Chromium en escritorio y móvil. La portada sigue sin cargar JavaScript. El módulo de las calculadoras y sus esquemas pesa aproximadamente 4,5 KiB comprimido con gzip. Los tres archivos WOFF2 pesan unos 60 KiB en total y el navegador carga Plex Mono cuando la página presenta datos técnicos.
 
 ## Arquitectura
 

@@ -3,6 +3,8 @@ import { catalog } from '../content/catalog';
 import { estimate, metricText, packageDetail, quantityText } from '../lib/estimate';
 import { currencies, defaultValues, tools, type Field, type Slug } from '../lib/tools';
 import { inputNumber, unitLabel } from '../lib/units';
+import RoomSketch from './RoomSketch.astro';
+import ToolkitIcon from './ToolkitIcon.astro';
 
 interface Props { slug: Slug }
 const { slug } = Astro.props;
@@ -69,43 +71,47 @@ const initial = estimate(slug, defaultValues(slug), 'EUR');
     <noscript><p class="notice">Enable JavaScript to calculate with your own measurements and download a CSV. The sample estimate and method are shown on this page.</p></noscript>
   </form>
 
-  <aside class="estimate-panel" aria-labelledby="estimate-heading">
-    <h2 id="estimate-heading">Your estimate</h2>
-    <p class="sr-only" role="status" data-announcement></p>
-    <p data-stale hidden class="stale-note">Update the estimate to see the new material quantities and shopping list.</p>
-    <div data-results>
-      <dl class="metrics">
-        {initial.metrics.map((metric, index) => (
-          <div>
-            <dt>{metric.label}</dt>
-            <dd data-metric={index}>{metricText(metric, 'metric')}</dd>
-          </div>
-        ))}
-      </dl>
-      <section class="shopping-list" aria-labelledby="shopping-heading">
-        <h3 id="shopping-heading">Shopping list</h3>
-        <ul data-purchases>
-          {initial.purchases.map((purchase) => (
-            <li class="purchase">
-              <strong>{purchase.item}</strong>
-              <strong class="purchase-quantity">{quantityText(purchase)}</strong>
-              <small>{packageDetail(purchase, 'metric')}</small>
-            </li>
+  <div class="calculator-sidebar">
+    <aside class="estimate-panel" aria-labelledby="estimate-heading">
+      <h2 id="estimate-heading">Your estimate</h2>
+      <p class="sr-only" role="status" data-announcement></p>
+      <p data-stale hidden class="stale-note">Update the estimate to see the new material quantities and shopping list.</p>
+      <div data-results>
+        <dl class="metrics">
+          {initial.metrics.map((metric, index) => (
+            <div>
+              <dt>{metric.label}</dt>
+              <dd data-metric={index}>{metricText(metric, 'metric')}</dd>
+            </div>
           ))}
-        </ul>
-        <div class="total-row">
-          <span>Estimated materials cost</span>
-          <strong data-cost>Add a price</strong>
-        </div>
-        <button class="button button-download" type="button" data-download disabled>Download CSV</button>
-      </section>
-    </div>
-  </aside>
+        </dl>
+        <section class="shopping-list" aria-labelledby="shopping-heading">
+          <h3 id="shopping-heading"><ToolkitIcon kind="shopping-list" />Shopping list</h3>
+          <ul data-purchases>
+            {initial.purchases.map((purchase) => (
+              <li class="purchase">
+                <strong>{purchase.item}</strong>
+                <strong class="purchase-quantity">{quantityText(purchase)}</strong>
+                <small>{packageDetail(purchase, 'metric')}</small>
+              </li>
+            ))}
+          </ul>
+          <div class="total-row">
+            <span>Estimated materials cost</span>
+            <strong data-cost>Add a price</strong>
+          </div>
+          <button class="button button-download" type="button" data-download disabled>Download CSV</button>
+        </section>
+      </div>
+    </aside>
+    <RoomSketch slug={slug} />
+  </div>
 </div>
 
 <script>
   import { shoppingCsv } from '../lib/csv';
   import { estimate, InputError, metricText, moneyFormatter, packageDetail, quantityText } from '../lib/estimate';
+  import { buildSketch, isSketchField, renderSketch } from '../lib/sketch';
   import { defaultValues, tools, type Currency, type Field, type Slug } from '../lib/tools';
   import { fromDisplay, inputNumber, unitLabel, type UnitSystem } from '../lib/units';
 
@@ -124,6 +130,7 @@ const initial = estimate(slug, defaultValues(slug), 'EUR');
     const purchases = calculator.querySelector<HTMLElement>('[data-purchases]')!;
     const cost = calculator.querySelector<HTMLElement>('[data-cost]')!;
     const download = calculator.querySelector<HTMLButtonElement>('[data-download]')!;
+    const sketch = calculator.querySelector<HTMLElement>('[data-room-sketch]')!;
     const announcement = calculator.querySelector<HTMLElement>('[data-announcement]')!;
     const inputs = new Map(Array.from(form.querySelectorAll<HTMLInputElement>('[data-field]'), (input) => [input.id, input]));
     const inputUnits = new Map(Array.from(form.querySelectorAll<HTMLElement>('[data-unit-for]'), (label) => [label.dataset.unitFor, label]));
@@ -233,6 +240,7 @@ const initial = estimate(slug, defaultValues(slug), 'EUR');
       const wasCurrent = Boolean(result);
       system = unitSelect.value as UnitSystem;
       projectValues(values);
+      renderSketch(sketch, buildSketch(slug, values, system));
       if (wasCurrent) recalculate(false);
     });
     currencySelect.addEventListener('change', () => {
@@ -242,6 +250,7 @@ const initial = estimate(slug, defaultValues(slug), 'EUR');
     form.addEventListener('input', (event) => {
       if (event.target instanceof HTMLInputElement) {
         projected.delete(event.target.id);
+        if (isSketchField(slug, event.target.id)) renderSketch(sketch, buildSketch(slug, readValues(), system));
         invalidate();
       }
     });
@@ -254,7 +263,9 @@ const initial = estimate(slug, defaultValues(slug), 'EUR');
       system = 'metric';
       unitSelect.value = system;
       currencySelect.value = 'EUR';
-      projectValues(defaultValues(slug));
+      const defaults = defaultValues(slug);
+      projectValues(defaults);
+      renderSketch(sketch, buildSketch(slug, defaults, system));
       recalculate(true);
     });
     download.addEventListener('click', () => {

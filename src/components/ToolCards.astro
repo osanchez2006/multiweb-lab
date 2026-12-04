@@ -1,6 +1,7 @@
 ---
 import { catalog, toolPath } from '../content/catalog';
 import { slugs, tools, type Slug } from '../lib/tools';
+import ToolkitIcon from './ToolkitIcon.astro';
 
 interface Props { exclude?: Slug }
 const { exclude } = Astro.props;
@@ -9,7 +10,7 @@ const { exclude } = Astro.props;
   {slugs.filter((slug) => slug !== exclude).map((slug) => (
     <li>
       <a class="tool-card" href={toolPath(slug)}>
-        <span class:list={['tool-swatch', slug]} aria-hidden="true"></span>
+        <ToolkitIcon kind={slug} />
         <span class="tool-card-copy">
           <strong>{tools[slug].name}</strong>
           <span>{catalog[slug].tagline}</span>

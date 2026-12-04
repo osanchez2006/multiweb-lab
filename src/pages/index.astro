@@ -4,27 +4,19 @@ import ToolCards from '../components/ToolCards.astro';
 ---
 <SiteLayout title="Free construction and renovation calculators" description="Estimate paint, flooring and tiles with free metric and imperial calculators. Allow for waste, price full packs and download a shopping list.">
   <div class="shell">
-    <section class="hero">
-      <div class="hero-copy">
-        <h1>Know what<br class="hero-break" /> to buy<span class="hero-period">.</span></h1>
-        <p>Free material calculators for painting, flooring and tiling. Measure your space, allow for waste and take a shopping list to the store.</p>
-        <a class="button button-primary" href="#calculators">Browse calculators</a>
-      </div>
-      <div class="plan" aria-hidden="true">
-        <div class="plan-layer plan-grid"></div>
-        <div class="plan-layer plan-room">
-          <span class="plan-width"></span><span class="plan-height"></span>
-          <span class="plan-door"></span><span class="plan-inset"></span>
-        </div>
-      </div>
-    </section>
-
-    <section id="calculators" class="home-tools" aria-labelledby="calculators-title">
-      <div class="section-heading">
-        <h2 id="calculators-title">Calculators</h2>
-        <p>Metric and imperial units in every tool.</p>
-      </div>
+    <section id="calculators" class="home-directory" aria-labelledby="calculators-title">
+      <header class="directory-header">
+        <h1 id="calculators-title">Material calculators</h1>
+        <p class="lede">Plan painting, flooring and tiling jobs in metric or imperial units. Allow for waste, estimate costs and download a shopping list of full packs.</p>
+      </header>
       <ToolCards />
+      <section class="directory-guide" aria-labelledby="preparation-title">
+        <div>
+          <h2 id="preparation-title">Before you estimate</h2>
+          <p>Find the coverage and price per can, box or roll on your supplier’s product page or packaging.</p>
+        </div>
+        <a href="/how-it-works/">Read the measurement guide</a>
+      </section>
     </section>
   </div>
 </SiteLayout>
