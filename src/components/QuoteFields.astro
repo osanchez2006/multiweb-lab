@@ -1,0 +1,17 @@
+---
+const { name, withCosts = false, imperial = false } = Astro.props;
+---
+<fieldset data-quote>
+  <legend>{name}</legend>
+  <div class="fields">
+    {withCosts && <label>Quote name<input name="name" maxlength="50" value={name} /></label>}
+    <label>Billing units<select name="basis"><option value="metric" selected={!imperial}>cm and kg</option><option value="imperial" selected={imperial}>in and lb</option></select></label>
+    <label>DIM divisor<input name="divisor" type="number" min="1" max="1000000" step="any" value={imperial ? 139 : 5000} required inputmode="decimal" /></label>
+    <label>Weight increment<input name="step" type="number" min="0" max="1000" step="any" value="0" required inputmode="decimal" /></label>
+    <label>Compare and round by<select name="scope"><option value="piece">Individual carton</option><option value="shipment">Entire shipment</option></select></label>
+    {withCosts && <label>Rate per billing kg or lb<input name="rate" type="number" min="0" max="100000" step="any" inputmode="decimal" placeholder="Optional" /></label>}
+    {withCosts && <label>Base fee per shipment<input name="baseFee" type="number" min="0" max="100000000" value="0" required step="any" inputmode="decimal" /></label>}
+    <label class="check"><input name="roundSides" type="checkbox" />Round each side up to a whole billing unit</label>
+  </div>
+  <p class="muted">The divisor uses cm³/kg or in³/lb. An increment of 0 keeps the calculated weight unrounded.</p>
+</fieldset>
