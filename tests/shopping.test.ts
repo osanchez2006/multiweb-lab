@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { addZone, createProject, parseBackup, projectBackup, saveManualMaterial, savePurchaseEdit, storeEstimate } from '../src/lib/projects.ts';
+import { addZone, createProject, parseBackup, projectBackup, saveManualMaterial, savePurchaseEdit, setPurchased, storeEstimate } from '../src/lib/projects.ts';
 import { filterShoppingCsv, formatMinor, groupShopping, shoppingLines, shoppingTotals } from '../src/lib/shopping.ts';
 import { defaultValues } from '../src/lib/tools.ts';
 
@@ -18,7 +18,7 @@ function renovation() {
 test('only identical references, compatible packs and the same currency consolidate', () => {
   const project = renovation();
   assert.equal(groupShopping(shoppingLines(project), all).length, 2);
-  for (const line of shoppingLines(project)) savePurchaseEdit(project, { id: line.id, productCode: 'Vendor / C-5', price: null, bought: false });
+  for (const line of shoppingLines(project)) savePurchaseEdit(project, { id: line.id, productCode: 'Vendor / C-5', price: null });
   const [whole] = groupShopping(shoppingLines(project), all);
   assert.equal(whole.quantity, 4);
   assert.equal(whole.known, 8000n);
@@ -26,7 +26,7 @@ test('only identical references, compatible packs and the same currency consolid
   const saved = project.estimates[1];
   storeEstimate(project, { ...saved, values: { ...saved.values, pack: 2.5 } }, saved.id);
   const updated = shoppingLines(project)[1];
-  savePurchaseEdit(project, { id: updated.id, productCode: 'Vendor / C-5', price: 10, bought: false });
+  savePurchaseEdit(project, { id: updated.id, productCode: 'Vendor / C-5', price: 10 });
   assert.equal(groupShopping(shoppingLines(project), all).length, 2);
   storeEstimate(project, { ...saved, currency: 'USD' }, saved.id);
   assert.equal(groupShopping(shoppingLines(project), all).length, 2);
@@ -35,7 +35,8 @@ test('only identical references, compatible packs and the same currency consolid
 test('keeps prices and purchased state by line, exports safe CSV and separates currencies', () => {
   const project = renovation();
   const [paint] = shoppingLines(project);
-  savePurchaseEdit(project, { id: paint.id, productCode: '=vendor', price: 25, bought: true });
+  savePurchaseEdit(project, { id: paint.id, productCode: '=vendor', price: 25 });
+  setPurchased(project, [shoppingLines(project)[0]], true);
   saveManualMaterial(project, { name: '=2+2', zoneId: null, quantity: 3, unit: 'rolls', currency: 'GBP', price: 7 });
   saveManualMaterial(project, { name: 'Sandpaper', zoneId: null, quantity: 1, unit: 'pack', currency: 'GBP', price: null });
   const restored = parseBackup(projectBackup(project));

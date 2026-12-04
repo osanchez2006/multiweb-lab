@@ -77,4 +77,15 @@ test('disabled storage, quota and invalid stored data give clear errors without 
   data.set(PROJECT_KEY, '{ corrupt');
   assert.throws(() => store.update((projects) => createProject(projects, projectDraft)), /valid JSON/);
   assert.equal(data.get(PROJECT_KEY), '{ corrupt');
+  assert.equal(store.recoveryData(), '{ corrupt');
+});
+
+test('a detected write from another store aborts without overwriting the newer project', () => {
+  const { backend, store } = memory();
+  const otherTab = new ProjectStore(backend);
+  assert.throws(() => store.update((projects) => {
+    createProject(projects, projectDraft);
+    otherTab.update((recent) => createProject(recent, { ...projectDraft, name: 'Another tab' }));
+  }), /changed in another tab/);
+  assert.deepEqual(store.read().projects.map(({ name }) => name), ['Another tab']);
 });

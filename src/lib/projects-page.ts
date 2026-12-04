@@ -17,6 +17,7 @@ export function mountProjects(root: HTMLElement) {
   const list = get('project-list');
   const status = get('project-status');
   const error = get('project-error');
+  const recovery = get<HTMLButtonElement>('project-recovery');
   const heading = get('project-title');
   const dialog = get<HTMLDialogElement>('project-dialog');
   const form = get<HTMLFormElement>('project-form');
@@ -40,6 +41,8 @@ export function mountProjects(root: HTMLElement) {
   function render(focus = false) {
     try {
       const { projects } = store.read();
+      if (!recovery.hidden) error.hidden = true;
+      recovery.hidden = true;
       const id = location.hash.match(/^#project=([a-f\d-]{36})$/i)?.[1];
       selected = projects.find((project) => project.id === id);
       get('project-toolbar').hidden = false;
@@ -90,7 +93,12 @@ export function mountProjects(root: HTMLElement) {
     } catch (problem) {
       selected = undefined;
       details.hidden = true;
+      status.hidden = true;
       get('project-empty').hidden = true;
+      get('project-toolbar').hidden = true;
+      list.replaceChildren();
+      try { recovery.hidden = store.recoveryData() === null; }
+      catch { recovery.hidden = true; }
       showError(problem);
     }
   }
@@ -101,13 +109,13 @@ export function mountProjects(root: HTMLElement) {
     notify(message);
   }
 
-  function mutate(message: string, action: (project: Project) => void, showProblem = showError): boolean {
+  function mutate(message: string | (() => string), action: (project: Project) => void, showProblem = showError): boolean {
     if (!selected) return false;
     try {
       const id = selected.id;
       store.update((projects) => changeProject(projects, id, action));
       render();
-      notify(message);
+      notify(typeof message === 'string' ? message : message());
       return true;
     } catch (problem) { showProblem(problem); return false; }
   }
@@ -174,6 +182,13 @@ export function mountProjects(root: HTMLElement) {
     if (selected) downloadFile(`build-toolkit-${selected.id}-project.json`, projectBackup(selected), 'application/json');
   });
   get('import-project').addEventListener('click', () => fileInput.click());
+  recovery.addEventListener('click', () => {
+    try {
+      const contents = store.recoveryData();
+      if (contents === null) throw new ProjectError('There is no stored project data to download.');
+      downloadFile('build-toolkit-storage-recovery.json', contents, 'application/json');
+    } catch (problem) { showError(problem); }
+  });
   fileInput.addEventListener('change', async () => {
     const file = fileInput.files?.[0];
     if (!file) return;

@@ -1,4 +1,4 @@
-import { browserProjects, changeProject, createProject, findProject, ProjectError, storeEstimate, type EstimateDraft, type Project, type SavedEstimate } from './projects.ts';
+import { browserProjects, changeProject, createProject, findProject, ProjectError, purchaseUpdateMessage, storeEstimate, type EstimateDraft, type Project, type SavedEstimate } from './projects.ts';
 import { tools, type Slug } from './tools.ts';
 
 export function setupEstimateSave(
@@ -76,17 +76,21 @@ export function setupEstimateSave(
     const draft = getDraft();
     if (!draft || (edit && !saved)) return;
     try {
-      const destination = store.update((projects) => {
+      const { destination, notice } = store.update((projects) => {
         const id = selectProject.value || createProject(projects, {
           name: projectName.value, currency: draft.currency, units: draft.units, notes: '',
         }).id;
-        return changeProject(projects, id, (entry) => storeEstimate(entry, {
-          ...draft, name: name.value, zoneId: selectZone.value || null,
-        }, saved?.id));
+        let notice = '';
+        const destination = changeProject(projects, id, (entry) => {
+          notice = purchaseUpdateMessage(storeEstimate(entry, {
+            ...draft, name: name.value, zoneId: selectZone.value || null,
+          }, saved?.id, saved));
+        });
+        return { destination, notice };
       });
       if (saved) saved = destination.estimates.find(({ id }) => id === saved?.id);
       dialog.close();
-      message.textContent = `Estimate saved to ${destination.name}.`;
+      message.textContent = [`Estimate saved to ${destination.name}.`, notice].filter(Boolean).join(' ');
       message.hidden = false;
       link.href = `/projects/#project=${destination.id}`;
       link.hidden = false;

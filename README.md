@@ -19,6 +19,8 @@ Los cálculos distinguen la necesidad medida de la compra. Hay 12 monedas y el s
 
 Consulta las [fórmulas](docs/CALCULATIONS.md), la [arquitectura](docs/ARCHITECTURE.md), la [hoja de ruta](docs/ROADMAP.md) y los [requisitos de lanzamiento](docs/RELEASE-CHECKLIST.md).
 
+La [auditoría V3.1](docs/V3.1-AUDIT.md) registra el proyecto de referencia, las correcciones y las decisiones pendientes. La [guía de traslado](docs/ARCHITECTURE.md#trasladar-un-proyecto-a-otro-dominio) explica cómo llevar los proyectos desde la vista previa a un dominio diferente.
+
 ## Desarrollo y comprobaciones
 
 Utiliza Node.js 24 y el archivo de bloqueo de npm.

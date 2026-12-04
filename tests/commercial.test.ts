@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { authorizedAds, authorizedSeller, publishedContact } from '../src/lib/commercial.ts';
+import { authorizedAds, authorizedAdsTxt, authorizedSeller, publishedContact } from '../src/lib/commercial.ts';
 
 test('ad metadata is denied by default, on branch previews and on any other origin', () => {
   const site = 'https://example.test';
@@ -17,6 +17,12 @@ test('ad metadata is denied by default, on branch previews and on any other orig
   assert.equal(authorizedAds(site, { ...config, ADSENSE_CALCULATOR_SLOT: 'invalid' }), undefined);
   assert.deepEqual(authorizedAds(site, config), { origin: site, publisher, slots: { calculator: calculatorSlot } });
   assert.equal(authorizedSeller(publisher), `google.com, ${publisher.slice(3)}, DIRECT, f08c47fec0942fa0\n`);
+  const verify = { ...config, ADSENSE_ENABLED: 'false', ADSENSE_VERIFY_SELLER: 'true', ADSENSE_CALCULATOR_SLOT: undefined };
+  assert.equal(authorizedAds(site, verify), undefined);
+  assert.equal(authorizedAdsTxt(site, verify), authorizedSeller(publisher));
+  assert.equal(authorizedAdsTxt(site, { ...verify, WORKERS_CI_BRANCH: 'develop/build-toolkit' }), undefined);
+  assert.equal(authorizedAdsTxt(site, { ...verify, ADSENSE_VERIFY_SELLER: 'false' }), undefined);
+  assert.equal(authorizedAdsTxt('https://preview.example.test', verify), undefined);
 });
 
 test('contact can be built only with a real configuration option in a canonical build', () => {

@@ -3,9 +3,9 @@ import { toDisplay, unitLabel, type UnitSystem } from './units.ts';
 
 function escapeCell(cell: string | number | undefined): string {
   const raw = String(cell ?? '');
-  const unsafe = typeof cell === 'string' && /^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/u.test(raw);
+  const unsafe = typeof cell === 'string' && /^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/u.test(raw.normalize('NFKC'));
   const value = unsafe ? "'" + raw : raw;
-  return /[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
+  return /[",;\t\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 }
 
 export function encodeCsv(rows: ReadonlyArray<ReadonlyArray<string | number | undefined>>): string {

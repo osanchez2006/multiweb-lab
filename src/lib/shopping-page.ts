@@ -1,5 +1,7 @@
 import { downloadFile } from './download.ts';
-import { ProjectError, saveManualMaterial, savePurchaseEdit, setPurchased, type Project } from './projects.ts';
+import {
+  assertCurrentMaterial, ProjectError, purchaseUpdateMessage, saveManualMaterial, savePurchaseEdit, setPurchased, type Project,
+} from './projects.ts';
 import {
   filterShoppingCsv, formatMinor, groupShopping, shoppingDescription, shoppingLines, shoppingQuantity,
   shoppingTotals, shoppingZone, type ShoppingGroup, type ShoppingLine,
@@ -8,7 +10,7 @@ import type { Currency } from './tools.ts';
 import { ui } from './ui.ts';
 import { fromDisplay, unitLabel } from './units.ts';
 
-type Mutate = (message: string, change: (project: Project) => void, showProblem?: (problem: unknown) => void) => boolean;
+type Mutate = (message: string | (() => string), change: (project: Project) => void, showProblem?: (problem: unknown) => void) => boolean;
 
 export function mountShopping(root: HTMLElement, mutate: Mutate) {
   const get = <T extends HTMLElement = HTMLElement>(key: string) => root.querySelector<T>(`[data-${key}]`)!;
@@ -21,6 +23,8 @@ export function mountShopping(root: HTMLElement, mutate: Mutate) {
   const dialogError = get('shopping-error');
   let project: Project;
   let edit: ShoppingLine | undefined;
+  let editorUnits: Project['units'];
+  let editedPrice = false;
   let groups: ShoppingGroup[] = [];
 
   function showError(problem: unknown) {
@@ -35,6 +39,8 @@ export function mountShopping(root: HTMLElement, mutate: Mutate) {
 
   function openEditor(line?: ShoppingLine) {
     edit = line;
+    editorUnits = project.units;
+    editedPrice = false;
     form.reset();
     dialogError.hidden = true;
     const automatic = line?.kind === 'estimated';
@@ -49,8 +55,8 @@ export function mountShopping(root: HTMLElement, mutate: Mutate) {
     price.placeholder = '';
     if (automatic) {
       const dim = line.purchase.quantityDimension;
-      const factor = dim ? fromDisplay(1, dim, project.units) : 1;
-      const unit = dim ? unitLabel(dim, project.units) : line.purchase.packUnit;
+      const factor = dim ? fromDisplay(1, dim, editorUnits) : 1;
+      const unit = dim ? unitLabel(dim, editorUnits) : line.purchase.packUnit;
       get('shopping-price-label').textContent = `Override price (${line.currency} per ${unit})`;
       set('product', line.productCode);
       price.max = String(1_000_000 * factor);
@@ -85,7 +91,7 @@ export function mountShopping(root: HTMLElement, mutate: Mutate) {
     check.addEventListener('change', () => {
       const checked = check.checked;
       const updated = mutate(checked ? 'Marked purchased.' : 'Marked pending.',
-        (entry) => setPurchased(entry, group.lines.map(({ id }) => id), checked));
+        (entry) => setPurchased(entry, group.lines, checked));
       if (updated) heading.focus();
       else check.checked = !checked;
     });
@@ -95,6 +101,9 @@ export function mountShopping(root: HTMLElement, mutate: Mutate) {
       : formatMinor(group.known, first.currency) + (group.missing ? ' known · some prices needed' : '');
     const state = bought === 0 ? 'Pending' : bought === group.lines.length ? 'Purchased' : 'Partly purchased';
     row.append(header, ui('p', description, 'project-meta'), ui('p', `${lineCost} · ${state}`, 'project-meta'));
+    if (group.lines.some((line) => line.reviewPurchase)) {
+      row.append(ui('p', 'Review the previous purchase mark against the current quantity and product.', 'project-meta'));
+    }
     const actions = ui('div', undefined, 'project-toolbar shopping-controls');
     for (const line of group.lines) {
       const editLabel = line.kind === 'manual' ? 'Edit material' : `Edit ${line.estimateName}`;
@@ -138,20 +147,24 @@ export function mountShopping(root: HTMLElement, mutate: Mutate) {
   get('shopping-download').addEventListener('click', () => {
     downloadFile('build-toolkit-project-shopping.csv', filterShoppingCsv(project, groups), 'text/csv;charset=utf-8');
   });
+  price.addEventListener('input', () => { editedPrice = true; });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const data = new FormData(form);
     const value = (key: string) => String(data.get(key) ?? '');
-    const entered = price.value === '' ? null : price.valueAsNumber;
-    const saved = mutate('Material saved.', (entry) => {
+    const entered = !editedPrice ? undefined : price.value === '' ? null : price.valueAsNumber;
+    let notice = '';
+    const saved = mutate(() => ['Material saved.', notice].filter(Boolean).join(' '), (entry) => {
+      if (edit) assertCurrentMaterial(entry, edit);
       if (edit?.kind === 'estimated') {
         const dim = edit.purchase.quantityDimension;
-        const prior = entry.purchaseEdits.find(({ id }) => id === edit?.id);
-        savePurchaseEdit(entry, { id: edit.id, productCode: value('product'),
-          price: entered === null || !dim ? entered : entered / fromDisplay(1, dim, project.units), bought: prior?.bought ?? false });
+        notice = purchaseUpdateMessage(savePurchaseEdit(entry, { id: edit.id, productCode: value('product'),
+          price: entered == null || !dim ? entered : entered / fromDisplay(1, dim, editorUnits) }));
       } else {
-        saveManualMaterial(entry, { name: value('name'), zoneId: value('zone') || null, quantity: Number(value('quantity')),
-          unit: value('unit'), currency: value('currency') as Currency, price: entered }, edit?.id);
+        notice = purchaseUpdateMessage(saveManualMaterial(entry, {
+          name: value('name'), zoneId: value('zone') || null, quantity: Number(value('quantity')),
+          unit: value('unit'), currency: value('currency') as Currency, price: entered,
+        }, edit?.id));
       }
     }, showError);
     if (saved) {

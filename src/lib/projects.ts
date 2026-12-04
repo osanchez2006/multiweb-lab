@@ -1,5 +1,9 @@
 import { estimate } from './estimate.ts';
-import { estimatedMaterials, type ManualMaterial, type PurchaseEdit } from './shopping.ts';
+import { currencyScale, priceInMinor } from './quantities.ts';
+import {
+  estimatedMaterials, sameQuantity, sameShoppingItem, shoppingLines,
+  type ManualMaterial, type PurchaseEdit, type PurchaseMark, type ShoppingLine,
+} from './shopping.ts';
 import { currencies, slugs, tools, type Currency, type Field, type Slug, type Values } from './tools.ts';
 import type { UnitSystem } from './units.ts';
 
@@ -27,6 +31,7 @@ export type Project = {
 export type ProjectDraft = Pick<Project, 'name' | 'currency' | 'units' | 'notes'>;
 export type EstimateDraft = Pick<SavedEstimate, 'name' | 'zoneId' | 'tool' | 'units' | 'currency'> & { values: Values };
 export type ProjectsData = { version: typeof VERSION; projects: Project[] };
+type PurchaseChanges = { purchaseReview?: boolean; quoteCleared?: boolean; referenceCleared?: boolean };
 type StoragePort = Pick<Storage, 'getItem' | 'setItem'>;
 
 export class ProjectError extends Error {}
@@ -131,24 +136,53 @@ function numberInRange(input: unknown, min: number, max: number): number {
 
 function parseManualMaterial(input: unknown): ManualMaterial {
   const data = record(input);
-  if (typeof data.unit !== 'string' || !data.unit.trim() || data.unit.length > 32 || typeof data.bought !== 'boolean') return invalid();
+  if (typeof data.unit !== 'string' || !data.unit.trim() || data.unit.length > 32) return invalid();
   return {
     id: verifyId(data.id), name: name(data.name), zoneId: data.zoneId === null ? null : verifyId(data.zoneId),
     quantity: numberInRange(data.quantity, 0.001, 1_000_000), unit: data.unit.trim(),
     currency: choice(data.currency, currencies), price: data.price === null ? null : numberInRange(data.price, 0, 1_000_000),
-    bought: data.bought,
+    ...parsePurchaseMark(data),
   };
 }
 
 function parsePurchaseEdit(input: unknown): PurchaseEdit {
   const data = record(input);
   if (typeof data.id !== 'string' || !/^[\da-z:/e.+-]{45,180}$/i.test(data.id) ||
-    typeof data.productCode !== 'string' || data.productCode.length > 80 || typeof data.bought !== 'boolean') return invalid();
+    typeof data.productCode !== 'string' || data.productCode.length > 80) return invalid();
   return {
     id: data.id, productCode: data.productCode.trim(),
     price: data.price === null ? null : numberInRange(data.price, 0, 1_000_000),
-    bought: data.bought,
+    ...parsePurchaseMark(data),
   };
+}
+
+function parsePurchaseMark(data: Record<string, unknown>): PurchaseMark {
+  if (typeof data.bought !== 'boolean' || (data.reviewPurchase !== undefined && data.reviewPurchase !== true)) return invalid();
+  const checkedQuantity = data.checkedQuantity === undefined
+    ? undefined : numberInRange(data.checkedQuantity, Number.MIN_VALUE, Number.MAX_SAFE_INTEGER);
+  return { bought: data.bought, checkedQuantity, reviewPurchase: data.reviewPurchase };
+}
+
+function clearPurchaseMark(mark: PurchaseMark): boolean {
+  if (!mark.bought && !mark.reviewPurchase) return false;
+  mark.bought = false;
+  mark.checkedQuantity = undefined;
+  mark.reviewPurchase = true;
+  return true;
+}
+
+export function purchaseUpdateMessage(changes: PurchaseChanges): string {
+  const messages = [];
+  if (changes.purchaseReview) messages.push('Purchase status was reset. Review the current quantity and product before marking it purchased.');
+  if (changes.referenceCleared) messages.push('The old product reference was removed because its material or purchase unit changed.');
+  if (changes.quoteCleared) messages.push('The previous price override was cleared. Review the price for this product and currency.');
+  return messages.join(' ');
+}
+
+function checkPrice(price: number | null, quantity: number, currency: Currency) {
+  if (price !== null && !Number.isSafeInteger(priceInMinor(price * quantity, currencyScale(currency)))) {
+    throw new ProjectError('The price and quantity give a cost above the supported range.');
+  }
 }
 
 function parseJson(text: string, maximumBytes: number): Record<string, unknown> {
@@ -176,22 +210,32 @@ export class ProjectStore {
 
   constructor(storage: StoragePort) { this.storage = storage; }
 
-  read(): ProjectsData {
-    let text: string | null;
-    try { text = this.storage.getItem(PROJECT_KEY); }
+  recoveryData(): string | null {
+    try { return this.storage.getItem(PROJECT_KEY); }
     catch { throw new ProjectError('Browser storage is unavailable. Enable site storage to use My Projects.'); }
+  }
+
+  private decode(text: string | null): ProjectsData {
     if (text === null) return { version: VERSION, projects: [] };
     const data = parseJson(text, MAX_STORAGE_BYTES);
     return { version: VERSION, projects: uniqueList(data.projects, MAX_PROJECTS, parseProject) };
   }
 
+  read(): ProjectsData {
+    return this.decode(this.recoveryData());
+  }
+
   update<T>(change: (projects: Project[]) => T): T {
-    const data = this.read();
+    const initial = this.recoveryData();
+    const data = this.decode(initial);
     const result = change(data.projects);
     data.projects = uniqueList(data.projects, MAX_PROJECTS, parseProject);
     const text = JSON.stringify(data);
     if (new TextEncoder().encode(text).length > MAX_STORAGE_BYTES) {
       throw new ProjectError('Project storage is full. Export a backup and free some space.');
+    }
+    if (initial !== this.recoveryData()) {
+      throw new ProjectError('Projects changed in another tab while saving. Review the current data and retry.');
     }
     try { this.storage.setItem(PROJECT_KEY, text); }
     catch (error) {
@@ -267,12 +311,15 @@ export function addZone(project: Project, label: string) {
   project.zones.push({ id: crypto.randomUUID(), name: name(label) });
 }
 
-export function storeEstimate(project: Project, draft: EstimateDraft, estimateId?: string): SavedEstimate {
+export function storeEstimate(project: Project, draft: EstimateDraft, estimateId?: string, expected?: SavedEstimate): PurchaseChanges {
   const index = estimateId === undefined ? -1 : project.estimates.findIndex(({ id }) => id === estimateId);
   if (estimateId && index < 0) throw new ProjectError('This estimate is no longer available.');
   if (index < 0 && project.estimates.length >= MAX_ESTIMATES) throw new ProjectError('This project already has 120 estimates.');
   const now = new Date().toISOString();
   const prior = project.estimates[index];
+  if (expected && JSON.stringify(prior) !== JSON.stringify(expected)) {
+    throw new ProjectError('This estimate changed in another tab. Reload it before saving your edits.');
+  }
   const saved = parseSavedEstimate({
     ...draft, values: Object.fromEntries(Object.entries(draft.values).filter(([, value]) => value !== undefined)),
     id: prior?.id ?? crypto.randomUUID(), createdAt: prior?.createdAt ?? now, updatedAt: now,
@@ -280,42 +327,96 @@ export function storeEstimate(project: Project, draft: EstimateDraft, estimateId
   if (saved.zoneId !== null && !project.zones.some(({ id }) => id === saved.zoneId)) {
     throw new ProjectError('The selected zone is no longer available.');
   }
+  const changes = prior ? reconcilePurchases(project, prior, saved) : {};
   if (prior) project.estimates[index] = saved;
   else project.estimates.push(saved);
-  return saved;
+  return changes;
 }
 
-export function saveManualMaterial(project: Project, input: Omit<ManualMaterial, 'id' | 'bought'>, id?: string) {
+function reconcilePurchases(project: Project, prior: SavedEstimate, saved: SavedEstimate): PurchaseChanges {
+  const changes: PurchaseChanges = {};
+  if (!project.purchaseEdits.some(({ id }) => id.startsWith(prior.id + ':'))) return changes;
+  const previous = new Map(estimatedMaterials({ estimates: [prior] }).map((line) => [line.id, line.purchase.packs]));
+  const revised = new Map(estimatedMaterials({ estimates: [saved] }).map((line) => [line.id, line.purchase.packs]));
+  project.purchaseEdits = project.purchaseEdits.flatMap((original) => {
+    if (!original.id.startsWith(prior.id + ':')) return [original];
+    const edit = { ...original };
+    const quantity = revised.get(edit.id);
+    if (quantity === undefined) {
+      if (edit.bought || edit.reviewPurchase) changes.purchaseReview = true;
+      if (edit.productCode) changes.referenceCleared = true;
+      if (edit.price !== null) changes.quoteCleared = true;
+      return [];
+    }
+    if (!sameQuantity(previous.get(edit.id) ?? quantity, quantity) && clearPurchaseMark(edit)) changes.purchaseReview = true;
+    if (prior.currency !== saved.currency && edit.price !== null) {
+      edit.price = null;
+      changes.quoteCleared = true;
+    }
+    checkPrice(edit.price, quantity, saved.currency);
+    return [edit];
+  });
+  return changes;
+}
+
+type ManualDraft = Omit<ManualMaterial, keyof PurchaseMark | 'id' | 'price'> & { price?: number | null };
+export function saveManualMaterial(project: Project, input: ManualDraft, id?: string): PurchaseChanges {
   const prior = id ? project.manualMaterials.find((line) => line.id === id) : undefined;
   if (id && !prior) throw new ProjectError('This material is no longer available.');
   if (!prior && project.manualMaterials.length >= 100) throw new ProjectError('This project already has 100 manual materials.');
-  const entry = parseManualMaterial({ ...input, id: prior?.id ?? crypto.randomUUID(), bought: prior?.bought ?? false });
+  const differentItem = Boolean(prior && (input.name.trim() !== prior.name || input.unit.trim() !== prior.unit));
+  const differentPriceBasis = differentItem || Boolean(prior && input.currency !== prior.currency);
+  const price = input.price !== undefined ? input.price : differentPriceBasis ? null : prior?.price ?? null;
+  const quoteCleared = Boolean(differentPriceBasis && prior?.price != null && price === null);
+  const entry = parseManualMaterial({ ...prior, ...input, price, id: prior?.id ?? crypto.randomUUID(), bought: prior?.bought ?? false });
+  const reset = Boolean(prior && (differentItem || !sameQuantity(prior.quantity, entry.quantity)) && clearPurchaseMark(entry));
   if (prior) Object.assign(prior, entry);
   else project.manualMaterials.push(entry);
+  return { purchaseReview: reset, quoteCleared };
 }
 
-export function savePurchaseEdit(project: Project, input: PurchaseEdit) {
+export function savePurchaseEdit(
+  project: Project, input: { id: string; productCode: string; price?: number | null },
+): PurchaseChanges {
   const line = estimatedMaterials(project).find(({ id }) => id === input.id);
   if (!line) throw new ProjectError('This material is no longer available.');
-  const entry = parsePurchaseEdit(input);
-  if (entry.price !== null && entry.price * line.purchase.packs > Number.MAX_SAFE_INTEGER / 100) {
-    throw new ProjectError('The price and quantity give a cost above the supported range.');
-  }
-  const index = project.purchaseEdits.findIndex(({ id }) => id === entry.id);
+  const index = project.purchaseEdits.findIndex(({ id }) => id === input.id);
+  const prior = project.purchaseEdits[index];
+  const changedProduct = input.productCode.trim() !== (prior?.productCode ?? '');
+  const price = input.price !== undefined ? input.price : changedProduct ? null : prior?.price ?? null;
+  const entry = parsePurchaseEdit({ ...prior, ...input, price, bought: prior?.bought ?? false });
+  checkPrice(entry.price, line.purchase.packs, line.saved.currency);
+  const reset = changedProduct && clearPurchaseMark(entry);
   if (index >= 0) project.purchaseEdits[index] = entry;
   else project.purchaseEdits.push(entry);
+  return { purchaseReview: reset, quoteCleared: Boolean(changedProduct && prior?.price != null && price === null) };
 }
 
-export function setPurchased(project: Project, ids: readonly string[], bought: boolean) {
-  const selected = new Set(ids);
+export function assertCurrentMaterial(project: Project, previous: ShoppingLine) {
+  const current = shoppingLines(project).find(({ id }) => id === previous.id);
+  if (!current || !sameShoppingItem(current, previous) || current.currency !== previous.currency || current.price !== previous.price) {
+    throw new ProjectError('This material changed in another tab. Close this form and reopen the current material.');
+  }
+}
+
+export function setPurchased(project: Project, selected: readonly ShoppingLine[], bought: boolean) {
+  const current = new Map(shoppingLines(project).map((line) => [line.id, line]));
   const edits = new Map(project.purchaseEdits.map((edit) => [edit.id, edit]));
-  for (const { id } of estimatedMaterials(project)) {
-    if (!selected.has(id)) continue;
-    const prior = edits.get(id);
-    edits.set(id, { id, productCode: prior?.productCode ?? '', price: prior?.price ?? null, bought });
+  for (const line of selected) {
+    const updated = current.get(line.id);
+    if (!updated || !sameShoppingItem(updated, line)) {
+      throw new ProjectError('The materials changed in another tab. Review them before marking the purchase.');
+    }
+  }
+  for (const { id, quantity, kind } of selected) {
+    const mark: PurchaseMark = { bought, checkedQuantity: bought ? quantity : undefined, reviewPurchase: undefined };
+    if (kind === 'estimated') {
+      const prior = edits.get(id);
+      edits.set(id, { id, productCode: prior?.productCode ?? '', price: prior?.price ?? null, ...mark });
+    } else {
+      const material = project.manualMaterials.find((item) => item.id === id)!;
+      Object.assign(material, mark);
+    }
   }
   project.purchaseEdits = [...edits.values()];
-  for (const material of project.manualMaterials) {
-    if (selected.has(material.id)) material.bought = bought;
-  }
 }

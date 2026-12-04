@@ -40,3 +40,23 @@ test('switches the concrete purchase mode and uses the stated yield', async ({ p
   await page.getByRole('button', { name: 'Update estimate' }).click();
   await expect(page.getByText('88 bags', { exact: true })).toHaveCount(2);
 });
+
+test('switches the gravel price basis between tonnes and US short tons without repricing', async ({ page }) => {
+  await page.goto('/calculators/gravel/');
+  await page.getByLabel('Purchase mode').selectOption({ label: 'Loose gravel by weight' });
+  await page.getByLabel(/Bulk density/).fill('1600');
+  const price = page.getByLabel(/Price per weight unit/);
+  await price.fill('50');
+  await page.getByRole('button', { name: 'Update estimate' }).click();
+  await expect(page.locator('[data-metrics]').getByText('1.056 t', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-cost]')).toHaveText(/^EUR\s+52\.80$/);
+  const units = page.getByLabel('Units', { exact: true });
+  await units.selectOption('imperial');
+  await expect(price).toHaveAccessibleDescription(/US short ton/);
+  expect(Number(await price.inputValue())).toBeCloseTo(45.359237, 6);
+  await expect(page.getByText('1.164 US short ton', { exact: true }).first()).toBeVisible();
+  await expect(page.locator('[data-cost]')).toHaveText(/^EUR\s+52\.80$/);
+  await units.selectOption('metric');
+  await expect(price).toHaveValue('50');
+  await expect(page.locator('[data-cost]')).toHaveText(/^EUR\s+52\.80$/);
+});
