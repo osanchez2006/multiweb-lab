@@ -40,6 +40,24 @@ El seguimiento por cantidad, el filtro que recalcula el coste pendiente y la cop
 | `/privacy/` | Describir almacenamiento del navegador y tratamiento previsto de publicidad. |
 | `/limitations/` | Explicar los límites de la planificación y cuándo comprobar el producto o consultar a un profesional. |
 
-Las fórmulas, ejemplos y supuestos siguen en [CALCULATIONS.md](CALCULATIONS.md). La comprobación de accesibilidad y metadatos de desarrollo cubre las 14 rutas, además de respuestas 404 y de servicios. El modo de desarrollo no incluye anuncios, rastreadores ni sitemap de páginas indexables.
+Las fórmulas, ejemplos y supuestos siguen en [CALCULATIONS.md](CALCULATIONS.md). La auditoría de las 14 rutas comprobó título, descripción, un H1, noindex, ausencia de canónicas y desbordamiento en móvil. Axe cubrió páginas representativas y el diálogo de compra. El build simulado con un dominio de ejemplo comprobó 13 canónicas y URLs Open Graph, 13 entradas en el sitemap y ocho migas estructuradas. La página de proyectos y la 404 conservan noindex.
+
+## Resultados de verificación
+
+- Instalación limpia desde el lockfile, Astro sin errores ni avisos, 44 pruebas unitarias, 64 pruebas de Chromium en escritorio y móvil, 15 páginas compiladas y cero vulnerabilidades conocidas en npm audit. Wrangler leyó 42 activos en modo de simulación.
+- La vista previa pública devolvió HTTP 200 y noindex en las 14 páginas. `/ads.txt` devolvió 404 y el HTML carecía de las integraciones publicitarias. Las pruebas de navegador bloquearon y contabilizaron las peticiones a terceros. El recuento fue cero.
+- Se reprodujo el caso de tres habitaciones de V3.1. Las pruebas nuevas cubren introducir una compra parcial, recargar, duplicar la habitación, filtrar el coste pendiente, imprimir, restaurar una copia JSON y rechazar un formulario de compra obsoleto o una cantidad incompatible.
+
+### Rendimiento de laboratorio
+
+Chromium en Windows con emulación Pixel 7 a 390 × 844, 1,6 Mbps de bajada, 0,75 Mbps de subida, 150 ms de latencia configurada y CPU limitada 4×. Tres contextos limpios por ruta, usando el build local. LCP, carga, transferencia y respuesta al clic son medianas. CLS es el máximo observado durante la carga. La interacción mide desde el clic hasta dos ciclos de renderizado y sirve como aproximación en laboratorio.
+
+| Ruta | LCP | CLS | Carga | Archivos JavaScript | Transferencia total | Clic |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Portada | 516 ms | 0 | 916 ms | 0 B | 52.101 B | — |
+| Proyectos | 548 ms | 0 | 1.002 ms | 14.629 B | 67.139 B | 23 ms |
+| Ocho calculadoras | 632–724 ms | ≤ 0,00022 | 1.199–1.318 ms | 14.179 B por página | 85.977–86.265 B | 8–34 ms |
+
+Se comprobó la ausencia de desplazamiento horizontal y solicitudes a terceros en las diez rutas medidas. El recuento de JavaScript corresponde a archivos `.js` transferidos. La portada contiene JavaScript integrado en el HTML. Para repetir la medición, ejecutar `npm run build`, servir con `npm run preview -- --port 4351` y lanzar `node tests/performance/mobile.mjs http://127.0.0.1:4351`. Falta contrastar estas mediciones con datos de campo.
 
 La [lista de lanzamiento](RELEASE-CHECKLIST.md) cubre el dominio, Search Console, privacidad, ads.txt, CMP y el proceso de activación tras autorización. Se propone medir rendimiento y uso después de las primeras pruebas con personas. Quedan pendientes el dominio y los datos comerciales que debe confirmar el titular, los ensayos con usuarios, la medición real de campo, la monetización y su validación económica.
