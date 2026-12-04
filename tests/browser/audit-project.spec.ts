@@ -114,7 +114,7 @@ test('refreshes project changes from another tab and protects a stale estimate e
     await second.goto(projectUrl);
     await second.getByLabel('New zone name').fill('Porch');
     await second.getByRole('button', { name: 'Add zone' }).click();
-    await expect(page.locator('[data-zone-list]')).toHaveText('Porch');
+    await expect(page.locator('[data-zone-list]').getByText('Porch', { exact: true })).toBeVisible();
     const edit = (tab: typeof page) => tab.getByRole('link', { name: /Edit estimate/ }).click();
     await edit(page);
     await edit(second);

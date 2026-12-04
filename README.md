@@ -15,11 +15,11 @@ Build Toolkit es la primera web de Multiweb. El sitio está en inglés y ofrece 
 
 Los cálculos distinguen la necesidad medida de la compra. Hay 12 monedas y el selector no aplica tipos de cambio. Los precios pueden expresarse por envase o por volumen o peso, según el modo de compra. Se excluyen los costes que no se hayan introducido. El CSV usa UTF-8 con BOM, comas como separador y punto decimal.
 
-`/projects/` guarda mediciones, zonas, notas y listas de compra en el navegador. Permite editar y recuperar estimaciones, importar o exportar JSON, filtrar materiales, registrar compras e imprimir o exportar CSV. El listado agrupa referencias explícitas y envases compatibles, conservando subtotales por moneda y señalando los importes pendientes. Las copias JSON permiten trasladar el proyecto entre dispositivos.
+`/projects/` guarda mediciones, zonas, notas y listas de compra en el navegador. Permite editar estimaciones, copiar habitaciones, guardar cantidades compradas, filtrar la compra pendiente e imprimir o exportar CSV. El listado agrupa referencias explícitas con el mismo formato y precio y conserva subtotales por moneda. Las copias JSON permiten trasladar el proyecto entre dispositivos.
 
 Consulta las [fórmulas](docs/CALCULATIONS.md), la [arquitectura](docs/ARCHITECTURE.md), la [hoja de ruta](docs/ROADMAP.md) y los [requisitos de lanzamiento](docs/RELEASE-CHECKLIST.md).
 
-La [auditoría V3.1](docs/V3.1-AUDIT.md) registra el proyecto de referencia, las correcciones y las decisiones pendientes. La [guía de traslado](docs/ARCHITECTURE.md#trasladar-un-proyecto-a-otro-dominio) explica cómo llevar los proyectos desde la vista previa a un dominio diferente.
+Las auditorías de [V4](docs/V4-AUDIT.md) y [V3.1](docs/V3.1-AUDIT.md) reúnen resultados y decisiones pendientes. La [guía de traslado](docs/ARCHITECTURE.md#trasladar-un-proyecto-a-otro-dominio) explica cómo llevar los proyectos desde la vista previa a un dominio diferente.
 
 ## Desarrollo y comprobaciones
 

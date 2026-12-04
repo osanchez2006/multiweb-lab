@@ -5,7 +5,7 @@ import { currencies } from '../lib/tools';
 <section class="project-section project-shopping" aria-labelledby="project-shopping-title" data-project-shopping>
   <h2 id="project-shopping-title" tabindex="-1"><ToolkitIcon kind="shopping-list" />Project shopping list</h2>
   <p class="print-project" data-shopping-print-name></p>
-  <p>Add the same product reference to matching estimates to combine their already rounded quantities. Order increments and packaging can differ by supplier.</p>
+  <p>Use the same product reference to combine matching estimates with the same price and packaging. Record a purchased quantity to see what remains to order.</p>
   <div class="project-toolbar shopping-controls">
     <button class="button button-primary" type="button" data-shopping-add>Add material</button>
     <button class="button button-quiet" type="button" data-shopping-download>Export shopping CSV</button>
@@ -25,6 +25,7 @@ import { currencies } from '../lib/tools';
     </div>
   </div>
   <p class="print-project" data-shopping-scope></p>
+  <p data-shopping-progress></p>
   <p data-shopping-empty>No materials in this view.</p>
   <ul class="project-list shopping-rows" data-shopping-rows></ul>
   <ul class="project-list shopping-totals" data-shopping-totals aria-label="Estimated costs by currency"></ul>
@@ -70,6 +71,22 @@ import { currencies } from '../lib/tools';
       <div class="form-actions">
         <button class="button button-primary" type="submit">Save material</button>
         <button class="button button-quiet" type="button" data-shopping-cancel>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="project-dialog" data-progress-dialog aria-labelledby="purchase-progress-title">
+    <h2 id="purchase-progress-title" data-progress-title>Record purchase</h2>
+    <p id="purchase-progress-help" data-progress-help></p>
+    <form data-progress-form>
+      <div class="field">
+        <label for="purchased-quantity" data-progress-label>Purchased quantity</label>
+        <input id="purchased-quantity" data-progress-value type="number" min="0" step="any"
+          inputmode="decimal" aria-describedby="purchase-progress-help" required />
+      </div>
+      <p class="form-error" data-progress-error role="alert" hidden></p>
+      <div class="form-actions">
+        <button class="button button-primary" type="submit">Save purchase progress</button>
+        <button class="button button-quiet" type="button" data-progress-cancel>Cancel</button>
       </div>
     </form>
   </dialog>

@@ -14,9 +14,11 @@ import ToolCards from '../components/ToolCards.astro';
       <h2>Use your supplier's price</h2>
       <p>Enter a price in the displayed purchase unit and currency. Add labour, delivery, tax and other materials that your prices do not cover. Changing the currency does not apply an exchange rate. Project shopping lists keep known costs separate by currency and identify unpriced items.</p>
       <h2>Download the shopping list</h2>
-      <p>The CSV includes pack counts, quantities per pack and any prices you entered. It uses commas between columns and a dot for decimals. If your spreadsheet uses different regional settings, import it as a UTF-8 comma-delimited file.</p>
+      <p>The CSV includes pack counts, purchased and pending quantities and any prices you entered. Use Pending only to export the quantities you still need and their estimated cost. It uses commas between columns and a dot for decimals. If your spreadsheet uses different regional settings, import it as a UTF-8 comma-delimited file.</p>
       <h2>Keep estimates together</h2>
-      <p>Save an estimate to <a href="/projects/">My Projects</a> to reopen its measurements and organise purchase quantities by room. Add the same product reference to compatible lines to combine their rounded quantities. Download a JSON backup before switching devices.</p>
+      <p>Save an estimate to <a href="/projects/">My Projects</a> to reopen its measurements and organise purchases by room. Duplicate a room to reuse its estimates and materials. The copied materials start pending. Use the same product reference to combine lines with matching material, pack size, currency and price.</p>
+      <h2>Record what you bought</h2>
+      <p>Use Record purchase to enter a quantity for one estimate or manual material. The recorded amount is kept when you change the required quantity for the same product. If the reference or purchase unit changes, review the new line before ordering. Download a JSON backup before switching devices.</p>
     </div>
     <ToolCards />
   </article>

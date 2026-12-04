@@ -4,7 +4,7 @@ import { estimate, quantityText } from './estimate.ts';
 import { mountShopping } from './shopping-page.ts';
 import { ui } from './ui.ts';
 import {
-  addZone, browserProjects, changeProject, createProject, duplicateProject, findProject, importProject,
+  addZone, browserProjects, changeProject, createProject, duplicateProject, duplicateZone, findProject, importProject,
   MAX_BACKUP_BYTES, PROJECT_KEY, projectBackup, ProjectError, renameProject, type Project, type ProjectDraft,
 } from './projects.ts';
 import type { Currency } from './tools.ts';
@@ -63,7 +63,19 @@ export function mountProjects(root: HTMLElement) {
       const projectNotes = get('project-notes');
       projectNotes.textContent = project.notes;
       projectNotes.hidden = !project.notes;
-      get('zone-list').replaceChildren(...project.zones.map(({ name }) => ui('li', name)));
+      get('zone-list').replaceChildren(...project.zones.map(({ id, name }) => {
+        const row = ui('li', undefined, 'saved-estimate');
+        const duplicate = ui('button', 'Duplicate room', 'button button-quiet');
+        duplicate.type = 'button';
+        duplicate.setAttribute('aria-label', `Duplicate room ${name}`);
+        duplicate.addEventListener('click', () => {
+          let copyName = '';
+          if (mutate(() => `Created ${copyName} with pending materials.`,
+            (entry) => { copyName = duplicateZone(entry, id).name; })) get('zones-heading').focus();
+        });
+        row.append(ui('strong', name), duplicate);
+        return row;
+      }));
       get('estimate-empty').hidden = project.estimates.length > 0;
       get('estimate-list').replaceChildren(...project.estimates.map((saved) => {
         const result = estimate(saved.tool, saved.values, saved.currency);

@@ -120,11 +120,14 @@ function parseProject(input: unknown): Project {
   const manualMaterials = uniqueList(data.manualMaterials === undefined ? [] : data.manualMaterials, 100, parseManualMaterial);
   if (manualMaterials.some(({ zoneId }) => zoneId !== null && !zoneIds.has(zoneId))) return invalid();
   const edits = uniqueList(data.purchaseEdits === undefined ? [] : data.purchaseEdits, 240, parsePurchaseEdit);
-  const materialIds = edits.length ? new Set(estimatedMaterials({ estimates }).map(({ id }) => id)) : new Set<string>();
+  const materials = new Map(estimatedMaterials({ estimates: edits.length ? estimates : [] }).map(({ id, purchase }) => [id, purchase]));
+  const purchaseEdits = edits.filter(({ id }) => materials.has(id));
+  if (purchaseEdits.some(({ id, purchasedQuantity }) =>
+    purchasedQuantity !== undefined && !materials.get(id)?.quantityDimension && !Number.isInteger(purchasedQuantity))) return invalid();
   return {
     id: verifyId(data.id), name: name(data.name), currency: choice(data.currency, currencies),
     units: choice(data.units, ['metric', 'imperial']), notes: notes(data.notes), zones, estimates,
-    manualMaterials, purchaseEdits: edits.filter(({ id }) => materialIds.has(id)),
+    manualMaterials, purchaseEdits,
     createdAt: timestamp(data.createdAt), updatedAt: timestamp(data.updatedAt),
   };
 }
@@ -160,13 +163,17 @@ function parsePurchaseMark(data: Record<string, unknown>): PurchaseMark {
   if (typeof data.bought !== 'boolean' || (data.reviewPurchase !== undefined && data.reviewPurchase !== true)) return invalid();
   const checkedQuantity = data.checkedQuantity === undefined
     ? undefined : numberInRange(data.checkedQuantity, Number.MIN_VALUE, Number.MAX_SAFE_INTEGER);
-  return { bought: data.bought, checkedQuantity, reviewPurchase: data.reviewPurchase };
+  const purchasedQuantity = data.purchasedQuantity === undefined
+    ? undefined : numberInRange(data.purchasedQuantity, Number.MIN_VALUE, Number.MAX_SAFE_INTEGER);
+  if (purchasedQuantity !== undefined && (data.bought || checkedQuantity !== undefined || data.reviewPurchase)) return invalid();
+  return { bought: data.bought, checkedQuantity, purchasedQuantity, reviewPurchase: data.reviewPurchase };
 }
 
 function clearPurchaseMark(mark: PurchaseMark): boolean {
-  if (!mark.bought && !mark.reviewPurchase) return false;
+  if (!mark.bought && !mark.reviewPurchase && mark.purchasedQuantity === undefined) return false;
   mark.bought = false;
   mark.checkedQuantity = undefined;
+  mark.purchasedQuantity = undefined;
   mark.reviewPurchase = true;
   return true;
 }
@@ -311,6 +318,39 @@ export function addZone(project: Project, label: string) {
   project.zones.push({ id: crypto.randomUUID(), name: name(label) });
 }
 
+export function duplicateZone(project: Project, zoneId: string): Zone {
+  const source = project.zones.find(({ id }) => id === zoneId);
+  if (!source) throw new ProjectError('This room or zone is no longer available.');
+  if (project.zones.length >= MAX_ZONES) throw new ProjectError('This project already has 50 rooms or zones.');
+  const estimates = project.estimates.filter((saved) => saved.zoneId === zoneId);
+  const materials = project.manualMaterials.filter((material) => material.zoneId === zoneId);
+  if (project.estimates.length + estimates.length > MAX_ESTIMATES || project.manualMaterials.length + materials.length > 100) {
+    throw new ProjectError('This room would exceed the project limit of 120 estimates or 100 manual materials.');
+  }
+  const existingNames = new Set(project.zones.map(({ name }) => name));
+  let duplicateName = source.name.slice(0, MAX_NAME - 5) + ' copy';
+  for (let index = 2; existingNames.has(duplicateName); index++) {
+    const suffix = ` copy ${index}`;
+    duplicateName = source.name.slice(0, MAX_NAME - suffix.length) + suffix;
+  }
+  const zone = { id: crypto.randomUUID(), name: duplicateName };
+  const remap = new Map(estimates.map(({ id }) => [id, crypto.randomUUID()]));
+  const now = new Date().toISOString();
+  project.zones.push(zone);
+  project.estimates.push(...estimates.map((saved) => ({
+    ...saved, values: { ...saved.values }, id: remap.get(saved.id)!, zoneId: zone.id, createdAt: now, updatedAt: now,
+  })));
+  const pending: PurchaseMark = { bought: false, checkedQuantity: undefined, purchasedQuantity: undefined, reviewPurchase: undefined };
+  project.manualMaterials.push(...materials.map((line) => ({
+    ...line, ...pending, id: crypto.randomUUID(), zoneId: zone.id,
+  })));
+  project.purchaseEdits.push(...project.purchaseEdits.flatMap((edit) => {
+    const id = remap.get(edit.id.slice(0, 36));
+    return id ? [{ ...edit, ...pending, id: id + edit.id.slice(36) }] : [];
+  }));
+  return zone;
+}
+
 export function storeEstimate(project: Project, draft: EstimateDraft, estimateId?: string, expected?: SavedEstimate): PurchaseChanges {
   const index = estimateId === undefined ? -1 : project.estimates.findIndex(({ id }) => id === estimateId);
   if (estimateId && index < 0) throw new ProjectError('This estimate is no longer available.');
@@ -343,12 +383,13 @@ function reconcilePurchases(project: Project, prior: SavedEstimate, saved: Saved
     const edit = { ...original };
     const quantity = revised.get(edit.id);
     if (quantity === undefined) {
-      if (edit.bought || edit.reviewPurchase) changes.purchaseReview = true;
+      if (edit.bought || edit.reviewPurchase || edit.purchasedQuantity !== undefined) changes.purchaseReview = true;
       if (edit.productCode) changes.referenceCleared = true;
       if (edit.price !== null) changes.quoteCleared = true;
       return [];
     }
-    if (!sameQuantity(previous.get(edit.id) ?? quantity, quantity) && clearPurchaseMark(edit)) changes.purchaseReview = true;
+    if (edit.purchasedQuantity === undefined && !sameQuantity(previous.get(edit.id) ?? quantity, quantity) &&
+      clearPurchaseMark(edit)) changes.purchaseReview = true;
     if (prior.currency !== saved.currency && edit.price !== null) {
       edit.price = null;
       changes.quoteCleared = true;
@@ -369,7 +410,8 @@ export function saveManualMaterial(project: Project, input: ManualDraft, id?: st
   const price = input.price !== undefined ? input.price : differentPriceBasis ? null : prior?.price ?? null;
   const quoteCleared = Boolean(differentPriceBasis && prior?.price != null && price === null);
   const entry = parseManualMaterial({ ...prior, ...input, price, id: prior?.id ?? crypto.randomUUID(), bought: prior?.bought ?? false });
-  const reset = Boolean(prior && (differentItem || !sameQuantity(prior.quantity, entry.quantity)) && clearPurchaseMark(entry));
+  const reset = Boolean(prior && (differentItem ||
+    (prior.purchasedQuantity === undefined && !sameQuantity(prior.quantity, entry.quantity))) && clearPurchaseMark(entry));
   if (prior) Object.assign(prior, entry);
   else project.manualMaterials.push(entry);
   return { purchaseReview: reset, quoteCleared };
@@ -392,10 +434,33 @@ export function savePurchaseEdit(
   return { purchaseReview: reset, quoteCleared: Boolean(changedProduct && prior?.price != null && price === null) };
 }
 
-export function assertCurrentMaterial(project: Project, previous: ShoppingLine) {
+export function assertCurrentMaterial(project: Project, previous: ShoppingLine): ShoppingLine {
   const current = shoppingLines(project).find(({ id }) => id === previous.id);
-  if (!current || !sameShoppingItem(current, previous) || current.currency !== previous.currency || current.price !== previous.price) {
+  if (!current || !sameShoppingItem(current, previous)) {
     throw new ProjectError('This material changed in another tab. Close this form and reopen the current material.');
+  }
+  return current;
+}
+
+export function recordPurchasedQuantity(project: Project, previous: ShoppingLine, quantity: number) {
+  const line = assertCurrentMaterial(project, previous);
+  const maximum = Math.max(line.quantity, line.purchasedQuantity);
+  if (!Number.isFinite(quantity) || quantity < 0 || (quantity > maximum && !sameQuantity(quantity, maximum))) {
+    throw new ProjectError('Enter a purchased quantity between zero and the amount shown in the form.');
+  }
+  if (line.kind === 'estimated' && !line.purchase.quantityDimension && !Number.isSafeInteger(quantity)) {
+    throw new ProjectError('Enter a whole number of purchase units.');
+  }
+  const mark: PurchaseMark = {
+    bought: false, checkedQuantity: undefined, reviewPurchase: undefined,
+    purchasedQuantity: quantity > 0 ? Math.min(quantity, maximum) : undefined,
+  };
+  if (line.kind === 'manual') {
+    Object.assign(project.manualMaterials.find(({ id }) => id === line.id)!, mark);
+  } else {
+    const prior = project.purchaseEdits.find(({ id }) => id === line.id);
+    if (prior) Object.assign(prior, mark);
+    else project.purchaseEdits.push({ id: line.id, productCode: '', price: null, ...mark });
   }
 }
 
@@ -409,7 +474,9 @@ export function setPurchased(project: Project, selected: readonly ShoppingLine[]
     }
   }
   for (const { id, quantity, kind } of selected) {
-    const mark: PurchaseMark = { bought, checkedQuantity: bought ? quantity : undefined, reviewPurchase: undefined };
+    const mark: PurchaseMark = {
+      bought, checkedQuantity: bought ? quantity : undefined, purchasedQuantity: undefined, reviewPurchase: undefined,
+    };
     if (kind === 'estimated') {
       const prior = edits.get(id);
       edits.set(id, { id, productCode: prior?.productCode ?? '', price: prior?.price ?? null, ...mark });

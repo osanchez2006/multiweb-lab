@@ -1,6 +1,7 @@
 import { downloadFile } from './download.ts';
 import {
-  assertCurrentMaterial, ProjectError, purchaseUpdateMessage, saveManualMaterial, savePurchaseEdit, setPurchased, type Project,
+  assertCurrentMaterial, ProjectError, purchaseUpdateMessage, recordPurchasedQuantity, saveManualMaterial, savePurchaseEdit,
+  setPurchased, type Project,
 } from './projects.ts';
 import {
   filterShoppingCsv, formatMinor, groupShopping, shoppingDescription, shoppingLines, shoppingQuantity,
@@ -8,7 +9,7 @@ import {
 } from './shopping.ts';
 import type { Currency } from './tools.ts';
 import { ui } from './ui.ts';
-import { fromDisplay, unitLabel } from './units.ts';
+import { fromDisplay, inputNumber, unitLabel } from './units.ts';
 
 type Mutate = (message: string | (() => string), change: (project: Project) => void, showProblem?: (problem: unknown) => void) => boolean;
 
@@ -21,9 +22,13 @@ export function mountShopping(root: HTMLElement, mutate: Mutate) {
   const heading = root.querySelector('h2')!;
   const price = form.elements.namedItem('price') as HTMLInputElement;
   const dialogError = get('shopping-error');
+  const progressDialog = get<HTMLDialogElement>('progress-dialog');
+  const progressValue = get<HTMLInputElement>('progress-value');
+  const progressError = get('progress-error');
   let project: Project;
   let edit: ShoppingLine | undefined;
   let editorUnits: Project['units'];
+  let progress: { line: ShoppingLine; units: Project['units'] } | undefined;
   let editedPrice = false;
   let groups: ShoppingGroup[] = [];
 
@@ -76,15 +81,32 @@ export function mountShopping(root: HTMLElement, mutate: Mutate) {
     dialog.showModal();
   }
 
+  function openProgress(line: ShoppingLine) {
+    const units = project.units;
+    progress = { line, units };
+    const dimension = line.kind === 'estimated' ? line.purchase.quantityDimension : undefined;
+    const unit = line.kind === 'manual' ? line.unit : dimension ? unitLabel(dimension, units) : line.purchase.packUnit;
+    progressValue.step = line.kind === 'estimated' && !dimension ? '1' : 'any';
+    progressValue.inputMode = progressValue.step === '1' ? 'numeric' : 'decimal';
+    progressValue.value = dimension ? inputNumber(line.purchasedQuantity, dimension, units) : String(line.purchasedQuantity);
+    progressError.hidden = true;
+    get('progress-title').textContent = `Record purchase · ${line.name}`;
+    get('progress-label').textContent = `Purchased quantity (${unit})`;
+    const needed = shoppingQuantity(line, line.quantity, units);
+    const maximum = Math.max(line.quantity, line.purchasedQuantity);
+    const limit = dimension ? inputNumber(maximum, dimension, units) : String(maximum);
+    get('progress-help').textContent = `Planned: ${needed}. Enter a quantity from 0 to ${limit} ${unit}. Zero clears the recorded amount.`;
+    progressDialog.showModal();
+  }
+
   function renderGroup(group: ShoppingGroup): HTMLLIElement {
     const first = group.lines[0];
     const row = ui('li', undefined, 'shopping-item');
     const header = ui('div', undefined, 'shopping-heading');
     const check = ui('input');
     check.type = 'checkbox';
-    const bought = group.lines.filter((line) => line.bought).length;
-    check.checked = bought === group.lines.length;
-    check.indeterminate = bought > 0 && !check.checked;
+    check.checked = group.lines.every((line) => line.bought);
+    check.indeterminate = group.purchasedQuantity > 0 && !check.checked;
     const reference = first.kind === 'estimated' ? first.productCode : '';
     const places = [...new Set(group.lines.map(({ zoneId }) => shoppingZone(project, zoneId)))];
     check.setAttribute('aria-label', `Purchased ${first.name}${reference ? ' ' + reference : ''} · ${places.join(', ')}`);
@@ -93,14 +115,22 @@ export function mountShopping(root: HTMLElement, mutate: Mutate) {
       const updated = mutate(checked ? 'Marked purchased.' : 'Marked pending.',
         (entry) => setPurchased(entry, group.lines, checked));
       if (updated) heading.focus();
-      else check.checked = !checked;
+      else {
+        check.checked = group.lines.every((line) => line.bought);
+        check.indeterminate = group.purchasedQuantity > 0 && !check.checked;
+      }
     });
-    header.append(ui('strong', first.name), ui('span', shoppingQuantity(group, project.units), 'shopping-quantity'), check);
-    const description = [shoppingDescription(first, project.units), reference, places.join(', ')].filter(Boolean).join(' · ');
+    header.append(ui('strong', first.name), ui('span', shoppingQuantity(first, group.quantity, project.units), 'shopping-quantity'), check);
+    const description = [shoppingDescription(first, group.quantity, project.units), reference, places.join(', ')].filter(Boolean).join(' · ');
     const lineCost = group.missing === group.lines.length ? 'Price needed'
       : formatMinor(group.known, first.currency) + (group.missing ? ' known · some prices needed' : '');
-    const state = bought === 0 ? 'Pending' : bought === group.lines.length ? 'Purchased' : 'Partly purchased';
+    const state = check.checked ? 'Purchased' : check.indeterminate ? 'Partly purchased' : 'Pending';
     row.append(header, ui('p', description, 'project-meta'), ui('p', `${lineCost} · ${state}`, 'project-meta'));
+    if (group.purchasedQuantity > 0) {
+      const purchased = shoppingQuantity(first, group.purchasedQuantity, project.units);
+      const pending = shoppingQuantity(first, group.pendingQuantity, project.units);
+      row.append(ui('p', `${purchased} purchased · ${pending} pending`, 'project-meta'));
+    }
     if (group.lines.some((line) => line.reviewPurchase)) {
       row.append(ui('p', 'Review the previous purchase mark against the current quantity and product.', 'project-meta'));
     }
@@ -110,7 +140,12 @@ export function mountShopping(root: HTMLElement, mutate: Mutate) {
       const button = ui('button', editLabel, 'button button-quiet');
       button.type = 'button';
       button.addEventListener('click', () => openEditor(line));
-      actions.append(button);
+      const record = ui('button', 'Record purchase', 'button button-quiet');
+      record.type = 'button';
+      const label = line.kind === 'estimated' ? line.estimateName : line.name;
+      record.setAttribute('aria-label', `Record purchase for ${label}`);
+      record.addEventListener('click', () => openProgress(line));
+      actions.append(button, record);
     }
     if (first.kind === 'manual') {
       const remove = ui('button', 'Remove material', 'button button-quiet');
@@ -128,7 +163,12 @@ export function mountShopping(root: HTMLElement, mutate: Mutate) {
   }
 
   function renderView() {
-    groups = groupShopping(shoppingLines(project), { zone: zone.value, pendingOnly: status.value === 'pending' });
+    const scoped = shoppingLines(project).filter((line) => zone.value === '*' || (line.zoneId ?? '') === zone.value);
+    groups = groupShopping(scoped, { zone: '*', pendingOnly: status.value === 'pending' });
+    const completed = scoped.filter((line) => line.bought).length;
+    const progressSummary = get('shopping-progress');
+    progressSummary.hidden = scoped.length === 0;
+    progressSummary.textContent = `${completed} of ${scoped.length} material lines fully purchased.`;
     get('shopping-empty').hidden = groups.length > 0;
     get<HTMLButtonElement>('shopping-download').disabled = groups.length === 0;
     get<HTMLButtonElement>('shopping-print').disabled = groups.length === 0;
@@ -143,11 +183,30 @@ export function mountShopping(root: HTMLElement, mutate: Mutate) {
   status.addEventListener('change', renderView);
   get('shopping-add').addEventListener('click', () => openEditor());
   get('shopping-cancel').addEventListener('click', () => dialog.close());
+  get('progress-cancel').addEventListener('click', () => progressDialog.close());
   get('shopping-print').addEventListener('click', () => window.print());
   get('shopping-download').addEventListener('click', () => {
     downloadFile('build-toolkit-project-shopping.csv', filterShoppingCsv(project, groups), 'text/csv;charset=utf-8');
   });
   price.addEventListener('input', () => { editedPrice = true; });
+  get<HTMLFormElement>('progress-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!progress) return;
+    const { line, units } = progress;
+    const dimension = line.kind === 'estimated' ? line.purchase.quantityDimension : undefined;
+    const amount = progressValue.valueAsNumber;
+    const maximum = Math.max(line.quantity, line.purchasedQuantity);
+    const quantity = dimension && progressValue.value === inputNumber(maximum, dimension, units)
+      ? maximum : dimension ? fromDisplay(amount, dimension, units) : amount;
+    const saved = mutate('Purchase progress saved.', (entry) => recordPurchasedQuantity(entry, line, quantity), (problem) => {
+      progressError.hidden = false;
+      progressError.textContent = problem instanceof ProjectError ? problem.message : 'Purchase progress could not be saved.';
+    });
+    if (saved) {
+      progressDialog.close();
+      heading.focus();
+    }
+  });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const data = new FormData(form);
