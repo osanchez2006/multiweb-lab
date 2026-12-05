@@ -3,8 +3,12 @@ import { isItem, isPlan, MAX_LINES, shipment, volume, type Item, type Plan } fro
 const MAX_FILE = 256 * 1024;
 const columns = ['sku', 'length', 'width', 'height', 'length_unit', 'weight', 'weight_unit', 'quantity'];
 
+function needsQuote(value: string) {
+  return /^\s*[=+\-@']/u.test(value.normalize('NFKC'));
+}
+
 function safeText(value: string) {
-  return /^\s*[=+\-@']/u.test(value) ? `'${value}` : value;
+  return needsQuote(value) ? `'${value}` : value;
 }
 
 function csvCell(value: string | number) {
@@ -80,11 +84,12 @@ export function readItemsCsv(text: string): Item[] {
     throw new RangeError(`Use these CSV columns in order: ${columns.join(', ')}.`);
   }
   const authored = header.length === 11 && header[8] === 'piece_m3' && header[9] === 'total_m3' && header[10] === 'total_kg';
+  if (!authored && header.length !== columns.length) throw new RangeError('Unexpected CSV columns.');
   return rows.map((row, index) => {
     if (row.length !== header.length) throw new RangeError(`CSV data row ${index + 1} has the wrong number of columns.`);
     const [sku, length, width, height, unit, weight, weightUnit, quantity] = row;
     const item = {
-      sku: authored && /^'\s*[=+\-@']/u.test(sku) ? sku.slice(1) : sku,
+      sku: authored && sku.startsWith("'") && needsQuote(sku.slice(1)) ? sku.slice(1) : sku,
       length: decimal(length), width: decimal(width), height: decimal(height), unit: unit.trim(),
       weight: decimal(weight), weightUnit: weightUnit.trim(), quantity: decimal(quantity),
     };

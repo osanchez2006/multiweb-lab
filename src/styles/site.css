@@ -134,7 +134,7 @@ details[open] summary { margin-block-end: 0.7rem; }
 }
 @media print {
   :root { background: white; color: black; }
-  .top, .bottom, .crumbs, .skip, .intro, button, .notice, .transfers, [data-planner], [data-pallet-form] fieldset, .page-space > .prose { display: none; }
+  .top, .bottom, .crumbs, .skip, .intro, button, .notice, .transfers, [data-planner], [data-pallet-form]:not([data-ready]), [data-pallet-form] > .muted, [data-pallet-form] fieldset, .page-space > .prose { display: none; }
   .wrap { width: 100%; }
   .workspace, .result-column { display: block; }
   .panel { border: 0; padding: 0; }

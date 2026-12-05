@@ -20,6 +20,7 @@ const jsonButton = element<HTMLButtonElement>(document, '[data-json]');
 const printButton = element<HTMLButtonElement>(document, '[data-print]');
 const exports = [csvButton, jsonButton, printButton];
 let lastCalculated: Plan | undefined;
+let revision = 0;
 
 const rows = () => [...items.querySelectorAll<HTMLFieldSetElement>('[data-item]')];
 
@@ -63,6 +64,7 @@ function addRow(current?: HTMLFieldSetElement) {
 }
 
 function writePlan(plan: Plan) {
+  revision += 1;
   setFields(form, { title: plan.title, currency: plan.currency });
   quoteForms.forEach((root, index) => setFields(root, { ...plan.quotes[index] }));
   items.replaceChildren(setCurrentRows(plan.items));
@@ -84,10 +86,12 @@ function readPlan(): Plan {
 function clearPallet() {
   palletSelect.replaceChildren(new Option('Calculate a shipment first', ''));
   palletResults.replaceChildren();
+  delete palletForm.dataset.ready;
   palletStatus.textContent = '';
 }
 
 function invalidate(text = 'Calculate and save to update the shipment summary.') {
+  revision += 1;
   lastCalculated = undefined;
   for (const button of exports) button.disabled = true;
   results.textContent = text;
@@ -127,10 +131,9 @@ function draw(plan: Plan) {
   if (first !== null && second !== null) {
     const comparison = document.createElement('p');
     comparison.className = 'comparison';
-    const difference = Math.abs(first - second);
     const lower = first < second ? 0 : 1;
     comparison.textContent = money.format(first) === money.format(second) ? 'Both estimates are equal at currency precision.'
-      : `${plan.quotes[lower].name || `Option ${lower + 1}`} is lower by about ${money.format(Math.max(0.01, difference))} using the entered assumptions.`;
+      : `${plan.quotes[lower].name || `Option ${lower + 1}`} has the lower estimate using the entered assumptions.`;
     costs.append(comparison);
   }
   results.append(costs);
@@ -155,6 +158,7 @@ function draw(plan: Plan) {
   palletSelect.replaceChildren(...plan.items.map((item, index) => new Option(`${index + 1}. ${item.sku || 'Carton'}`, String(index))));
   if (selection && plan.items[Number(selection)]) palletSelect.value = selection;
   palletResults.replaceChildren();
+  delete palletForm.dataset.ready;
   palletStatus.textContent = '';
   lastCalculated = plan;
   for (const button of exports) button.disabled = false;
@@ -220,14 +224,17 @@ palletForm.addEventListener('submit', (event) => {
   }
   try {
     palletResults.replaceChildren(...palletResult(readPallet(palletForm, carton)));
+    palletForm.dataset.ready = 'true';
     palletStatus.textContent = 'Pallet estimate updated.';
   } catch (error) {
     palletResults.replaceChildren();
+    delete palletForm.dataset.ready;
     palletStatus.textContent = message(error);
   }
 });
 palletForm.addEventListener('input', () => {
   palletResults.replaceChildren();
+  delete palletForm.dataset.ready;
   palletStatus.textContent = 'Calculate again to use the current pallet settings.';
 });
 csvButton.addEventListener('click', () => {
@@ -241,9 +248,12 @@ printButton.addEventListener('click', () => window.print());
 async function restore(input: HTMLInputElement, type: 'csv' | 'json') {
   const file = input.files?.[0];
   if (!file) return;
+  const start = ++revision;
+  input.value = '';
   try {
     validateFileSize(file);
     const text = await file.text();
+    if (start !== revision) return;
     const plan = type === 'json' ? readPlanJson(text) : {
       ...createPlan(), title: field(form, 'title').value.trim(), currency: field(form, 'currency').value as Plan['currency'],
       quotes: [readQuote(quoteForms[0]), readQuote(quoteForms[1])] as Plan['quotes'], items: readItemsCsv(text),
@@ -255,8 +265,8 @@ async function restore(input: HTMLInputElement, type: 'csv' | 'json') {
     status.textContent = '';
     transferStatus.textContent = save(plan) ? 'Shipment imported and saved.' : 'Shipment imported. Local storage is unavailable.';
   } catch (error) {
-    transferStatus.textContent = `Import failed. ${message(error)}`;
-  } finally { input.value = ''; }
+    if (start === revision) transferStatus.textContent = `Import failed. ${message(error)}`;
+  }
 }
 
 const csvInput = element<HTMLInputElement>(document, '[data-import-csv]');

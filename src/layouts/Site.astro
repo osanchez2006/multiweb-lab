@@ -40,7 +40,7 @@ const current = (href: string) => Astro.url.pathname === href ? 'page' : undefin
     <a class="skip" href="#content">Skip to content</a>
     <header class="top">
       <div class="wrap top-inner">
-        <a class="brand" href="/" aria-label="Cargo Toolkit home"><span class="brand-mark" aria-hidden="true">CT</span>Cargo Toolkit</a>
+        <a class="brand" href="/" aria-current={current('/')}><span class="brand-mark" aria-hidden="true">CT</span>Cargo Toolkit</a>
         <nav aria-label="Main">
           <a aria-current={current('/tools/')} href="/tools/">Calculators</a>
           <a class="nav-action" aria-current={current('/shipment/')} href="/shipment/">Shipment planner</a>
