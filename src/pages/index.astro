@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import { tools } from '../lib/content';
+const weeks = ['D', 'D', 'D', 'D', 'O', 'O', 'O', 'O', 'N', 'N', 'N', 'N', 'O', 'O'];
+---
+<Base title="Work Toolkit" description="Plan rotating shifts, track the hours you worked, and calculate breaks, overtime and decimal hours with free browser-based work tools." active="home" type="WebSite">
+  <section class="hero">
+    <div class="shell hero-grid">
+      <div>
+        <h1>Plan your shifts. Know your hours.</h1>
+        <p>Put your rotation on a calendar, log what you actually worked, and take your timesheet with you.</p>
+        <div class="actions">
+          <a class="button" href="/planner/">Open shift planner</a>
+          <a class="button secondary" href="/tools/">Browse tools</a>
+        </div>
+      </div>
+      <div class="sample" aria-label="Example two-week shift rotation">
+        <div class="sample-heading"><strong class="sample-title">Two-week rotation</strong><span class="sample-label">Days, nights and rest</span></div>
+        <div class="sample-grid" aria-hidden="true">
+          {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(day => <span class="sample-weekday">{day}</span>)}
+          {weeks.map((type, index) => <span class:list={['sample-day', { 'is-day': type === 'D', 'is-night': type === 'N' }]}>{index + 1}</span>)}
+        </div>
+        <div class="legend"><span><i class="is-day"></i>Day shift</span><span><i class="is-night"></i>Night shift</span><span><i></i>Off</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="shell section group-lg" aria-labelledby="planning">
+    <h2 id="planning">From rotation to timesheet</h2>
+    <div class="tiles">
+      <a class="card tile" href="/rotating-shift-calendar/"><h3>Rotating shift calendar</h3><p>Anchor a 4-on, 4-off cycle or write your own sequence of days, nights and rest days.</p></a>
+      <a class="card tile" href="/timesheet-calculator/"><h3>Timesheet calculator</h3><p>Log actual hours, compare them with your plan and export a monthly timesheet.</p></a>
+      <a class="card tile" href="/privacy/"><h3>Saved in your browser</h3><p>Keep your own backup and move it between browsers with a JSON file.</p></a>
+    </div>
+  </section>
+  <section class="shell section group-lg" aria-labelledby="quick">
+    <h2 id="quick">Quick calculations</h2>
+    <div class="tiles">{tools.map(tool => <a class="card tile" href={'/tools/' + tool.slug + '/'}><h3>{tool.title}</h3><p>{tool.intro}</p></a>)}</div>
+  </section>
+</Base>
