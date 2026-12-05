@@ -1,20 +1,11 @@
 import { defineConfig } from 'astro/config';
 import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
+import { approvedOrigin } from './src/lib/publication.mjs';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 
-const branch = process.env.WORKERS_CI_BRANCH;
-const indexable = process.env.CARGO_INDEXABLE === 'true' && (!branch || branch === 'main');
-let site;
-
-if (indexable) {
-  const url = new URL(process.env.CARGO_SITE_URL ?? '');
-  if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
-    throw new Error('CARGO_SITE_URL must be an HTTPS origin.');
-  }
-  site = url.origin;
-}
+const site = approvedOrigin(process.env);
 
 export default defineConfig({
   site,

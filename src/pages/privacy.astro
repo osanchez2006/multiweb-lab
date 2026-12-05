@@ -1,7 +1,7 @@
 ---
 import Site from '../layouts/Site.astro';
-const owner = import.meta.env.CARGO_OWNER;
-const contact = import.meta.env.CARGO_CONTACT;
+const owner = Astro.site ? import.meta.env.CARGO_OWNER : undefined;
+const contact = Astro.site ? import.meta.env.CARGO_CONTACT : undefined;
 const validContact = contact && /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(contact);
 ---
 <Site title="Privacy" description="How Cargo Toolkit handles shipment details, browser storage and exported files." breadcrumbs={[{ name: 'Home', href: '/' }]}>

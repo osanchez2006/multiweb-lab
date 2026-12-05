@@ -21,6 +21,9 @@ const printButton = element<HTMLButtonElement>(document, '[data-print]');
 const exports = [csvButton, jsonButton, printButton];
 let lastCalculated: Plan | undefined;
 let revision = 0;
+let storedSnapshot: string | null | undefined;
+let corrupted = false;
+const recoverButton = element<HTMLButtonElement>(document, '[data-recover]');
 
 const rows = () => [...items.querySelectorAll<HTMLFieldSetElement>('[data-item]')];
 
@@ -164,12 +167,37 @@ function draw(plan: Plan) {
   for (const button of exports) button.disabled = false;
 }
 
-function save(plan: Plan) {
+function save(plan: Plan): 'saved' | 'conflict' | 'corrupt' | 'unavailable' {
   try {
-    localStorage.setItem(planKey, JSON.stringify(plan));
-    return true;
-  } catch { return false; }
+    if (storedSnapshot === undefined) return 'unavailable';
+    if (localStorage.getItem(planKey) !== storedSnapshot) return 'conflict';
+    if (corrupted) return 'corrupt';
+    const serialized = JSON.stringify(plan);
+    localStorage.setItem(planKey, serialized);
+    storedSnapshot = serialized;
+    return 'saved';
+  } catch { return 'unavailable'; }
 }
+
+function saveMessage(plan: Plan, success: string) {
+  const result = save(plan);
+  if (result === 'saved') return success;
+  if (result === 'conflict') return 'Not saved: another tab changed the stored shipment. Download a JSON backup of this result before reloading.';
+  if (result === 'corrupt') return 'Not saved: stored data is unreadable. Download the original data and your JSON backup before clearing saved data.';
+  return 'Not saved: local storage is unavailable. Download a JSON backup.';
+}
+
+window.addEventListener('storage', (event) => {
+  if ((event.key === planKey || event.key === null) && event.newValue !== storedSnapshot) {
+    transferStatus.textContent = 'Stored shipment changed in another tab. Save a JSON backup of your current result before reloading.';
+  }
+});
+
+recoverButton.addEventListener('click', () => {
+  if (corrupted && typeof storedSnapshot === 'string') {
+    download('cargo-unreadable-storage.txt', storedSnapshot, 'text/plain;charset=utf-8');
+  }
+});
 
 function calculate() {
   if (!form.reportValidity()) return;
@@ -177,7 +205,7 @@ function calculate() {
     const plan = readPlan();
     if (plan.items.length === 0) throw new RangeError('Add at least one carton before calculating.');
     draw(plan);
-    status.textContent = save(plan) ? 'Shipment calculated and saved in this browser.' : 'Shipment calculated. Local storage is unavailable, so download a JSON backup.';
+    status.textContent = saveMessage(plan, 'Shipment calculated and saved in this browser.');
   } catch (error) {
     invalidate();
     status.textContent = message(error);
@@ -263,7 +291,7 @@ async function restore(input: HTMLInputElement, type: 'csv' | 'json') {
     if (plan.items.length > 0) draw(plan);
     else invalidate('This backup has no cartons. Add a carton to start.');
     status.textContent = '';
-    transferStatus.textContent = save(plan) ? 'Shipment imported and saved.' : 'Shipment imported. Local storage is unavailable.';
+    transferStatus.textContent = saveMessage(plan, 'Shipment imported and saved.');
   } catch (error) {
     if (start === revision) transferStatus.textContent = `Import failed. ${message(error)}`;
   }
@@ -276,7 +304,14 @@ jsonInput.addEventListener('change', () => { void restore(jsonInput, 'json'); })
 element(document, '[data-clear]').addEventListener('click', () => {
   if (!window.confirm('Clear the saved shipment in this browser and reset the planner?')) return;
   try {
+    if (storedSnapshot === undefined || localStorage.getItem(planKey) !== storedSnapshot) {
+      transferStatus.textContent = 'Not cleared: stored data changed or could not be read. Download a JSON backup and reload before clearing.';
+      return;
+    }
     localStorage.removeItem(planKey);
+    storedSnapshot = null;
+    corrupted = false;
+    recoverButton.hidden = true;
     sessionStorage.removeItem(handoffKey);
     writePlan(createPlan());
     invalidate('Add your carton details and calculate to see your totals.');
@@ -291,9 +326,16 @@ function initialize() {
   let plan = createPlan();
   let handoff: Item | undefined;
   try {
-    const local = localStorage.getItem(planKey);
-    if (local) plan = readPlanJson(local);
-  } catch { status.textContent = 'Saved data could not be read. You can start a shipment or restore a JSON backup.'; }
+    storedSnapshot = localStorage.getItem(planKey);
+    if (storedSnapshot !== null) {
+      try { plan = readPlanJson(storedSnapshot); }
+      catch {
+        corrupted = true;
+        recoverButton.hidden = false;
+        transferStatus.textContent = 'Saved data could not be read. Download the original data before clearing it. New calculations will not overwrite it.';
+      }
+    }
+  } catch { transferStatus.textContent = 'Local storage is unavailable. Download JSON backups to keep your work.'; }
   try {
     const pending = sessionStorage.getItem(handoffKey);
     if (pending) {
@@ -306,7 +348,7 @@ function initialize() {
   if (handoff && !full) plan.items.push(handoff);
   writePlan(plan);
   if (plan.items.length > 0) draw(plan);
-  if (handoff && !full) status.textContent = save(plan) ? 'Carton added from the calculator.' : 'Carton added. Local storage is unavailable.';
+  if (handoff && !full) status.textContent = saveMessage(plan, 'Carton added from the calculator.');
   if (handoff && full) status.textContent = `Your shipment already has ${MAX_LINES} lines. Remove a carton before transferring another.`;
   form.inert = false;
   palletForm.inert = false;

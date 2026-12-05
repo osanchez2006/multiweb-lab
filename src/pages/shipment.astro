@@ -50,6 +50,7 @@ import { currencies, MAX_LINES } from '../lib/cargo';
       </div>
       <p class="muted">Importing a CSV replaces the carton lines and keeps the current quote settings. CSV columns in order are <code>sku,length,width,height,length_unit,weight,weight_unit,quantity</code>. Use a decimal point and the units cm, in, m or ft, and kg or lb.</p>
       <button type="button" data-clear>Clear saved data</button>
+      <button type="button" data-recover hidden>Download unreadable stored data</button>
       <p role="status" class="notice" data-transfer-message></p>
     </section>
     <section class="reading prose spaced">

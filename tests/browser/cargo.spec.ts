@@ -178,3 +178,38 @@ test('a pending file import cannot replace more recent edits', async ({ page }) 
   await page.reload();
   await expect(summary).toContainText('0.3576 m³');
 });
+
+
+test('a stale tab cannot silently overwrite a more recent stored shipment', async ({ page, context }) => {
+  await page.goto('/shipment/');
+  await page.getByRole('button', { name: 'Load example' }).click();
+  const second = await context.newPage();
+  await second.goto('/shipment/');
+  await page.getByLabel('Shipment name').fill('Newer shipment');
+  await page.getByRole('button', { name: 'Calculate and save' }).click();
+  await second.getByLabel('Shipment name').fill('Stale shipment');
+  await second.getByRole('button', { name: 'Calculate and save' }).click();
+  await expect(second.locator('[data-planner] [role=status]')).toContainText('Not saved: another tab');
+  await expect(second.getByRole('button', { name: 'Download JSON' })).toBeEnabled();
+  await page.reload();
+  await expect(page.getByLabel('Shipment name')).toHaveValue('Newer shipment');
+  await second.close();
+});
+
+test('unreadable storage can be recovered and is not overwritten by calculation', async ({ page }) => {
+  const key = 'multiweb:cargo-toolkit:plan:v1';
+  await page.goto('/shipment/');
+  await page.evaluate((key) => localStorage.setItem(key, 'broken data'), key);
+  await page.reload();
+  const recover = page.getByRole('button', { name: 'Download unreadable stored data' });
+  await expect(recover).toBeVisible();
+  await page.getByRole('button', { name: 'Load example' }).click();
+  await expect(page.locator('[data-planner] [role=status]')).toContainText('Not saved: stored data is unreadable');
+  expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe('broken data');
+  const [backup] = await Promise.all([page.waitForEvent('download'), recover.click()]);
+  const path = await backup.path();
+  expect(await readFile(path, 'utf8')).toBe('broken data');
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Clear saved data' }).click();
+  expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBeNull();
+});
