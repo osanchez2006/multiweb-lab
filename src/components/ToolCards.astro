@@ -1,0 +1,13 @@
+---
+import { tools } from '../lib/tools';
+const { exclude } = Astro.props;
+---
+<div class="tool-cards">
+  {tools.filter((tool) => tool.slug !== exclude).map((tool) => (
+    <article class="tool-card">
+      <p class="category">{tool.category}</p>
+      <h3><a href={`/tools/${tool.slug}/`}>{tool.label}</a></h3>
+      <p>{tool.description}</p>
+    </article>
+  ))}
+</div>

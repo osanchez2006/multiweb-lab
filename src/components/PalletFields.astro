@@ -1,0 +1,17 @@
+---
+const { chooseItem = false } = Astro.props;
+import { lengths } from '../lib/cargo';
+---
+<fieldset data-pallet>
+  <legend>Pallet settings</legend>
+  <div class="fields">
+    {chooseItem && <label>Carton to plan<select name="palletItem"><option value="">Add a carton first</option></select></label>}
+    <label>Deck length<input name="deckLength" type="number" min="0.0001" step="any" inputmode="decimal" value="120" required /></label>
+    <label>Deck width<input name="deckWidth" type="number" min="0.0001" step="any" inputmode="decimal" value="80" required /></label>
+    <label>Deck height<input name="deckHeight" type="number" min="0" step="any" inputmode="decimal" value="15" required /></label>
+    <label>Maximum height with deck<input name="maxHeight" type="number" min="0.0001" step="any" inputmode="decimal" value="155" required /></label>
+    <label>Pallet dimension unit<select name="deckUnit">{Object.keys(lengths).map((unit) => <option value={unit}>{unit}</option>)}</select></label>
+    <label>Cargo payload limit (kg)<input name="payloadKg" type="number" min="0" max="100000" step="any" inputmode="decimal" placeholder="Optional" /></label>
+  </div>
+  <p class="muted">Uses one upright carton size without overhang. Check real clearances, load limits and safe stacking separately.</p>
+</fieldset>

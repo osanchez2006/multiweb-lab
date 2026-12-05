@@ -1,0 +1,12 @@
+---
+import Site from '../../layouts/Site.astro';
+import ToolCards from '../../components/ToolCards.astro';
+---
+<Site title="Shipping calculators" description="Free cubic metre, dimensional weight and pallet calculators with metric and imperial inputs, formulas and examples." breadcrumbs={[{ name: 'Home', href: '/' }]}>
+  <section class="wrap page-space">
+    <h1>Shipping calculators</h1>
+    <p class="intro">Work out box volume, billing weight or pallet capacity. Each calculator can hand off its carton to the shipment planner.</p>
+    <ToolCards />
+    <p class="spaced"><a href="/shipment/">Use the planner for a shipment with several SKUs</a></p>
+  </section>
+</Site>
