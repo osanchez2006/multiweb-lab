@@ -6,7 +6,7 @@ export function csv(rows: readonly (readonly CsvValue[])[]): string {
   return rows.map((row) => row.map((field) => {
     if (typeof field === 'number' && Number.isFinite(field)) return String(field);
     const text = String(field);
-    const safeText = /^(?:[\t\r\n]|[\s\uFEFF]*[=+@\-＝＋＠－])/u.test(text) ? `'${text}` : text;
+    const safeText = /^(?:[\t\r\n]|[\s\uFEFF]*[=+@\-])/u.test(text.normalize('NFKC')) ? `'${text}` : text;
     return `"${safeText.replaceAll('"', '""')}"`;
   }).join(',')).join('\r\n') + '\r\n';
 }
