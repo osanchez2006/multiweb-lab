@@ -1,0 +1,39 @@
+{
+  "asOf": "2026-12-05",
+  "products": [
+    {
+      "slug": "build-toolkit",
+      "name": "Build Toolkit",
+      "targetVersion": "V4",
+      "branch": "develop/build-toolkit",
+      "delivery": { "version": "V4", "commit": "d49c11699e9fa87f294999f38944886b303cf050", "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/1", "preview": "https://8dc5e362-multiweb-lab.oscarsnzz2006-0ed.workers.dev/", "domain": null },
+      "lastKnownReference": { "version": "V3.1", "commit": "ec30bae2e96f5c2a23986cf766235e8898e0e8f4", "preview": "https://ef392095-multiweb-lab.oscarsnzz2006-0ed.workers.dev/", "source": "Encargo de la fase, como punto de partida histórico" },
+      "evidence": {
+        "technical": { "date": "2026-12-05", "summary": "44 unitarias, 64 Chromium, 15 páginas compiladas, cero avisos en npm audit y 42 activos en Wrangler dry-run. Se probaron 2 flujos Chromium adicionales en la preview pública.", "source": "https://github.com/osanchez2006/multiweb-lab/pull/1" },
+        "deployment": { "date": "2026-12-05", "summary": "Preview pública fija, 14 rutas HTTP 200 y noindex, ads.txt 404. Flujo de compra parcial y proyecto con 220 líneas comprobados a 320 px.", "source": "https://github.com/osanchez2006/multiweb-lab/runs/145421842130" },
+        "users": null, "monetization": null, "profit": null
+      },
+      "next": ["Evaluar con usuarios", "Aprobar dominio e identidad comercial"]
+    },
+    {
+      "slug": "work-toolkit",
+      "name": "Work Toolkit",
+      "targetVersion": "V1",
+      "branch": "develop/work-toolkit",
+      "delivery": { "version": null, "commit": null, "pullRequest": null, "preview": null, "domain": null },
+      "lastKnownReference": null,
+      "evidence": { "technical": null, "deployment": null, "users": null, "monetization": null, "profit": null },
+      "next": ["Registrar el commit y las pruebas de la nueva versión", "Evaluar con usuarios", "Aprobar dominio e identidad comercial"]
+    },
+    {
+      "slug": "cargo-toolkit",
+      "name": "Cargo Toolkit",
+      "targetVersion": "V1",
+      "branch": "develop/cargo-toolkit",
+      "delivery": { "version": null, "commit": null, "pullRequest": null, "preview": null, "domain": null },
+      "lastKnownReference": null,
+      "evidence": { "technical": null, "deployment": null, "users": null, "monetization": null, "profit": null },
+      "next": ["Registrar el commit y las pruebas de la nueva versión", "Evaluar con usuarios", "Aprobar dominio e identidad comercial"]
+    }
+  ]
+}

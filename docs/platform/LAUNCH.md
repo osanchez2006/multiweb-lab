@@ -1,0 +1,33 @@
+# Lanzamiento SEO y comercial
+
+Fuentes oficiales consultadas el 4 de diciembre de 2026. Procedimiento reutilizable para Build, Work y Cargo. El estado actual es de pilotos, con publicidad y analítica de terceros apagadas. Cada paso comercial se registra por producto, dominio, commit y persona responsable.
+
+## Antes de conectar un dominio
+
+1. Identifica el commit candidato y la URL fija de preview. Ejecuta instalación con lockfile, tipos, pruebas unitarias, compilación, E2E, auditoría de dependencias, `wrangler deploy --dry-run` y la auditoría HTML. Comprueba en una sesión pública las rutas, 404, `noindex`, red móvil, navegación por teclado, importación, persistencia, exportación y red externa. Registra versión del navegador y el perfil usado para medir. Repite sobre el candidato tras corregir cualquier incidente importante.
+2. Ejecuta el protocolo de usuarios. Resuelve errores que cambien las cantidades o tiempos, impidan recuperar datos o bloqueen la tarea central. Guarda el resultado real y la versión evaluada.
+3. El titular decide nombre, dominio, presupuesto de alta y renovación, identidad y canal empresarial de contacto. Revisa privacidad, términos y conservación de datos con el uso real. Mantén identificadores de clientes, horarios y envíos fuera de las herramientas de medición.
+
+## Activar producción e indexación
+
+1. En la zona Cloudflare autorizada, asocia el **Custom Domain** al Worker del producto, revisa cualquier registro DNS previo y comprueba el certificado HTTPS desde fuera de la cuenta. Separa las variables, los dominios y los alias de las previews del entorno comercial. Verifica qué rama dispara cada despliegue. [Dominios de Workers](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) · [Ramas y previews](https://developers.cloudflare.com/workers/ci-cd/builds/build-branches/)
+2. Publica el candidato aprobado con un único origen canónico HTTPS. Valida 200/404, enlaces internos, redirecciones, títulos, descripción, Open Graph, canónicas, breadcrumbs, robots y sitemap. Incluye solo URLs canónicas indexables en sitemap y conserva `noindex` en todas las previews. [Control de indexación](https://developers.google.com/search/docs/crawling-indexing/block-indexing) · [Sitemaps de Google](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+3. Crea la propiedad de dominio correcta en Search Console y verifica el TXT que indique Google en el DNS responsable. Usa la cuenta y los permisos autorizados por el titular. Conserva el TXT de verificación. Envía `/sitemap.xml`, inspecciona la portada y rutas prioritarias, comprueba la canónica elegida y revisa los informes de indexación. La presentación del sitemap y la inspección en vivo dan señales técnicas. Registra la indexación efectiva por separado. [Verificar propiedad](https://support.google.com/webmasters/answer/9008080) · [Inspección de URLs](https://support.google.com/webmasters/answer/9012289)
+4. Empieza por Search Console para impresiones y clics orgánicos. Para tráfico y rendimiento de campo, evalúa Cloudflare Web Analytics con agregación por ruta y revisa proveedor, datos tratados, alcance, retención y condiciones de autorización. Actívala solo con autorización, en el origen comercial, y después de actualizar privacidad. Mantén `usuarios recurrentes` y `uso de herramientas` como datos ausentes hasta tener una metodología agregada y aprobada. [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/)
+
+## AdSense y consentimiento
+
+1. Tras la autorización comercial, añade el dominio del producto en **Sites** y elige una vía de verificación admitida. Si el panel ofrece `ads.txt`, genera la línea exacta de vendedor para el editor real y mantén apagadas las unidades y el script publicitario. Verifica `/ads.txt` en sesión anónima, resuelve los avisos del panel y solicita revisión. Registra por separado `verificado`, `revisión solicitada` y `Ready`. [Añadir un sitio a AdSense](https://support.google.com/adsense/answer/12169212) · [Guía de ads.txt](https://support.google.com/adsense/answer/12171612)
+2. Selecciona una CMP adecuada. Google exige una CMP certificada con TCF para anuncios personalizados en el EEE, Reino Unido y Suiza. Revisa los requisitos aplicables al sitio, explica las finalidades y proveedores reales, y ofrece gestión y retirada de la elección. Crea una adaptación por producto y confirma que la señal enviada al proveedor coincide con el estado de consentimiento. En sesiones separadas comprueba ausencia de decisión, rechazo, autorización y retirada. Incluye móvil, teclado, cookies y red. La certificación y las obligaciones aplicables se revisan de nuevo antes de activar la integración. [Requisitos de CMP de Google](https://support.google.com/adsense/answer/13554116) · [Configurar la CMP](https://support.google.com/adsense/answer/7670013)
+3. Habilita una ubicación aprobada al inicio, en una página de contenido pública. Comprueba que sus dimensiones reduzcan el desplazamiento del contenido y que su distancia a controles, resultados y descargas evite interacciones involuntarias. Conserva sin publicidad las áreas privadas de trabajo y todas las previews. Registra el commit anterior, la forma de apagar la publicidad y las pruebas antes de aumentar la exposición. [Políticas de ubicación](https://support.google.com/adsense/answer/1346295)
+4. Al cierre de mes registra los resultados de Search Console, el tráfico observado con su fuente, ingresos definitivos, costes y horas. Trata la monetización y la rentabilidad observadas como evidencias distintas. [Seguimiento económico](ECONOMICS.md)
+
+## Primer contenido y adquisición
+
+| Producto | Contenido útil inicial | Señal que evaluaremos |
+| --- | --- | --- |
+| Build | Ejemplo de presupuesto y lista de compras para una habitación con dos materiales y unidades claras | Comprobar si la explicación ayuda a pasar de la calculadora al proyecto sin volver a escribir medidas |
+| Work | Guía con un turno nocturno, pausas, rotación y exportación de un ejemplo al calendario | Comprobar comprensión de los criterios de horas previstas, reales y extra |
+| Cargo | Envío de ejemplo con dos referencias, volumen, peso facturable y dos tarifas propias | Comprobar si el usuario identifica el supuesto que cambia el resultado antes de presupuestar |
+
+Empieza por enlazar las guías desde la herramienta correspondiente y compartir los ejemplos en conversaciones relevantes donde esté permitida su difusión. Usa preguntas de sesiones reales y consultas sin respuesta como criterios para páginas nuevas. Mantén una URL por intención cuando las consultas compartan el mismo problema.
