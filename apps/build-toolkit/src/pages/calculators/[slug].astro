@@ -1,0 +1,59 @@
+---
+import Calculator from '../../components/Calculator.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import ToolCards from '../../components/ToolCards.astro';
+import ToolkitIcon from '../../components/ToolkitIcon.astro';
+import { catalog, toolPath } from '../../content/catalog';
+import { directoryData } from '../../content/directory';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { slugs, tools, type Slug } from '../../lib/tools';
+
+export function getStaticPaths() {
+  return slugs.map((slug) => ({ params: { slug } }));
+}
+
+const slug = Astro.params.slug as Slug;
+const copy = catalog[slug];
+const title = tools[slug].name;
+const breadcrumbs = Astro.site ? {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Calculators', item: new URL('/#calculators', Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: copy.material, item: new URL(toolPath(slug), Astro.site).href },
+  ],
+} : undefined;
+---
+<SiteLayout title={title} description={copy.description}>
+  {breadcrumbs && <script is:inline type="application/ld+json" set:html={JSON.stringify(breadcrumbs).replaceAll('<', '\\u003c')} />}
+  <div class="shell tool-page">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="/#calculators">Calculators</a> <span aria-hidden="true">/</span> <span aria-current="page">{copy.material}</span></nav>
+    <header class="tool-intro">
+      <h1><ToolkitIcon kind={slug} />{title}</h1>
+      <p class="lede">{copy.intro}</p>
+    </header>
+    <Calculator slug={slug} />
+    <article class="method">
+      <div class="reading">
+        <h2>How to calculate {copy.material.toLowerCase()}</h2>
+        <p class="formula">{copy.formula}</p>
+        <div class="example">
+          <h3>Worked example</h3>
+          <p>{copy.example}</p>
+        </div>
+        <h2>Common questions</h2>
+        {copy.questions.map(([question, answer]) => (
+          <details>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
+    </article>
+    <section class="related" aria-labelledby="related-title">
+      <h2 id="related-title">Related calculators</h2>
+      <ToolCards items={directoryData[slug].related} />
+    </section>
+  </div>
+  <AdSlot placement="calculator" />
+</SiteLayout>

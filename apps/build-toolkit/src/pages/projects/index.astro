@@ -1,0 +1,93 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ProjectShopping from '../../components/ProjectShopping.astro';
+import { currencies } from '../../lib/tools';
+---
+<SiteLayout title="My Projects" description="Save and organise Build Toolkit estimates by room, revisit your measurements and download project backups from your browser." noindex>
+  <div class="shell projects-page" data-projects>
+    <header class="tool-intro">
+      <h1>My Projects</h1>
+      <p class="lede">Keep estimates together by room. Projects stay in this browser, do not sync across devices and can be lost when you clear site data. Download a JSON backup to keep a copy.</p>
+    </header>
+    <noscript><p class="notice">Enable JavaScript to save and open projects on this device.</p></noscript>
+    <p class="form-error" data-project-error role="alert" hidden></p>
+    <button class="button button-quiet" type="button" data-project-recovery hidden>Download stored recovery data</button>
+    <p data-project-status role="status" hidden></p>
+    <div class="project-toolbar" data-project-toolbar hidden>
+      <button class="button button-primary" type="button" data-new-project>New project</button>
+      <button class="button button-quiet" type="button" data-import-project>Import JSON backup</button>
+      <input type="file" accept=".json,application/json" aria-label="Project JSON backup" data-project-file hidden />
+    </div>
+    <section class="project-panel" aria-labelledby="saved-projects">
+      <h2 id="saved-projects">Saved projects</h2>
+      <p data-project-empty>No projects on this device yet.</p>
+      <ul class="project-list" data-project-list></ul>
+    </section>
+    <section class="project-panel" data-project-detail aria-labelledby="active-project" hidden>
+      <h2 id="active-project" data-project-title tabindex="-1"></h2>
+      <p data-project-notes hidden></p>
+      <div class="project-toolbar">
+        <button class="button button-quiet" type="button" data-edit-project>Edit project details</button>
+        <button class="button button-quiet" type="button" data-duplicate-project>Duplicate project</button>
+        <button class="button button-quiet" type="button" data-export-project>Export project JSON</button>
+        <button class="button button-quiet" type="button" data-delete-project>Delete project</button>
+      </div>
+      <section class="project-section" aria-labelledby="zones-title">
+        <h3 id="zones-title" data-zones-heading tabindex="-1">Rooms and zones</h3>
+        <ul class="project-list" data-zone-list></ul>
+        <form class="zone-form" data-zone-form>
+          <div class="field">
+            <label for="zone-name">New zone name</label>
+            <input id="zone-name" name="zoneName" maxlength="80" required />
+          </div>
+          <button class="button button-quiet" type="submit">Add zone</button>
+        </form>
+      </section>
+      <section class="project-section" aria-labelledby="saved-estimates">
+        <h3 id="saved-estimates">Saved estimates</h3>
+        <p data-estimate-empty>Open a calculator and choose Save to project to add an estimate.</p>
+        <ul class="project-list" data-estimate-list></ul>
+        <a href="/#calculators">Browse calculators</a>
+      </section>
+      <ProjectShopping />
+    </section>
+    <dialog class="project-dialog" data-project-dialog aria-labelledby="project-dialog-title">
+      <h2 id="project-dialog-title" data-project-dialog-title>New project</h2>
+      <form data-project-form>
+        <div class="field">
+          <label for="project-name">Project name</label>
+          <input id="project-name" name="name" maxlength="80" required />
+        </div>
+        <div class="fields">
+          <div class="field">
+            <label for="project-system">Preferred units</label>
+            <select id="project-system" name="units">
+              <option value="metric">Metric</option>
+              <option value="imperial">Imperial (US)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="project-currency">Preferred currency</label>
+            <select id="project-currency" name="currency">
+              {currencies.map((currency) => <option value={currency}>{currency}</option>)}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="project-notes">Notes (optional)</label>
+          <textarea id="project-notes" name="notes" rows="3" maxlength="1000"></textarea>
+        </div>
+        <p class="form-error" data-project-dialog-error role="alert" hidden></p>
+        <div class="form-actions">
+          <button class="button button-primary" type="submit">Save project</button>
+          <button class="button button-quiet" type="button" data-cancel-project>Cancel</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+</SiteLayout>
+<script>
+  import { mountProjects } from '../../lib/projects-page';
+  const root = document.querySelector<HTMLElement>('[data-projects]');
+  if (root) mountProjects(root);
+</script>

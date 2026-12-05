@@ -1,0 +1,10 @@
+---
+interface Props { monochrome?: boolean }
+const { monochrome = false } = Astro.props;
+---
+<svg class:list={['brand-mark', { 'brand-mark-color': !monochrome }]} viewBox="0 0 32 32" width="32" height="32"
+  aria-hidden="true" focusable="false">
+  <path fill="currentColor" d="M5 5h22v4H9v18H5z" />
+  <path d="M12 14h9m-9 4h6m-6 4h3" fill="none" stroke="currentColor" stroke-width="2" />
+  <path class="brand-mark-tip" fill="currentColor" d="M23 5h4v4h-4z" />
+</svg>

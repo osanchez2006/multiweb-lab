@@ -1,0 +1,26 @@
+<dialog class="project-dialog" data-save-dialog aria-labelledby="save-project-title">
+  <h2 id="save-project-title">Save estimate</h2>
+  <form data-save-form>
+    <div class="field">
+      <label for="save-name">Estimate name</label>
+      <input id="save-name" name="name" maxlength="80" required />
+    </div>
+    <div class="field" data-save-project-row>
+      <label for="save-project">Project</label>
+      <select id="save-project" name="project"></select>
+    </div>
+    <div class="field" data-save-new-row hidden>
+      <label for="save-new-project">New project name</label>
+      <input id="save-new-project" name="projectName" maxlength="80" />
+    </div>
+    <div class="field" data-save-zone-row>
+      <label for="save-zone">Room or zone</label>
+      <select id="save-zone" name="zone"></select>
+    </div>
+    <p class="form-error" data-save-error role="alert" hidden></p>
+    <div class="form-actions">
+      <button class="button button-primary" type="submit">Save estimate</button>
+      <button class="button button-quiet" type="button" data-save-cancel>Cancel</button>
+    </div>
+  </form>
+</dialog>

@@ -1,0 +1,41 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+test('records partial progress on a phone, copies the room and filters the remaining order', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await page.goto('/projects/');
+  await button('New project').click();
+  await page.getByLabel('Project name').fill('V4 purchase plan');
+  await button('Save project').click();
+  await page.getByLabel('New zone name').fill('Utility room');
+  await button('Add zone').click();
+  await button('Add material').click();
+  await page.getByLabel('Material name').fill('Adhesive');
+  await page.getByLabel('Quantity', { exact: true }).fill('5');
+  await page.getByLabel('Purchase unit', { exact: true }).fill('tubs');
+  await page.getByLabel('Material zone').selectOption({ label: 'Utility room' });
+  await page.getByLabel('Material currency').selectOption('EUR');
+  await page.getByLabel('Price per purchase unit (optional)').fill('10');
+  await button('Save material').click();
+  await button('Record purchase for Adhesive').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByLabel('Purchased quantity (tubs)')).toBeFocused();
+  const { violations } = await new AxeBuilder({ page }).include('[data-progress-dialog]')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+  expect(violations).toEqual([]);
+  await page.getByLabel('Purchased quantity (tubs)').fill('2');
+  await button('Save purchase progress').click();
+  await expect(page.getByText('2 tubs purchased · 3 tubs pending')).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: /Purchased Adhesive/ })).toHaveJSProperty('indeterminate', true);
+  await page.reload();
+  await expect(page.getByText('2 tubs purchased · 3 tubs pending')).toBeVisible();
+  await button('Duplicate room Utility room').click();
+  await expect(page.getByRole('region', { name: 'Rooms and zones' }).getByText('Utility room copy', { exact: true })).toBeVisible();
+  await page.getByLabel('Purchase status').selectOption('pending');
+  await expect(page.getByText(/Known subtotal: EUR\s+80\.00/)).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByText('2 tubs purchased · 3 tubs pending')).toBeVisible();
+  await page.emulateMedia({ media: 'screen' });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});

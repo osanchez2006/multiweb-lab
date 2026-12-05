@@ -1,0 +1,19 @@
+---
+import Site from '../layouts/Site.astro';
+const owner = Astro.site ? import.meta.env.CARGO_OWNER : undefined;
+const contact = Astro.site ? import.meta.env.CARGO_CONTACT : undefined;
+const validContact = contact && /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(contact);
+---
+<Site title="Privacy" description="How Cargo Toolkit handles shipment details, browser storage and exported files." breadcrumbs={[{ name: 'Home', href: '/' }]}>
+  <section class="wrap page-space reading prose">
+    <h1>Privacy</h1>
+    <h2>Shipment details</h2>
+    <p>Calculations and file imports run in your browser. The planner stores your last valid shipment in your browser’s local storage, and a calculator can pass a carton to the planner within the same tab. Browser storage can be read by anyone using the same profile. Use the planner’s <strong>Clear saved data</strong> button or clear site data in your browser to remove the saved shipment.</p>
+    <h2>Downloaded files</h2>
+    <p>CSV and JSON files are generated on your device. They may include item references, measurements and the settings you entered. Review the files and printed summaries before sharing them.</p>
+    <h2>Page Delivery</h2>
+    <p>Cloudflare delivers the static pages and their assets. Site requests are separate from the information you enter into the calculators. This version uses no embedded analytics or advertising.</p>
+    {owner && <p>Site operator {owner}.</p>}
+    {validContact && <p><a href={`mailto:${contact}`}>Contact the site operator</a>.</p>}
+  </section>
+</Site>

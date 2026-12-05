@@ -1,0 +1,36 @@
+name: Multiweb layout rehearsal
+on:
+  push:
+    branches: [review/multiweb-layout]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [build-toolkit, cargo-toolkit]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    env:
+      WORKERS_CI_BRANCH: review/multiweb-layout
+      CARGO_INDEXABLE: 'false'
+      ADSENSE_ENABLED: 'false'
+      ADSENSE_VERIFY_SELLER: 'false'
+      ASTRO_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npx wrangler deploy --dry-run

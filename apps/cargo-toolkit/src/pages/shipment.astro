@@ -1,0 +1,68 @@
+---
+import Site from '../layouts/Site.astro';
+import ItemFields from '../components/ItemFields.astro';
+import QuoteFields from '../components/QuoteFields.astro';
+import PalletFields from '../components/PalletFields.astro';
+import { currencies, MAX_LINES } from '../lib/cargo';
+---
+<Site title="Shipment planner and shipping cost estimator" description="Add multiple shipping cartons, calculate CBM and billing weight, compare your own shipping rates, plan pallets and export the shipment." breadcrumbs={[{ name: 'Home', href: '/' }]}>
+  <div class="wrap page-space">
+    <h1>Shipment planner</h1>
+    <p class="intro">Enter each carton type once. Compare billing weights and two rates you already have, then plan the pallet footprint for one carton type.</p>
+    <div class="workspace planner">
+      <form data-planner class="panel" inert>
+        <div class="fields"><label>Shipment name<input name="title" maxlength="80" placeholder="Optional" /></label><label>Quote currency<select name="currency">{currencies.map((currency) => <option>{currency}</option>)}</select></label></div>
+        <h2>Carton list</h2>
+        <p class="muted">Add one row per distinct package. Quantity counts identical cartons. Include all packaging in the gross weight.</p>
+        <div data-items></div>
+        <div class="actions"><button type="button" data-add>Add carton</button><button type="button" data-example>Load example</button></div>
+        <p class="muted">Up to {MAX_LINES} carton lines. Loading an example or importing a backup replaces the current carton list.</p>
+        <details>
+          <summary>Compare two billing profiles and rates</summary>
+          <QuoteFields name="Option A" withCosts />
+          <QuoteFields name="Option B" withCosts imperial />
+          <p>Use your actual rate and fees. Both options use the same currency. An estimate covers the rate × chargeable weight plus the base fee you entered. It excludes other charges, taxes and service restrictions.</p>
+        </details>
+        <div class="actions"><button type="submit" class="primary">Calculate and save</button></div>
+        <p data-message role="status" class="notice"></p>
+      </form>
+      <div class="result-column">
+        <section class="panel result" aria-labelledby="shipment-results">
+          <h2 id="shipment-results">Shipment summary</h2>
+          <div data-result><p>Enter your carton details and calculate to see your totals.</p></div>
+          <div class="actions"><button type="button" data-csv disabled>Export item CSV</button><button type="button" data-json disabled>Download JSON</button><button type="button" data-print disabled>Print summary</button></div>
+        </section>
+        <form class="panel" data-pallet-form inert>
+          <h2>Pallet capacity</h2>
+          <p class="muted">After calculating your shipment, choose a carton type and check its footprint.</p>
+          <PalletFields chooseItem />
+          <button type="submit">Estimate pallet capacity</button>
+          <p role="status" class="notice" data-message></p>
+          <div data-result></div>
+        </form>
+      </div>
+    </div>
+    <section class="panel spaced transfers" aria-labelledby="backups">
+      <h2 id="backups">Imports and local data</h2>
+      <div class="fields">
+        <label>Import carton CSV<input type="file" accept=".csv,text/csv" data-import-csv /></label>
+        <label>Restore JSON backup<input type="file" accept=".json,application/json" data-import-json /></label>
+      </div>
+      <p class="muted">Importing a CSV replaces the carton lines and keeps the current quote settings. CSV columns in order are <code>sku,length,width,height,length_unit,weight,weight_unit,quantity</code>. Use a decimal point and the units cm, in, m or ft, and kg or lb.</p>
+      <button type="button" data-clear>Clear saved data</button>
+      <button type="button" data-recover hidden>Download unreadable stored data</button>
+      <p role="status" class="notice" data-transfer-message></p>
+    </section>
+    <section class="reading prose spaced">
+      <h2>How the planner adds up a shipment</h2>
+      <p>Physical volume is the sum of each rectangular carton’s outside volume multiplied by quantity. Billing weight can be calculated for each carton or for the whole shipment. Check which rule applies before comparing rates.</p>
+      <p>For three cartons with 16.8 kg of dimensional weight and 5 kg actual weight and two cartons with 2.16 kg dimensional weight and 8 kg actual weight, per-carton chargeable weight is 66.4 kg before rounding. Comparing whole-shipment totals would give 54.72 kg.</p>
+      <p><a href="/tools/dimensional-weight/">Read the dimensional weight formula</a> or <a href="/tools/pallet/">check a single carton on a pallet</a>.</p>
+    </section>
+    <noscript><p>Enable JavaScript to use the planner. You can still read the calculation method and example.</p></noscript>
+  </div>
+  <template data-item-template>
+    <fieldset data-item><legend>Carton</legend><ItemFields /><div class="actions"><button type="button" data-duplicate>Duplicate carton</button><button type="button" data-remove>Remove carton</button></div></fieldset>
+  </template>
+</Site>
+<script>import '../lib/planner-ui';</script>
