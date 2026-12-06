@@ -1,20 +1,9 @@
 import { defineConfig } from 'astro/config';
 import { writeFile } from 'node:fs/promises';
+import { approvedOrigin } from './src/lib/publication.mjs';
 
-const site = process.env.WORK_TOOLKIT_SITE_URL?.trim();
-const indexable = process.env.WORK_TOOLKIT_INDEXABLE === 'true';
-if (site) {
-  const origin = new URL(site);
-  if (origin.protocol !== 'https:' || origin.href !== origin.origin + '/') {
-    throw new Error('WORK_TOOLKIT_SITE_URL must be an HTTPS origin without a path.');
-  }
-}
-if (indexable && (!site || new URL(site).hostname.endsWith('.workers.dev'))) {
-  throw new Error('An indexable build requires an explicit commercial HTTPS origin.');
-}
-if (indexable && process.env.WORKERS_CI_BRANCH && process.env.WORKERS_CI_BRANCH !== 'main') {
-  throw new Error('Workers Builds previews must be noindex.');
-}
+const site = approvedOrigin(process.env);
+const indexable = Boolean(site);
 
 export default defineConfig({
   site, output: 'static', trailingSlash: 'always',

@@ -21,9 +21,11 @@ let selected = today;
 let cached: string | null = null;
 let storageReady = true;
 let restoreRequired = false;
+let workspaceRevision = 0;
 
 const status = find('workspace-status');
 const workspaceError = find('workspace-error');
+const recoverOriginal = find<HTMLButtonElement>('recover-original');
 const actualForm = find<HTMLFormElement>('actual-form');
 const rotation = find<HTMLDetailsElement>('rotation');
 const rotationForm = find<HTMLFormElement>('rotation-form');
@@ -51,7 +53,8 @@ if (cached !== null) {
     workspace = readWorkspace(JSON.parse(cached));
   } catch {
     restoreRequired = true;
-    workspaceError.textContent = 'Saved data could not be opened. Restore a compatible JSON backup to replace it.';
+    recoverOriginal.hidden = false;
+    workspaceError.textContent = 'Saved data could not be opened. Download the original data before restoring a compatible JSON backup.';
   }
 }
 
@@ -66,6 +69,7 @@ function persist(next: Workspace, restoring = false) {
       localStorage.setItem(STORAGE_KEY, payload);
       cached = payload;
       restoreRequired = false;
+      recoverOriginal.hidden = true;
       workspaceError.textContent = '';
     } catch (issue) {
       if ((issue as Error).message.startsWith('The saved workspace')) throw issue;
@@ -74,6 +78,7 @@ function persist(next: Workspace, restoring = false) {
     }
   }
   workspace = next;
+  workspaceRevision += 1;
 }
 
 function readRotation(): Settings {
@@ -328,6 +333,9 @@ function download(name: string, mime: string, data: string) {
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+recoverOriginal.addEventListener('click', () => {
+  if (restoreRequired && cached !== null) download('work-unreadable-storage.txt', 'text/plain;charset=utf-8', cached);
+});
 function exportMonth(extension: 'csv' | 'ics') {
   exportError.textContent = '';
   try {
@@ -352,10 +360,12 @@ file.addEventListener('change', async () => {
   const source = file.files?.[0];
   file.value = '';
   if (!source) return;
+  const importRevision = workspaceRevision;
   exportError.textContent = '';
   try {
     if (source.size > MAX_IMPORT_BYTES) throw new Error('Choose a JSON backup smaller than 192 KB.');
     const restored = readWorkspace(JSON.parse(await source.text()));
+    if (importRevision !== workspaceRevision) throw new Error('Workspace changed during import. Select the backup again.');
     if (!window.confirm('Replace the current workspace with this backup?')) return;
     persist(restored, true);
     selected = restored.settings.anchor;

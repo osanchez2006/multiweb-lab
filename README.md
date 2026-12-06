@@ -19,6 +19,6 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-`npm run dev` abre el entorno de desarrollo y `npm run preview` sirve el artefacto `dist/`. El resultado predeterminado incluye `noindex` en HTML y cabeceras estáticas, y su sitemap está vacío. El origen comercial se configura mediante `WORK_TOOLKIT_SITE_URL` y la indexación mediante `WORK_TOOLKIT_INDEXABLE=true`. Para ejecutar Chromium contra una vista previa publicada, configura `WORK_TOOLKIT_PREVIEW_URL` con su origen.
+`npm run dev` abre el entorno de desarrollo y `npm run preview` sirve el artefacto `dist/`. El resultado predeterminado incluye `noindex` en HTML y cabeceras estáticas, y su sitemap está vacío. La indexación comercial exige `WORK_TOOLKIT_INDEXABLE=true`, `WORKERS_CI_BRANCH=main`, `WORK_TOOLKIT_CONTENT_REVIEWED=true`, coincidencia exacta de `WORK_TOOLKIT_SITE_URL` y `WORK_TOOLKIT_PUBLISH_ORIGIN`, y `WORK_TOOLKIT_OWNER` y `WORK_TOOLKIT_CONTACT` aprobados. Proporciona esas variables al entorno de compilación; en desarrollo no se publican datos del operador. Para ejecutar Chromium contra una vista previa publicada, configura `WORK_TOOLKIT_PREVIEW_URL` con su origen.
 
 La [ficha técnica de Work Toolkit](docs/WORK-TOOLKIT.md) documenta las fórmulas, los límites, la comparación de competidores y la comprobación de previsualización.
