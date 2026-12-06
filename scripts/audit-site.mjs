@@ -64,6 +64,13 @@ for (const page of pages) {
 }
 
 const headers = await readFile(resolve(root, '_headers'), 'utf8');
+assert.ok(files.has('guide/index.html'), 'Missing user guide');
+if (!release.origin) {
+ const info = JSON.parse(await readFile(resolve(root,'release-info.json'),'utf8'));
+ assert.equal(info.product,product.slug);assert.equal(info.stage,'preview');
+ assert.equal(info.version,JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8')).version);
+ if (process.env.GITHUB_SHA) assert.equal(info.commit,process.env.GITHUB_SHA);
+} else assert.ok(!files.has('release-info.json'), 'Unexpected preview manifest');
 const robots = await readFile(resolve(root, 'robots.txt'), 'utf8');
 assert.ok(pages.length >= 5, 'Expected a homepage, directory, tool, privacy page and 404');
 assert.match(robots, /Allow: \//, 'Crawler must be able to read noindex in previews');

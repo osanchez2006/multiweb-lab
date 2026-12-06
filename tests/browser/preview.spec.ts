@@ -104,3 +104,9 @@ test('large independent workbook under emulated CPU slowdown',async({page,browse
  console.log('DATA_LAB '+JSON.stringify({project:info.project.name,browser:browserName,cpuThrottle:4,navigationMs:load-start,importMs:imported-load,profileMs:Date.now()-imported,rows:10000}));
  await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});
 });
+
+test('guide and release identification',async({page,request})=>{
+ await page.goto('/');await page.getByRole('link',{name:'Step-by-step data comparison guide'}).click();await expect(page.getByRole('heading',{name:'Compare two versions of a table'})).toBeVisible();await expect(page.getByRole('table')).toContainText('Unchanged');await expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
+ const r=await request.get('/release-info.json');expect(r.ok()).toBe(true);const info=await r.json();expect(info.product).toBe('data-toolkit');expect(info.stage).toBe('preview');
+ if(process.env.GITHUB_SHA&&!process.env.DATA_TOOLKIT_PREVIEW_URL)expect(info.commit).toBe(process.env.GITHUB_SHA);
+});

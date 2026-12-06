@@ -2,7 +2,7 @@
 import Page from '../../components/Page.astro';
 import { product } from '../../config';
 ---
-<Page title="Tools" description={`Browse the browser-based planning tools in ${product.name}.`}>
+<Page title="Tools" description={`Browse local data-quality tools in ${product.name}.`}>
   <h1>Tools</h1>
   {product.categories.map((category) => {
     const tools = product.tools.filter((tool) => tool.category === category.id);
