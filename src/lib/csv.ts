@@ -1,14 +1,16 @@
 export type Table = { columns: string[]; rows: string[][] };
-export const MAX_CHARS = 500_000;
-const MAX_ROWS = 5_000;
+export const MAX_CHARS = 8_000_000;
+export const MAX_ROWS = 100_000;
+const MAX_CELLS = 1_000_000;
 const MAX_COLUMNS = 100;
 export function parseCsv(input: string, separator = ','): Table {
   if (![',',';','\t'].includes(separator)) throw new Error('Unsupported delimiter.');
-  if (input.length > MAX_CHARS) throw new Error('Input exceeds 500,000 characters.');
+  if (input.length > MAX_CHARS) throw new Error('Input exceeds 8,000,000 characters.');
   const source = input.replace(/^\uFEFF/, '');
   const rows: string[][] = [];
+  let cells = 0;
   let row: string[] = [], cell = '', state: 'plain'|'quoted'|'closed' = 'plain';
-  const field = () => { row.push(cell); cell = ''; state = 'plain'; if(row.length > MAX_COLUMNS) throw new Error('Too many columns.'); };
+  const field = () => { if(++cells > MAX_CELLS) throw new Error('Too many cells (limit 1,000,000 including headers).'); row.push(cell); cell = ''; state = 'plain'; if(row.length > MAX_COLUMNS) throw new Error('Too many columns.'); };
   const record = () => { field(); rows.push(row); row = []; if(rows.length > MAX_ROWS+1) throw new Error('Too many rows.'); };
   for (let i=0;i<source.length;i++) {
     const ch=source[i];
@@ -47,4 +49,33 @@ export function compare(before:Table,after:Table,key:string){
   for(const [id,r] of A){const next=B.get(id);if(!next){removed.push(id);continue;}const cells=before.columns.flatMap((column,i)=>r[i]!==next[positions[i]]?[{column,before:r[i],after:next[positions[i]]}]:[]);if(cells.length)changed.push({key:id,cells});}
   for(const id of B.keys())if(!A.has(id))added.push(id);
   return {added,removed,changed,unchanged:A.size-removed.length-changed.length};
+}
+
+export function profile(table:Table){
+ return {rows:table.rows.length,columns:table.columns.map((name,i)=>{
+  let empty=0;const values=new Set<string>();
+  for(const row of table.rows){const v=row[i];if(!v.trim())empty++;else values.add(v);}
+  return {name,empty,distinctNonblank:values.size};
+ })};
+}
+export function deduplicate(table:Table,key:string,keep:'first'|'last'){
+ if(keep!=='first'&&keep!=='last')throw new Error('Choose a duplicate retention policy.');
+ const review=inspect(table,key);
+ if(review.blank.length)throw new Error('Resolve blank identifiers before removing duplicates.');
+ const idx=table.columns.indexOf(key),positions=new Map<string,number>();
+ table.rows.forEach((row,i)=>{if(keep==='last'||!positions.has(row[idx]))positions.set(row[idx],i);});
+ const rows=table.rows.filter((row,i)=>positions.get(row[idx])===i);
+ return {table:{columns:table.columns,rows},removed:table.rows.length-rows.length,kept:rows.length};
+}
+// CSV for opening in spreadsheet apps: prefix potentially formula-like text.
+// JSON remains the exact original representation, including leading zeroes.
+export function spreadsheetCsv(table:Table){
+ let protectedCells=0;
+ const quote=(value:string)=>{
+  // Covers ASCII and fullwidth formula initiators, including leading whitespace.
+  if(/^[\s\uFEFF]*[=+\-@＝＋－＠]/u.test(value)||/^[\t\r\n]/.test(value)){value="'"+value;protectedCells++;}
+  return '"'+value.replaceAll('"','""')+'"';
+ };
+ const text=[table.columns,...table.rows].map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n';
+ return {text,protectedCells};
 }

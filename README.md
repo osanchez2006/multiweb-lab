@@ -1,2 +1,3 @@
 # Data Toolkit — V0.1 candidate
 Independent experimental fourth pilot. Browser-local CSV reconciliation and duplicate inspection with exact text keys, strict delimiters and JSON export. Built from the Multiweb scaffold tree. No upload, persistence, advertising or indexation. CSV only, limits documented in UI. XLSX, schema tools and advanced workflows are not implemented. This is not a launch-ready product. Run npm ci, npm run verify, npx playwright install chromium, npm run test:e2e and npx wrangler deploy --dry-run. No live deploy.
+.actions button { max-width:100%; overflow-wrap:anywhere; } #before-note,#after-note { font-size:.9rem; }

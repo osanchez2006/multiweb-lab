@@ -4,3 +4,32 @@ import { readFile } from 'node:fs/promises';
 test('sample comparison and JSON download',async({page})=>{await page.goto('/tools/csv-compare/');await page.getByRole('button',{name:'Load example'}).click();await page.getByRole('button',{name:'Compare files'}).click();await expect(page.getByRole('status')).toContainText('Comparison complete');const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download JSON report'}).click()]);expect(JSON.parse(await readFile(await d.path(),'utf8'))).toEqual({added:['003'],removed:['002'],changed:[{key:'001',cells:[{column:'qty',before:'2',after:'3'}]}],unchanged:0});});
 test('duplicate detection and invalidation',async({page})=>{await page.goto('/tools/csv-compare/');await page.getByLabel('Original data',{exact:true}).fill('id,x\na,1\na,2');await page.getByRole('button',{name:'Find duplicates'}).click();await expect(page.locator('#result')).toContainText('duplicates');await page.getByLabel('Updated data',{exact:true}).fill('id,x\na,1');await expect(page.getByRole('button',{name:'Download JSON report'})).toBeDisabled();await page.getByRole('button',{name:'Compare files'}).click();await expect(page.getByRole('status')).toContainText('Resolve duplicate');});
 test('local file and privacy, no overflow, accessibility',async({page,baseURL})=>{const remote:string[]=[];page.on('request',r=>{if(new URL(r.url()).origin!==new URL(baseURL!).origin)remote.push(r.url())});await page.goto('/tools/csv-compare/');await page.getByLabel('Original CSV file').setInputFiles({name:'sample.csv',mimeType:'text/csv',buffer:Buffer.from('id,x\n001,a')});await expect(page.getByLabel('Original data',{exact:true})).toHaveValue('id,x\n001,a');await page.getByRole('button',{name:'Find duplicates'}).click();await expect(page.getByRole('status')).toContainText('Duplicate review complete');await expect(page.locator('meta[name=robots]')).toHaveAttribute('content','noindex, nofollow');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);expect(remote).toEqual([]);});
+
+test('large file processed without rendering all input or report',async({page})=>{
+ await page.goto('/tools/csv-compare/');
+ const source='id,x\n'+Array.from({length:50000},(_,i)=>String(i).padStart(6,'0')+',example').join('\n');
+ await page.getByLabel('Original CSV file').setInputFiles({name:'large.csv',mimeType:'text/csv',buffer:Buffer.from(source)});
+ await expect(page.locator('#before-note')).toContainText('large.csv loaded');
+ await expect(page.getByLabel('Original data',{exact:true})).toHaveValue('');
+ await page.getByRole('button',{name:'Profile columns'}).click();
+ await expect(page.getByRole('status')).toContainText('Column profile complete');
+ await expect(page.locator('#result')).toContainText('50000');
+ await page.getByRole('button',{name:'Clear',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Download JSON report'})).toBeDisabled();
+});
+test('cleanup preview keeps original intact and exports protected CSV',async({page})=>{
+ await page.goto('/tools/csv-compare/');const original='id,x\na,1\na,=1+1\nb,3';
+ await page.getByLabel('Original data',{exact:true}).fill(original);
+ await page.getByLabel('Duplicate retention (cleanup only)').selectOption('last');
+ await page.getByRole('button',{name:'Preview cleanup'}).click();
+ await expect(page.getByRole('status')).toContainText('1 duplicates removed');
+ const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download protected CSV'}).click()]);
+ expect(await readFile(await d.path(),'utf8')).toContain('"a","\'=1+1"');
+ await expect(page.getByLabel('Original data',{exact:true})).toHaveValue(original);
+});
+test('invalid file clears previous input instead of silently reusing it',async({page})=>{
+ await page.goto('/tools/csv-compare/');await page.getByRole('button',{name:'Load example'}).click();
+ await page.getByLabel('Original CSV file').setInputFiles({name:'bad.csv',mimeType:'text/csv',buffer:Buffer.from([255,254,255])});
+ await expect(page.getByLabel('Original data',{exact:true})).toHaveValue('');
+ await expect(page.getByRole('button',{name:'Download JSON report'})).toBeDisabled();
+});
