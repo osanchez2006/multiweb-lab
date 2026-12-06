@@ -1,6 +1,7 @@
 import { createPlan, isCurrency, isItem, MAX_LINES, samplePlan, shipment, volume, type Item, type Plan } from './cargo';
-import { billingMetrics, download, element, field, format, handoffKey, message, metrics, palletResult, planKey, readItem, readPallet, readQuote, setFields } from './controls';
+import { billingMetrics, download, element, field, format, handoffKey, message, metrics, palletResult, readItem, readPallet, readQuote, setFields } from './controls';
 import { readItemsCsv, readPlanJson, validateFileSize, writeShipmentCsv } from './files';
+import { encodeShipments, MAX_SAVED_SHIPMENTS, planKey, putShipment, readShipments, replaceIfUnchanged, type SavedShipment } from './shipments';
 
 const form = element<HTMLFormElement>(document, '[data-planner]');
 const items = element(form, '[data-items]');
@@ -15,6 +16,7 @@ const palletStatus = element(palletForm, '[data-message]');
 const palletResults = element(palletForm, '[data-result]');
 const addButton = element<HTMLButtonElement>(form, '[data-add]');
 const exampleButton = element<HTMLButtonElement>(form, '[data-example]');
+const calculateButton = element<HTMLButtonElement>(form, 'button[type="submit"]');
 const csvButton = element<HTMLButtonElement>(document, '[data-csv]');
 const jsonButton = element<HTMLButtonElement>(document, '[data-json]');
 const printButton = element<HTMLButtonElement>(document, '[data-print]');
@@ -24,6 +26,20 @@ let revision = 0;
 let storedSnapshot: string | null | undefined;
 let corrupted = false;
 const recoverButton = element<HTMLButtonElement>(document, '[data-recover]');
+const clearSaved = element<HTMLButtonElement>(document, '[data-clear]');
+const shipmentSelect = element<HTMLSelectElement>(document, '[data-shipment-select]');
+const newShipment = element<HTMLButtonElement>(document, '[data-new-shipment]');
+const openShipment = element<HTMLButtonElement>(document, '[data-open-shipment]');
+const copyShipment = element<HTMLButtonElement>(document, '[data-copy-shipment]');
+const deleteShipment = element<HTMLButtonElement>(document, '[data-delete-shipment]');
+const reloadShipments = element<HTMLButtonElement>(document, '[data-reload-shipments]');
+const libraryStatus = element(document, '[data-shipment-message]');
+const draftStatus = element(document, '[data-shipment-draft]');
+const selectionKey = 'multiweb:cargo-toolkit:editing:v2';
+let savedShipments: SavedShipment[] = [];
+let editorId: string | null = null;
+let dirty = false;
+let writing = false;
 
 const rows = () => [...items.querySelectorAll<HTMLFieldSetElement>('[data-item]')];
 
@@ -62,6 +78,7 @@ function addRow(current?: HTMLFieldSetElement) {
   } else items.append(fragment);
   labelRows();
   invalidate();
+  setDirty(true);
   element<HTMLInputElement>(row, 'input').focus();
   status.textContent = current ? 'Carton duplicated.' : 'Carton added.';
 }
@@ -167,29 +184,117 @@ function draw(plan: Plan) {
   for (const button of exports) button.disabled = false;
 }
 
-function save(plan: Plan): 'saved' | 'conflict' | 'corrupt' | 'unavailable' {
-  try {
-    if (storedSnapshot === undefined) return 'unavailable';
-    if (localStorage.getItem(planKey) !== storedSnapshot) return 'conflict';
-    if (corrupted) return 'corrupt';
-    const serialized = JSON.stringify(plan);
-    localStorage.setItem(planKey, serialized);
-    storedSnapshot = serialized;
-    return 'saved';
-  } catch { return 'unavailable'; }
+function beforeUnload(event: BeforeUnloadEvent) {
+  event.preventDefault();
 }
 
-function saveMessage(plan: Plan, success: string) {
-  const result = save(plan);
-  if (result === 'saved') return success;
-  if (result === 'conflict') return 'Not saved: another tab changed the stored shipment. Download a JSON backup of this result before reloading.';
-  if (result === 'corrupt') return 'Not saved: stored data is unreadable. Download the original data and your JSON backup before clearing saved data.';
-  return 'Not saved: local storage is unavailable. Download a JSON backup.';
+function setDirty(value: boolean) {
+  if (value !== dirty) {
+    if (value) window.addEventListener('beforeunload', beforeUnload);
+    else window.removeEventListener('beforeunload', beforeUnload);
+  }
+  dirty = value;
+  renderLibraryControls();
+}
+
+function canReplaceDraft() {
+  return !writing && (!dirty || window.confirm('Discard unsaved changes to this shipment?'));
+}
+
+function rememberEditor(id: string | null) {
+  editorId = id;
+  try { sessionStorage.setItem(selectionKey, id ?? ''); }
+  catch { /* The shipment can still be opened from the saved list. */ }
+}
+
+function renderLibraryControls() {
+  const selected = savedShipments.some(({ id }) => id === shipmentSelect.value);
+  shipmentSelect.disabled = writing || savedShipments.length === 0;
+  newShipment.disabled = writing;
+  exampleButton.disabled = writing;
+  calculateButton.disabled = writing;
+  openShipment.disabled = writing || !selected;
+  copyShipment.disabled = writing || !selected || savedShipments.length >= MAX_SAVED_SHIPMENTS;
+  deleteShipment.disabled = writing || !selected;
+  clearSaved.disabled = writing;
+  reloadShipments.disabled = writing;
+  draftStatus.textContent = dirty ? 'This shipment has unsaved changes.'
+    : `${savedShipments.length} of ${MAX_SAVED_SHIPMENTS} saved shipments in this browser.`;
+}
+
+function renderLibrary(selected = editorId) {
+  const placeholder = new Option(savedShipments.length ? 'Select a saved shipment' : 'No saved shipments', '');
+  shipmentSelect.replaceChildren(placeholder, ...savedShipments.map(({ id, plan }) =>
+    new Option(plan.title || 'Untitled shipment', id)));
+  shipmentSelect.value = selected ?? '';
+  renderLibraryControls();
+}
+
+function loadEditor(id: string | null, plan = createPlan()) {
+  rememberEditor(id);
+  writePlan(plan);
+  invalidate('Enter your carton details and calculate to see your totals.');
+  if (plan.items.length > 0) draw(plan);
+  setDirty(false);
+  renderLibrary();
+  status.textContent = '';
+}
+
+type SaveResult = 'saved' | 'conflict' | 'corrupt' | 'unavailable' | 'draft';
+
+async function commitLibrary(next: SavedShipment[] | null, allowCorrupt = false): Promise<SaveResult> {
+  const expected = storedSnapshot;
+  if (expected === undefined) return 'unavailable';
+  if (corrupted && !allowCorrupt) return 'corrupt';
+  if (writing) return 'draft';
+  const serialized = next === null ? null : encodeShipments(next);
+  const started = revision;
+  const write = (): SaveResult => {
+    if (started !== revision) return 'draft';
+    return replaceIfUnchanged(localStorage, expected, serialized);
+  };
+  writing = true;
+  renderLibraryControls();
+  try {
+    const locks = navigator.locks;
+    const result = locks ? await locks.request(planKey, write) : write();
+    if (result === 'saved') {
+      storedSnapshot = serialized;
+      savedShipments = next ?? [];
+      corrupted = false;
+      recoverButton.hidden = true;
+    } else if (result === 'conflict') reloadShipments.hidden = false;
+    return result;
+  } catch {
+    return 'unavailable';
+  } finally {
+    writing = false;
+    renderLibraryControls();
+  }
+}
+
+function failureMessage(result: Exclude<SaveResult, 'saved'>) {
+  if (result === 'conflict') return 'another tab changed the saved shipments. Download a JSON backup of this result before reloading the saved list.';
+  if (result === 'corrupt') return 'stored data is unreadable. Download the original data and your JSON backup before clearing saved data.';
+  if (result === 'draft') return 'the current draft changed. Review it and try again.';
+  return 'local storage is unavailable or full. Download a JSON backup.';
+}
+
+async function savePlan(plan: Plan, success: string) {
+  const started = revision;
+  const next = putShipment(savedShipments, editorId, plan);
+  const result = await commitLibrary(next);
+  if (result !== 'saved') return `Not saved: ${failureMessage(result)}`;
+  rememberEditor(editorId ?? next[0].id);
+  if (started === revision) setDirty(false);
+  renderLibrary();
+  return success;
 }
 
 window.addEventListener('storage', (event) => {
-  if ((event.key === planKey || event.key === null) && event.newValue !== storedSnapshot) {
-    transferStatus.textContent = 'Stored shipment changed in another tab. Save a JSON backup of your current result before reloading.';
+  if (event.storageArea === localStorage && (event.key === planKey || event.key === null) && event.newValue !== storedSnapshot) {
+    reloadShipments.hidden = false;
+    transferStatus.textContent = 'Saved shipments changed in another tab. Download a JSON backup of any unsaved result before reloading the list.';
   }
 });
 
@@ -199,25 +304,31 @@ recoverButton.addEventListener('click', () => {
   }
 });
 
-function calculate() {
-  if (!form.reportValidity()) return;
+async function calculate() {
+  if (writing || !form.reportValidity()) return;
+  let plan: Plan;
   try {
-    const plan = readPlan();
+    plan = readPlan();
     if (plan.items.length === 0) throw new RangeError('Add at least one carton before calculating.');
     draw(plan);
-    status.textContent = saveMessage(plan, 'Shipment calculated and saved in this browser.');
   } catch (error) {
     invalidate();
     status.textContent = message(error);
+    return;
   }
+  setDirty(true);
+  status.textContent = 'Saving shipment…';
+  try { status.textContent = await savePlan(plan, 'Shipment calculated and saved in this browser.'); }
+  catch (error) { status.textContent = `Not saved: ${message(error)} Download a JSON backup.`; }
 }
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  calculate();
+  void calculate();
 });
 form.addEventListener('input', () => {
   invalidate();
+  setDirty(true);
   status.textContent = '';
 });
 form.addEventListener('invalid', (event) => {
@@ -234,14 +345,17 @@ items.addEventListener('click', (event) => {
     row.remove();
     labelRows();
     invalidate();
+    setDirty(true);
     target.focus();
     status.textContent = 'Carton removed.';
   }
 });
 addButton.addEventListener('click', () => addRow());
 exampleButton.addEventListener('click', () => {
+  if (!canReplaceDraft()) return;
+  rememberEditor(null);
   writePlan(samplePlan());
-  calculate();
+  void calculate();
 });
 palletForm.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -276,80 +390,167 @@ printButton.addEventListener('click', () => window.print());
 async function restore(input: HTMLInputElement, type: 'csv' | 'json') {
   const file = input.files?.[0];
   if (!file) return;
-  const start = ++revision;
   input.value = '';
+  if (writing) return;
+  const start = ++revision;
+  let plan: Plan;
   try {
     validateFileSize(file);
     const text = await file.text();
-    if (start !== revision) return;
-    const plan = type === 'json' ? readPlanJson(text) : {
+    if (start !== revision || writing) return;
+    plan = type === 'json' ? readPlanJson(text) : {
       ...createPlan(), title: field(form, 'title').value.trim(), currency: field(form, 'currency').value as Plan['currency'],
-      quotes: [readQuote(quoteForms[0]), readQuote(quoteForms[1])] as Plan['quotes'], items: readItemsCsv(text),
+      quotes: [readQuote(quoteForms[0]), readQuote(quoteForms[1])], items: readItemsCsv(text),
     };
     shipment(plan);
-    writePlan(plan);
-    if (plan.items.length > 0) draw(plan);
-    else invalidate('This backup has no cartons. Add a carton to start.');
-    status.textContent = '';
-    transferStatus.textContent = saveMessage(plan, 'Shipment imported and saved.');
   } catch (error) {
     if (start === revision) transferStatus.textContent = `Import failed. ${message(error)}`;
+    return;
   }
+  if (!canReplaceDraft()) return;
+  if (type === 'json') rememberEditor(null);
+  writePlan(plan);
+  draw(plan);
+  setDirty(true);
+  status.textContent = '';
+  try { transferStatus.textContent = await savePlan(plan, 'Shipment imported and saved.'); }
+  catch (error) { transferStatus.textContent = `Import is ready. ${message(error)} Download a JSON backup.`; }
 }
 
 const csvInput = element<HTMLInputElement>(document, '[data-import-csv]');
 const jsonInput = element<HTMLInputElement>(document, '[data-import-json]');
 csvInput.addEventListener('change', () => { void restore(csvInput, 'csv'); });
 jsonInput.addEventListener('change', () => { void restore(jsonInput, 'json'); });
-element(document, '[data-clear]').addEventListener('click', () => {
-  if (!window.confirm('Clear the saved shipment in this browser and reset the planner?')) return;
-  try {
-    if (storedSnapshot === undefined || localStorage.getItem(planKey) !== storedSnapshot) {
-      transferStatus.textContent = 'Not cleared: stored data changed or could not be read. Download a JSON backup and reload before clearing.';
-      return;
-    }
-    localStorage.removeItem(planKey);
-    storedSnapshot = null;
-    corrupted = false;
-    recoverButton.hidden = true;
-    sessionStorage.removeItem(handoffKey);
-    writePlan(createPlan());
-    invalidate('Add your carton details and calculate to see your totals.');
-    status.textContent = '';
-    transferStatus.textContent = 'Saved shipment cleared.';
-  } catch {
-    transferStatus.textContent = 'This browser blocked access to storage. You can clear the site’s data in your browser settings.';
+
+function readLibrary() {
+  storedSnapshot = undefined;
+  savedShipments = [];
+  corrupted = false;
+  recoverButton.hidden = true;
+  reloadShipments.hidden = true;
+  transferStatus.textContent = '';
+  try { storedSnapshot = localStorage.getItem(planKey); }
+  catch {
+    transferStatus.textContent = 'Local storage is unavailable. Download JSON backups to keep your work.';
+    return;
   }
+  try { savedShipments = readShipments(storedSnapshot); }
+  catch {
+    corrupted = true;
+    recoverButton.hidden = false;
+    transferStatus.textContent = 'Saved data could not be read. Download the original data before clearing it. New calculations will not overwrite it.';
+  }
+}
+
+function selectedShipment() {
+  return savedShipments.find(({ id }) => id === shipmentSelect.value);
+}
+
+shipmentSelect.addEventListener('change', renderLibraryControls);
+newShipment.addEventListener('click', () => {
+  if (!canReplaceDraft()) return;
+  loadEditor(null);
+  libraryStatus.textContent = 'New shipment. Add cartons, then calculate and save.';
+  field(form, 'title').focus();
+});
+openShipment.addEventListener('click', () => {
+  const selected = selectedShipment();
+  if (!selected || !canReplaceDraft()) return;
+  loadEditor(selected.id, selected.plan);
+  libraryStatus.textContent = 'Saved shipment opened.';
+  field(form, 'title').focus();
+});
+copyShipment.addEventListener('click', async () => {
+  const selected = selectedShipment();
+  if (!selected || !canReplaceDraft()) return;
+  const plan = { ...selected.plan, title: `${(selected.plan.title || 'Untitled shipment').slice(0, 73)} (copy)` };
+  try {
+    const next = putShipment(savedShipments, null, plan);
+    const started = revision;
+    const result = await commitLibrary(next);
+    if (result === 'saved') {
+      if (started === revision) loadEditor(next[0].id, plan);
+      else renderLibrary();
+      libraryStatus.textContent = 'Shipment duplicated.';
+    } else libraryStatus.textContent = `Not duplicated: ${failureMessage(result)}`;
+  } catch (error) { libraryStatus.textContent = message(error); }
+});
+deleteShipment.addEventListener('click', async () => {
+  const selected = selectedShipment();
+  if (writing || !selected) return;
+  const detail = dirty && selected.id === editorId ? ' Unsaved changes to it will also be lost.' : '';
+  if (!window.confirm(`Delete “${selected.plan.title || 'Untitled shipment'}” from this browser?${detail}`)) return;
+  try {
+    const next = savedShipments.filter(({ id }) => id !== selected.id);
+    const started = revision;
+    const result = await commitLibrary(next);
+    if (result === 'saved') {
+      if (editorId === selected.id) {
+        if (started === revision) loadEditor(next[0]?.id ?? null, next[0]?.plan);
+        else rememberEditor(null);
+      }
+      renderLibrary();
+      libraryStatus.textContent = 'Shipment deleted.';
+    } else libraryStatus.textContent = `Not deleted: ${failureMessage(result)}`;
+  } catch (error) { libraryStatus.textContent = message(error); }
+});
+reloadShipments.addEventListener('click', () => {
+  if (!canReplaceDraft()) return;
+  const id = editorId;
+  readLibrary();
+  const next = savedShipments.find((entry) => entry.id === id) ?? savedShipments[0];
+  loadEditor(next?.id ?? null, next?.plan);
+  libraryStatus.textContent = 'Saved list reloaded.';
+  newShipment.focus();
+});
+clearSaved.addEventListener('click', async () => {
+  if (writing || !window.confirm('Clear every saved shipment in this browser and reset the planner?')) return;
+  const started = revision;
+  transferStatus.textContent = 'Clearing saved shipments…';
+  const result = await commitLibrary(null, true);
+  if (result !== 'saved') {
+    transferStatus.textContent = `Not cleared: ${failureMessage(result)}`;
+    return;
+  }
+  try { sessionStorage.removeItem(handoffKey); }
+  catch { /* The saved data was already cleared. */ }
+  if (started === revision) loadEditor(null);
+  else {
+    rememberEditor(null);
+    renderLibrary();
+  }
+  libraryStatus.textContent = '';
+  transferStatus.textContent = 'Saved shipment cleared.';
 });
 
 function initialize() {
-  let plan = createPlan();
+  readLibrary();
+  let selected: SavedShipment | undefined = savedShipments[0];
   let handoff: Item | undefined;
+  let handoffFailed = false;
   try {
-    storedSnapshot = localStorage.getItem(planKey);
-    if (storedSnapshot !== null) {
-      try { plan = readPlanJson(storedSnapshot); }
-      catch {
-        corrupted = true;
-        recoverButton.hidden = false;
-        transferStatus.textContent = 'Saved data could not be read. Download the original data before clearing it. New calculations will not overwrite it.';
-      }
-    }
-  } catch { transferStatus.textContent = 'Local storage is unavailable. Download JSON backups to keep your work.'; }
-  try {
+    const current = sessionStorage.getItem(selectionKey);
+    if (current === '') selected = undefined;
+    else if (current) selected = savedShipments.find(({ id }) => id === current) ?? selected;
     const pending = sessionStorage.getItem(handoffKey);
     if (pending) {
       const item: unknown = JSON.parse(pending);
       if (isItem(item)) handoff = item;
       sessionStorage.removeItem(handoffKey);
     }
-  } catch { status.textContent = 'The carton could not be transferred. You can enter it here.'; }
-  const full = plan.items.length >= MAX_LINES;
-  if (handoff && !full) plan.items.push(handoff);
-  writePlan(plan);
-  if (plan.items.length > 0) draw(plan);
-  if (handoff && !full) status.textContent = saveMessage(plan, 'Carton added from the calculator.');
-  if (handoff && full) status.textContent = `Your shipment already has ${MAX_LINES} lines. Remove a carton before transferring another.`;
+  } catch { handoffFailed = true; }
+  const plan = selected?.plan ?? createPlan();
+  loadEditor(selected?.id ?? null, plan);
+  if (handoffFailed) status.textContent = 'The carton could not be transferred. You can enter it here.';
+  if (handoff && plan.items.length < MAX_LINES) {
+    const transfer = { ...plan, items: [...plan.items, handoff] };
+    writePlan(transfer);
+    draw(transfer);
+    setDirty(true);
+    void savePlan(transfer, 'Carton added from the calculator.')
+      .then((text) => { status.textContent = text; })
+      .catch((error) => { status.textContent = `Not saved: ${message(error)} Download a JSON backup.`; });
+  } else if (handoff) status.textContent = `Your shipment already has ${MAX_LINES} lines. Remove a carton before transferring another.`;
   form.inert = false;
   palletForm.inert = false;
 }

@@ -14,6 +14,7 @@ test('links, index guards, response codes, horizontal fit and no third-party req
     await page.waitForLoadState('networkidle');
     page.off('request', collect);
     expect(response?.status()).toBe(200);
+    if (process.env.CARGO_PREVIEW_TEST_ORIGIN) expect(response?.headers()['x-robots-tag']).toContain('noindex');
     expect([...destinations]).toEqual([new URL(page.url()).origin]);
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex, nofollow');
@@ -30,6 +31,7 @@ test('links, index guards, response codes, horizontal fit and no third-party req
   expect(await robots.text()).not.toContain('Sitemap:');
   const sitemap = await request.get('/sitemap.xml');
   expect(await sitemap.text()).not.toContain('<loc>');
+  expect((await request.get('/ads.txt')).status()).toBe(404);
   expect(await readFile('dist/_headers', 'utf8')).toContain('X-Robots-Tag: noindex, nofollow');
 });
 
@@ -60,6 +62,7 @@ test('edit and duplicate rows, recalculate, compare rates and keep a saved plan'
   await page.getByRole('group', { name: 'Carton 3' }).getByLabel('SKU or label').fill('PICK-02');
   await page.getByRole('button', { name: 'Calculate and save' }).click();
   await expect(summary).toContainText('PICK-02');
+  await expect(page.locator('[data-planner] [role=status]')).toContainText('saved in this browser');
   await page.reload();
   await expect(summary).toContainText('PICK-02');
   await page.getByRole('button', { name: 'Remove carton 3' }).click();
@@ -211,5 +214,121 @@ test('unreadable storage can be recovered and is not overwritten by calculation'
   expect(await readFile(path, 'utf8')).toBe('broken data');
   page.once('dialog', (dialog) => dialog.accept());
   await page.getByRole('button', { name: 'Clear saved data' }).click();
+  await expect(page.locator('[data-transfer-message]')).toHaveText('Saved shipment cleared.');
   expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBeNull();
+});
+
+test('opens, renames, duplicates and deletes independent shipments with a draft guard', async ({ page }) => {
+  await page.goto('/shipment/');
+  const plannerStatus = page.locator('[data-planner] [role=status]');
+  const names = page.getByLabel('Choose a saved shipment');
+  const library = page.getByRole('region', { name: 'Saved shipments' });
+  await page.getByRole('button', { name: 'Load example' }).click();
+  await expect(plannerStatus).toContainText('saved in this browser');
+  await page.getByLabel('Shipment name').fill('Outbound');
+  await page.getByRole('button', { name: 'Calculate and save' }).click();
+  await expect(plannerStatus).toContainText('saved in this browser');
+
+  await library.getByRole('button', { name: 'Duplicate shipment' }).click();
+  await expect(page.getByLabel('Shipment name')).toHaveValue('Outbound (copy)');
+  await page.getByLabel('Shipment name').fill('Return');
+  await page.getByRole('button', { name: 'Calculate and save' }).click();
+  await expect(plannerStatus).toContainText('saved in this browser');
+
+  await names.selectOption({ label: 'Outbound' });
+  await page.getByLabel('Shipment name').fill('Unsaved return');
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await library.getByRole('button', { name: 'Open shipment' }).click();
+  await expect(page.getByLabel('Shipment name')).toHaveValue('Unsaved return');
+  page.once('dialog', (dialog) => dialog.accept());
+  await library.getByRole('button', { name: 'Open shipment' }).click();
+  await expect(page.getByLabel('Shipment name')).toHaveValue('Outbound');
+  await page.reload();
+  await expect(page.getByLabel('Shipment name')).toHaveValue('Outbound');
+
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await library.getByRole('button', { name: 'Delete shipment' }).click();
+  await expect(names.getByRole('option', { name: 'Outbound', exact: true })).toHaveCount(1);
+  page.once('dialog', (dialog) => dialog.accept());
+  await library.getByRole('button', { name: 'Delete shipment' }).click();
+  await expect(names.getByRole('option', { name: 'Outbound', exact: true })).toHaveCount(0);
+  await expect(page.getByLabel('Shipment name')).toHaveValue('Return');
+
+  await library.getByRole('button', { name: 'New shipment' }).click();
+  await expect(page.getByLabel('Shipment name')).toHaveValue('');
+  await expect(names.getByRole('option', { name: 'Return', exact: true })).toHaveCount(1);
+});
+
+test('opens legacy data and restores its portable backup as a separate saved shipment', async ({ page }) => {
+  const key = 'multiweb:cargo-toolkit:plan:v1';
+  await page.goto('/shipment/');
+  await page.getByRole('button', { name: 'Load example' }).click();
+  await expect(page.locator('[data-planner] [role=status]')).toContainText('saved in this browser');
+  const [backup] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download JSON' }).click()]);
+  const raw = await readFile(await backup.path(), 'utf8');
+  expect(JSON.parse(raw).version).toBe(1);
+
+  await page.evaluate(({ key, raw }) => {
+    localStorage.setItem(key, raw);
+    sessionStorage.removeItem('multiweb:cargo-toolkit:editing:v2');
+  }, { key, raw });
+  await page.reload();
+  await expect(page.getByLabel('Shipment name')).toHaveValue('Sample shipment');
+  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).version, key)).toBe(1);
+  await page.getByLabel('Restore JSON backup').setInputFiles(await backup.path());
+  await expect(page.locator('[data-transfer-message]')).toContainText('Shipment imported and saved');
+  const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), key);
+  expect(stored.version).toBe(2);
+  expect(stored.shipments).toHaveLength(2);
+  expect(new Set(stored.shipments.map((entry: { id: string }) => entry.id)).size).toBe(2);
+  expect(stored.shipments.map((entry: { plan: { version: number } }) => entry.plan.version)).toEqual([1, 1]);
+});
+
+test('queues concurrent writes under Web Locks and retains the losing draft for export', async ({ page, context }) => {
+  const key = 'multiweb:cargo-toolkit:plan:v1';
+  await page.goto('/shipment/');
+  await page.getByRole('button', { name: 'Load example' }).click();
+  await expect(page.locator('[data-planner] [role=status]')).toContainText('saved in this browser');
+  const second = await context.newPage();
+  await second.goto('/shipment/');
+  await page.evaluate((key) => {
+    void navigator.locks.request(key, async () => {
+      document.documentElement.dataset.shipmentLock = 'ready';
+      await new Promise<void>((resolve) => document.addEventListener('cargo-test:release', () => resolve(), { once: true }));
+    });
+  }, key);
+  await expect(page.locator('html')).toHaveAttribute('data-shipment-lock', 'ready');
+  await page.getByLabel('Shipment name').fill('Locked first');
+  await second.getByLabel('Shipment name').fill('Locked second');
+  await page.getByRole('button', { name: 'Calculate and save' }).click();
+  await expect.poll(() => page.evaluate(async (key) => (await navigator.locks.query()).pending?.filter(({ name }) => name === key).length, key)).toBe(1);
+  await second.getByRole('button', { name: 'Calculate and save' }).click();
+  await expect.poll(() => page.evaluate(async (key) => (await navigator.locks.query()).pending?.filter(({ name }) => name === key).length, key)).toBe(2);
+  await page.evaluate(() => document.dispatchEvent(new Event('cargo-test:release')));
+  await expect(page.locator('[data-planner] [role=status]')).toContainText('saved in this browser');
+  await expect(second.locator('[data-planner] [role=status]')).toContainText('Not saved: another tab');
+  await expect(second.getByRole('button', { name: 'Download JSON' })).toBeEnabled();
+  await expect(second.getByLabel('Shipment name')).toHaveValue('Locked second');
+  expect(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!).shipments[0].plan.title, key)).toBe('Locked first');
+  await second.close();
+});
+
+test('retains the snapshot guard in a browser without Web Locks', async ({ page, context }) => {
+  await context.addInitScript(() => Object.defineProperty(navigator, 'locks', { value: undefined }));
+  const mainStatus = page.locator('[data-planner] [role=status]');
+  await page.goto('/shipment/');
+  await page.getByRole('button', { name: 'Load example' }).click();
+  await expect(mainStatus).toContainText('saved in this browser');
+  const stale = await context.newPage();
+  await stale.goto('/shipment/');
+  await page.getByLabel('Shipment name').fill('Current');
+  await page.getByRole('button', { name: 'Calculate and save' }).click();
+  await expect(mainStatus).toContainText('saved in this browser');
+  await stale.getByLabel('Shipment name').fill('Old draft');
+  await stale.getByRole('button', { name: 'Calculate and save' }).click();
+  await expect(stale.locator('[data-planner] [role=status]')).toContainText('Not saved: another tab');
+  stale.once('dialog', (dialog) => dialog.accept());
+  await stale.getByRole('button', { name: 'Reload saved shipments' }).click();
+  await expect(stale.getByLabel('Shipment name')).toHaveValue('Current');
+  await stale.close();
 });

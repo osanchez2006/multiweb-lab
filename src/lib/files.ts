@@ -104,6 +104,10 @@ export function readPlanJson(text: string): Plan {
   try { data = JSON.parse(text.replace(/^\uFEFF/u, '')); }
   catch { throw new RangeError('This file does not contain valid JSON.'); }
   if (!isPlan(data)) throw new RangeError('This is not a valid Cargo Toolkit V1 backup.');
+  return copyPlan(data);
+}
+
+export function copyPlan(data: Plan): Plan {
   const { title, currency } = data;
   const items = data.items.map(({ sku, length, width, height, unit, weight, weightUnit, quantity }) =>
     ({ sku, length, width, height, unit, weight, weightUnit, quantity }));

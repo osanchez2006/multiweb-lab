@@ -1,6 +1,5 @@
 import { compareQuote, isItem, isLengthUnit, isQuote, pallet, type Item, type Quote } from './cargo';
 
-export const planKey = 'multiweb:cargo-toolkit:plan:v1';
 export const handoffKey = 'multiweb:cargo-toolkit:add-carton:v1';
 
 export function element<T extends Element>(root: ParentNode, selector: string): T {
