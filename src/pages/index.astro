@@ -1,0 +1,9 @@
+---
+import Page from '../components/Page.astro';
+import {product} from '../config';
+---
+<Page title={product.name} description={product.description}>
+ <p class="eyebrow">LOCAL MATERIAL PLANNING</p><h1>Plan the parts before you buy the stock.</h1><p class="hero-copy">Combine available lengths and purchase options, account for material loss, and compare a practical allocation of required parts.</p><a class="call" href="/tools/linear-cut-planner/">Open linear cut planner</a>
+ <div class="estimate-grid"><article class="panel"><h2>Use existing stock</h2><p>Enter finite on-hand lengths and additional purchasable stock with prices.</p></article><article class="panel"><h2>Understand the result</h2><p>Review assigned and missing parts, kerf allowances, purchase cost and reusable remnants. Export the entire plan.</p></article></div>
+ <h2>One-dimensional estimates</h2><p>For one consistent material/profile, in millimetres or decimal inches. Mixed-stock results are heuristic. No guarantee of an optimal allocation or safe machining operation.</p><p><a href="/guide/">Read how the model works</a></p>
+</Page>

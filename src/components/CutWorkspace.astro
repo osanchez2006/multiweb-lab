@@ -1,0 +1,59 @@
+<section aria-label="Linear material planning workspace">
+ <p>Plan one material and profile at a time. This is a material estimate, not a machine program or safe cutting sequence. Each finished part consumes its length plus one full kerf allowance; end trims are total additional length allowances. The model is intentionally conservative for exact end fits.</p>
+ <div class="estimate-grid">
+  <div class="panel"><h2>Inputs</h2>
+   <label for="unit">Length unit</label><select id="unit"><option value="mm">Millimetres</option><option value="in">Decimal inches</option></select>
+   <label for="objective">Objective</label><select id="objective"><option value="purchase">Minimize additional purchase cost</option><option value="material">Minimize total stock length used</option></select>
+   <div class="number-grid">{[['kerf','Kerf per finished part',3],['trimStart','Start trim allowance',0],['trimEnd','End trim allowance',0],['minRemnant','Reusable remainder threshold',150]].map(([id,label,value])=><div><label for={String(id)}>{label}</label><input id={String(id)} type="text" inputmode="decimal" value={value} maxlength="12"/></div>)}</div>
+   <label for="stock">Available stock (kind, length, qty, price)</label><textarea id="stock" rows="6" maxlength="60000" spellcheck="false">kind&#9;length&#9;qty&#9;price&#10;onhand&#9;1000&#9;1&#9;0&#10;buy&#9;2400&#9;4&#9;12</textarea>
+   <small>Tab-separated. Use onhand with price 0, or buy with unit price. Both quantities are finite. Price uses your own currency.</small>
+   <label for="parts">Required parts (part, length, qty)</label><textarea id="parts" rows="6" maxlength="60000" spellcheck="false">part&#9;length&#9;qty&#10;Rail&#9;900&#9;2&#10;Support&#9;450&#9;4</textarea>
+   <div class="actions"><button id="sample" type="button">Load metric example</button><button id="run" type="button">Plan material</button><button id="cancel" type="button" disabled>Cancel</button></div>
+  </div>
+  <div class="panel"><h2>Results</h2><p id="status" role="status" aria-live="polite">Ready to plan.</p><div id="results"></div><div class="actions"><button id="json" type="button" disabled>Download plan JSON</button><button id="csv" type="button" disabled>Download protected CSV</button></div></div>
+ </div>
+ <h2>Interpret the result</h2><p>Four deterministic packing strategies compete. The tool prefers a complete assignment, then fewer missing parts, then the selected objective. A partial plan does not prove that no complete arrangement exists. For identical stock, the result can prove a minimum bar count using a mathematical lower bound or bounded exhaustive search for small jobs. For mixed stock, the result is heuristic, not a guaranteed global optimum.</p>
+ <p>Maximum 500 stock lengths and 500 required parts, one unit and one material per run. Check dimensions, defects, machining tolerances and safe workshop procedures separately. <a href="/guide/">Read the planning guide.</a></p>
+</section>
+<script>
+import {displayLength,type Plan} from '../lib/cut';
+const get=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
+const inputIds=['unit','objective','kerf','trimStart','trimEnd','minRemnant','stock','parts'] as const;
+const status=get<HTMLElement>('status'),results=get<HTMLElement>('results'),json=get<HTMLButtonElement>('json'),csv=get<HTMLButtonElement>('csv'),cancel=get<HTMLButtonElement>('cancel');
+let worker:Worker|undefined,timer:ReturnType<typeof setTimeout>|undefined,plan:Plan|undefined,csvText:string|undefined;
+function stop(){worker?.terminate();worker=undefined;clearTimeout(timer);cancel.disabled=true;}
+function invalidate(message='Inputs changed. Plan again.'){stop();plan=undefined;csvText=undefined;json.disabled=true;csv.disabled=true;results.replaceChildren();status.textContent=message;}
+function el<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;}
+function render(p:Plan,protectedCells:number){
+ const unit=p.settings.unit,len=(x:number)=>displayLength(x,unit).toLocaleString('en-US',{maximumFractionDigits:unit==='mm'?1:3})+' '+unit;
+ const stats=el('div');stats.className='cut-stats';
+ for(const [label,value] of [['Assigned',p.assigned+' / '+p.requested],['Stock used',String(p.bars.length)],['Purchase cost',(p.purchaseCost/100).toFixed(2)],['Stock length',len(p.length)],['Reusable remainder',len(p.reusable)],['Material loss',len(p.kerf+p.trim+p.scrap)]]){const card=el('div');card.append(el('span',label),el('strong',value));stats.append(card);}results.append(stats);
+ const proof=p.proof==='uniform-lower-bound'?'Minimum stock count proved by the length lower bound.':p.proof==='uniform-exact'?'Minimum stock count proved by bounded exhaustive search.':'Heuristic result; global optimality not established.';
+ results.append(el('p',proof+' Four packing strategies evaluated. CSV protects '+protectedCells+' potentially formula-like text cells.'));
+ if(p.missing.length){results.append(el('h3','Unassigned demand'));const list=el('ul');for(const item of p.missing.slice(0,30))list.append(el('li',item.name+' ('+item.id+'): '+len(item.length)));results.append(list);if(p.missing.length>30)results.append(el('p','Download the report for the full missing list.'));}
+ results.append(el('h3','Stock allocation'));
+ for(const b of p.bars.slice(0,60)){
+  const section=el('section');section.className='bar-card';section.append(el('h4',b.stock.id+' · '+b.stock.kind+' · '+len(b.stock.length)));
+  const diagram=el('div');diagram.className='bar-diagram';diagram.setAttribute('aria-hidden','true');
+  const segment=(length:number,kind:string)=>{if(length<=0)return;const node=el('span');node.className=kind;node.style.flexBasis=(length/b.stock.length*100)+'%';diagram.append(node);};
+  segment(p.settings.trimStart,'loss');for(const part of b.parts){segment(part.length,'finished');segment(p.settings.kerf,'loss');}segment(p.settings.trimEnd,'loss');segment(b.remaining,b.reusable?'reusable':'scrap');section.append(diagram);
+  const list=el('p',b.parts.map(x=>x.name+' ('+len(x.length)+')').join(' · '));section.append(list,el('p','Kerf: '+len(b.kerf)+' · Trim: '+len(b.trim)+' · Remaining: '+len(b.remaining)+(b.reusable?' (reusable)':'')));results.append(section);
+ }
+ if(p.bars.length>60)results.append(el('p','Showing 60 stock lengths. Downloads include all allocations.'));
+ results.append(el('p','Unused stock options: '+p.unusedStock.length+'. Buy options not used are not included in the purchase total.'));
+}
+for(const id of inputIds)get(id).addEventListener('input',()=>invalidate());
+let previousUnit='mm';
+get<HTMLSelectElement>('unit').addEventListener('change',()=>{const next=get<HTMLSelectElement>('unit').value;if(next!==previousUnit){previousUnit=next;invalidate('Units changed without conversion. Replace all lengths and allowances in the selected unit before planning.');}});
+get('sample').addEventListener('click',()=>{const values={unit:'mm',objective:'purchase',kerf:'3',trimStart:'0',trimEnd:'0',minRemnant:'150',stock:'kind\tlength\tqty\tprice\nonhand\t1000\t1\t0\nbuy\t2400\t4\t12',parts:'part\tlength\tqty\nRail\t900\t2\nSupport\t450\t4'};for(const [id,value] of Object.entries(values))get<HTMLInputElement>(id).value=value;previousUnit='mm';invalidate('Metric example loaded.');});
+get('run').addEventListener('click',()=>{invalidate('Planning locally…');try{
+ const active=new Worker(new URL('../lib/cut.worker.ts',import.meta.url),{type:'module'});worker=active;cancel.disabled=false;
+ timer=setTimeout(()=>{if(worker===active)invalidate('Planning exceeded 20 seconds. Try a smaller job.');},20_000);
+ active.onmessage=e=>{if(worker!==active)return;stop();if(e.data.error){status.textContent=e.data.error;return;}plan=e.data.plan as Plan;csvText=e.data.csv.text;render(plan,e.data.csv.protectedCells);json.disabled=false;csv.disabled=false;status.textContent=plan.missing.length?'Partial plan — '+plan.missing.length+' required parts unassigned.':'Complete plan — all '+plan.assigned+' parts assigned.';};
+ active.onerror=()=>{if(worker===active)invalidate('Planning failed. Check the inputs.');};active.postMessage(Object.fromEntries(inputIds.map(id=>[id,get<HTMLInputElement>(id).value])));
+ }catch(e){invalidate(e instanceof Error?e.message:'Unable to start planning.');}});
+cancel.addEventListener('click',()=>invalidate('Planning cancelled.'));
+function download(value:string,name:string,type:string){const url=URL.createObjectURL(new Blob([value],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+json.addEventListener('click',()=>{if(plan)download(JSON.stringify({version:1,lengthEncoding:plan.settings.unit==='mm'?'tenths of mm':'thousandths of inch',costEncoding:'hundredths of selected currency',plan},null,2),'cut-plan.json','application/json');});
+csv.addEventListener('click',()=>{if(csvText)download(csvText,'cut-plan.csv','text/csv;charset=utf-8');});
+</script>
