@@ -4,33 +4,48 @@
     <div class="panel"><h2>Inputs</h2>
       <label for="separator">Delimiter</label><select id="separator"><option value=",">Comma</option><option value=";">Semicolon</option><option value="tab">Tab</option></select>
       <label for="key">Identifier column</label><input id="key" value="id" maxlength="200" />
-      <label for="before-file">Original CSV file</label><input id="before-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" />
+      <label for="before-sheet">Original XLSX sheet number</label><input id="before-sheet" type="number" min="1" max="100" step="1" value="1" /><label for="before-file">Original CSV file</label><input id="before-file" type="file" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
       <label for="before">Original data</label><textarea id="before" spellcheck="false" maxlength="8000000"></textarea>
-      <p id="before-note"></p><label for="after-file">Updated CSV file (optional)</label><input id="after-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" />
+      <p id="before-note"></p><label for="after-sheet">Updated XLSX sheet number</label><input id="after-sheet" type="number" min="1" max="100" step="1" value="1" /><label for="after-file">Updated CSV file (optional)</label><input id="after-file" type="file" accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
       <label for="after">Updated data</label><textarea id="after" spellcheck="false" maxlength="8000000"></textarea>
       <p id="after-note"></p><label for="keep">Duplicate retention (cleanup only)</label><select id="keep"><option value="first">Keep first record</option><option value="last">Keep last record</option></select><div class="actions"><button id="sample" type="button">Load example</button><button id="inspect" type="button">Find duplicates</button><button id="compare" type="button">Compare files</button><button id="profile" type="button">Profile columns</button><button id="deduplicate" type="button">Preview cleanup</button><button id="cancel" type="button" disabled>Cancel analysis</button><button id="clear" type="button">Clear</button></div>
     </div>
     <div class="panel"><h2>Report</h2><p id="status" role="status" aria-live="polite">Load or paste CSV data to begin.</p><pre id="result" aria-label="Report details"></pre><button id="download" type="button" disabled>Download JSON report</button><button id="download-csv" type="button" disabled>Download protected CSV</button></div>
   </div>
   <h2>How to compare</h2><p>Choose the delimiter, enter the exact header of your identifier column and paste the two versions. Duplicate or blank identifiers block comparison to avoid ambiguous matches. Reordered rows or columns do not count as changes.</p>
-  <h2>Review and clean</h2><p>Profile columns to count missing and distinct values. To remove duplicates, choose whether to retain the first or last matching record and preview the result. The original is never overwritten. Blank identifiers block cleanup. The JSON export preserves exact text. The protected CSV adds an apostrophe to potentially formula-like values; spreadsheet apps may still infer other types, so import identifier columns as text. No export can guarantee how every spreadsheet app handles data.</p><h2>Limits</h2><p>Up to 100,000 data records, 100 columns, 1 million cells (including headers) and 8 million characters per input. Large files remain outside the editable text box. Browser memory and device speed may impose lower practical limits. UTF-8 CSV or tab-separated text only; Excel workbooks, automatic encoding detection, fuzzy matching and spreadsheet formulas are not supported. Export a copy as CSV first. Data is not intentionally stored or uploaded. Reports may contain sensitive values; review them before sharing.</p>
+  <h2>Review and clean</h2><p>Profile columns to count missing and distinct values. To remove duplicates, choose whether to retain the first or last matching record and preview the result. The original is never overwritten. Blank identifiers block cleanup. The JSON export preserves exact text. The protected CSV adds an apostrophe to potentially formula-like values; spreadsheet apps may still infer other types, so import identifier columns as text. No export can guarantee how every spreadsheet app handles data.</p><h2>Excel import (limited)</h2><p>Select the sheet number before loading an .xlsx file. Excel values are normalized to text: dates become ISO strings; numbers and booleans become plain text. Number formatting, leading zeroes stored only as number formats, formulas, merged-cell layout and styling are not preserved. Use a simple values-only table with unique headers. CSV and XLSX can be compared together. XLSX uses its own comma-separated representation regardless of the CSV delimiter. Files with formulas, macros, external links, encrypted or oversized archives are rejected. Only load files you trust.</p><h2>Limits</h2><p>Up to 100,000 data records, 100 columns, 1 million cells (including headers) and 8 million characters per input. Large files remain outside the editable text box. Browser memory and device speed may impose lower practical limits. UTF-8 CSV or tab-separated text, or values-only .xlsx up to 8 MB compressed and 24 MB expanded. Legacy .xls, automatic encoding detection, fuzzy matching and formula execution are not supported. Data is not intentionally stored or uploaded. Reports may contain sensitive values; review them before sharing.</p>
 </section>
 <script>
 import { MAX_CHARS } from '../lib/csv';
+import { MAX_XLSX_BYTES } from '../lib/xlsx-guard';
 const get=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
 const before=get<HTMLTextAreaElement>('before'),after=get<HTMLTextAreaElement>('after'),key=get<HTMLInputElement>('key'),separator=get<HTMLSelectElement>('separator'),keep=get<HTMLSelectElement>('keep');
 const result=get<HTMLElement>('result'),status=get<HTMLElement>('status'),download=get<HTMLButtonElement>('download'),downloadCsv=get<HTMLButtonElement>('download-csv'),cancel=get<HTMLButtonElement>('cancel');
-const fields=[{id:'before',target:before,large:undefined as string|undefined,token:0,pending:false},{id:'after',target:after,large:undefined as string|undefined,token:0,pending:false}];
+const fields=[{id:'before',target:before,large:undefined as string|undefined,excel:false,abort:undefined as (()=>void)|undefined,token:0,pending:false},{id:'after',target:after,large:undefined as string|undefined,excel:false,abort:undefined as (()=>void)|undefined,token:0,pending:false}];
 let report:string|undefined,csv:string|undefined,worker:Worker|undefined,timer:ReturnType<typeof setTimeout>|undefined;
 function stop(){worker?.terminate();worker=undefined;clearTimeout(timer);cancel.disabled=true;}
 function invalidate(message='Inputs changed. Run a new check.'){stop();report=undefined;csv=undefined;download.disabled=true;downloadCsv.disabled=true;result.textContent='';status.textContent=message;}
-function resetField(field:typeof fields[number]){field.token++;field.pending=false;field.large=undefined;field.target.value='';get(field.id+'-note').textContent='';get<HTMLInputElement>(field.id+'-file').value='';}
+function resetField(field:typeof fields[number]){field.token++;field.abort?.();field.abort=undefined;field.pending=false;field.large=undefined;field.excel=false;field.target.value='';get(field.id+'-note').textContent='';get<HTMLInputElement>(field.id+'-file').value='';}
 for(const field of fields){
  const input=get<HTMLInputElement>(field.id+'-file');
- field.target.addEventListener('input',()=>{field.token++;field.pending=false;field.large=undefined;get(field.id+'-note').textContent='';invalidate();});
+ field.target.addEventListener('input',()=>{field.token++;field.abort?.();field.abort=undefined;field.pending=false;field.large=undefined;field.excel=false;get(field.id+'-note').textContent='';invalidate();});
  input.addEventListener('change',async()=>{
   const file=input.files?.[0];if(!file)return;input.value='';resetField(field);const token=field.token;field.pending=true;invalidate('Reading local file…');
   try{
+   if(/\.xlsx$/i.test(file.name)){
+    const sheet=Number(get<HTMLInputElement>(field.id+'-sheet').value);if(file.size>MAX_XLSX_BYTES)throw new Error('XLSX exceeds 8 MB.');
+    const loaded=await new Promise<{text:string;rows:number}>((resolve,reject)=>{
+     const reader=new Worker(new URL('../lib/xlsx.worker.ts',import.meta.url),{type:'module'});
+     const finish=(error?:Error,data?:{text:string;rows:number})=>{clearTimeout(timeout);reader.terminate();field.abort=undefined;if(error)reject(error);else resolve(data!);};
+     const timeout=setTimeout(()=>finish(new Error('Workbook read exceeded 45 seconds.')),45_000);
+     field.abort=()=>finish(new Error('Workbook read cancelled.'));
+     reader.onmessage=e=>e.data.error?finish(new Error(e.data.error)):finish(undefined,e.data);
+     reader.onerror=()=>finish(new Error('Unable to read workbook.'));
+     reader.postMessage({file,sheet});
+    });
+    if(token!==field.token)return;field.large=loaded.text;field.excel=true;get(field.id+'-note').textContent=file.name+' loaded (sheet '+sheet+', '+loaded.rows+' records). Type into the box to replace this file.';invalidate('Local workbook loaded. Run a check.');return;
+   }
+   if(/\.xlsm?$|\.xlsb$/i.test(file.name))throw new Error('Only .xlsx workbooks are supported.');
    if(file.size>32_000_000)throw new Error('File exceeds the 32 MB byte limit.');
    const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());if(text.length>MAX_CHARS)throw new Error('File exceeds the character limit.');
    if(token!==field.token)return;
@@ -50,7 +65,7 @@ function run(mode:'inspect'|'compare'|'profile'|'deduplicate'){
   timer=setTimeout(()=>{if(worker===active)invalidate('Analysis exceeded 45 seconds. Try smaller files.');},45_000);
   active.onmessage=event=>{if(worker!==active)return;stop();const data=event.data;if(data.error){status.textContent=data.error;return;}report=data.report;csv=data.csv;result.textContent=data.display;download.disabled=report===undefined;downloadCsv.disabled=csv===undefined;status.textContent=data.summary;};
   active.onerror=()=>{if(worker===active)invalidate('Analysis could not finish. Try a smaller input.');};
-  active.postMessage({mode,before:fields[0].large??before.value,after:fields[1].large??after.value,key:key.value,separator:separator.value==='tab'?'\t':separator.value,keep:keep.value});
+  active.postMessage({mode,before:fields[0].large??before.value,after:fields[1].large??after.value,key:key.value,separator:separator.value==='tab'?'\t':separator.value,beforeExcel:fields[0].excel,afterExcel:fields[1].excel,keep:keep.value});
  }catch(e){invalidate(e instanceof Error?e.message:'Could not start analysis.');}
 }
 get('sample').addEventListener('click',()=>{fields.forEach(resetField);separator.value=',';key.value='id';before.value='id,name,qty\n001,Paint,2\n002,Tile,4';after.value='name,qty,id\nPaint,3,001\nGrout,1,003';invalidate();});

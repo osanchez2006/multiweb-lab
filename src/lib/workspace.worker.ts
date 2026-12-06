@@ -1,13 +1,13 @@
 import { parseCsv, inspect, compare, profile, deduplicate, spreadsheetCsv } from './csv';
-type Request={mode:'inspect'|'compare'|'profile'|'deduplicate';before:string;after:string;key:string;separator:string;keep:'first'|'last'};
+type Request={mode:'inspect'|'compare'|'profile'|'deduplicate';before:string;after:string;key:string;separator:string;beforeExcel:boolean;afterExcel:boolean;keep:'first'|'last'};
 const MAX_REPORT=32_000_000;
 self.addEventListener('message',(event:MessageEvent<Request>)=>{
  try{
-  const {mode,before,after,key,separator,keep}=event.data;
-  const a=parseCsv(before,separator);
+  const {mode,before,after,key,separator,beforeExcel,afterExcel,keep}=event.data;
+  const a=parseCsv(before,beforeExcel?',':separator);
   let output:unknown,csv:string|undefined,summary:string;
   if(mode==='inspect'){output=inspect(a,key);summary='Duplicate review complete.';}
-  else if(mode==='compare'){output=compare(a,parseCsv(after,separator),key);summary='Comparison complete.';}
+  else if(mode==='compare'){output=compare(a,parseCsv(after,afterExcel?',':separator),key);summary='Comparison complete.';}
   else if(mode==='profile'){output=profile(a);summary='Column profile complete.';}
   else if(mode==='deduplicate'){
    const cleaned=deduplicate(a,key,keep),safe=spreadsheetCsv(cleaned.table);

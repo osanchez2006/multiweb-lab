@@ -33,3 +33,24 @@ test('invalid file clears previous input instead of silently reusing it',async({
  await expect(page.getByLabel('Original data',{exact:true})).toHaveValue('');
  await expect(page.getByRole('button',{name:'Download JSON report'})).toBeDisabled();
 });
+
+import { workbook } from '../fixtures/xlsx';
+test('XLSX sheet selection, text identifiers and mixed delimiter comparison',async({page})=>{
+ await page.goto('/tools/csv-compare/');
+ await page.getByLabel('Original XLSX sheet number').fill('2');
+ await page.getByLabel('Original CSV file').setInputFiles({name:'sample.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from(workbook())});
+ await expect(page.locator('#before-note')).toContainText('sheet 2, 1 records');
+ await page.getByLabel('Delimiter',{exact:true}).selectOption(';');
+ await page.getByLabel('Updated data',{exact:true}).fill('id;qty\n001;4');
+ await page.getByRole('button',{name:'Compare files'}).click();
+ await expect(page.getByRole('status')).toContainText('Comparison complete');
+ const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download JSON report'}).click()]);
+ expect(JSON.parse(await readFile(await d.path(),'utf8'))).toEqual({added:[],removed:[],changed:[{key:'001',cells:[{column:'qty',before:'3',after:'4'}]}],unchanged:0});
+});
+test('XLSX formulas rejected and old input cleared',async({page})=>{
+ await page.goto('/tools/csv-compare/');await page.getByRole('button',{name:'Load example'}).click();
+ await page.getByLabel('Original CSV file').setInputFiles({name:'formula.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from(workbook({formula:true}))});
+ await expect(page.getByRole('status')).toContainText('Formula cells are not supported');
+ await expect(page.getByLabel('Original data',{exact:true})).toHaveValue('');
+ await expect(page.getByRole('button',{name:'Download JSON report'})).toBeDisabled();
+});

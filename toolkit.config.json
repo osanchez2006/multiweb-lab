@@ -5,7 +5,7 @@
   "language": "en",
   "accent": "#245a96",
   "content": "demo",
-  "description": "Review CSV files, detect duplicate identifiers and compare two versions locally without uploading your data.",
+  "description": "Review CSV and values-only Excel tables, detect duplicates, clean data and compare versions locally without uploading files.",
   "origin": null,
   "operator": null,
   "contactEmail": null,
@@ -20,8 +20,8 @@
     {
       "slug": "csv-compare",
       "category": "data-quality",
-      "name": "CSV comparison and duplicate finder",
-      "description": "Inspect duplicate keys and compare CSV records by a unique identifier, then download a local JSON report."
+      "name": "CSV and Excel comparison",
+      "description": "Inspect, clean and compare CSV or simple values-only XLSX tables by identifier, then download a local report."
     }
   ],
   "adsense": {

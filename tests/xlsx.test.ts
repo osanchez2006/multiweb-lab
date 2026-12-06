@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { validateXlsxArchive } from '../src/lib/xlsx-guard.ts';
+import { workbook } from './fixtures/xlsx.ts';
+import { zipSync,strToU8 } from 'fflate';
+const buffer=(data:Uint8Array)=>Uint8Array.from(data).buffer;
+test('bounded two-sheet XLSX archive passes preflight',async()=>validateXlsxArchive(buffer(workbook())));
+test('formula and extreme column are rejected before spreadsheet parsing',async()=>{await assert.rejects(validateXlsxArchive(buffer(workbook({formula:true}))),/Formula/);await assert.rejects(validateXlsxArchive(buffer(workbook({farCell:true}))),/unsupported cells/);});
+test('invalid file and unsafe archive paths are rejected',async()=>{await assert.rejects(validateXlsxArchive(new ArrayBuffer(40)));await assert.rejects(validateXlsxArchive(buffer(zipSync({'../evil.xml':strToU8('<a/>')}))),/paths/);});
+test('declared expansion exceeding entry budget is rejected',async()=>{const data=workbook();const view=new DataView(data.buffer,data.byteOffset,data.byteLength);const end=data.length-22,start=view.getUint32(end+16,true);view.setUint32(start+24,13_000_000,true);await assert.rejects(validateXlsxArchive(buffer(data)),/expands/);});
