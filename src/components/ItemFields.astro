@@ -1,0 +1,14 @@
+---
+import { lengths, weights } from '../lib/cargo';
+const { mode = 'planner' } = Astro.props;
+---
+<div class="fields item-fields">
+  {mode === 'planner' && <label>SKU or label<input name="sku" maxlength="80" placeholder="e.g. CARTON-A" /></label>}
+  <label>Length<input name="length" type="number" step="any" min="0.0001" required inputmode="decimal" /></label>
+  <label>Width<input name="width" type="number" step="any" min="0.0001" required inputmode="decimal" /></label>
+  <label>Height<input name="height" type="number" step="any" min="0.0001" required inputmode="decimal" /></label>
+  <label>Dimension unit<select name="unit">{Object.keys(lengths).map((unit) => <option value={unit}>{unit}</option>)}</select></label>
+  <label>Quantity<input name="quantity" type="number" min="1" max="100000" step="1" required inputmode="numeric" value="1" /></label>
+  <label>Gross weight per carton<input name="weight" type="number" min="0" step="any" required inputmode="decimal" value={mode === 'planner' ? undefined : '0'} /></label>
+  <label>Weight unit<select name="weightUnit">{Object.keys(weights).map((unit) => <option value={unit}>{unit}</option>)}</select></label>
+</div>

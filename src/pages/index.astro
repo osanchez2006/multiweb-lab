@@ -1,0 +1,28 @@
+---
+import Site from '../layouts/Site.astro';
+import ToolCards from '../components/ToolCards.astro';
+---
+<Site title="Cargo Toolkit" description="Plan shipments, calculate cubic metres and billable weight, compare your own shipping rates, and estimate pallet capacity in your browser.">
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div>
+        <h1>Plan a shipment<br /> from the box up.</h1>
+        <p>Measure cartons, estimate billable weight and compare your carriers’ rates with one reusable shipment plan.</p>
+        <div class="actions"><a class="button primary" href="/shipment/">Start a shipment</a><a class="button on-dark" href="/tools/">Browse calculators</a></div>
+      </div>
+      <div class="cargo-illustration" aria-hidden="true">
+        <div class="diagram-label">CARTON DIMENSIONS</div>
+        <div class="carton drawing-top"></div><div class="carton drawing-front"></div><div class="carton drawing-right"></div>
+        <span class="length-guide">60 cm</span><span class="height-guide">35 cm</span><span class="volume-guide">0.084 m³</span>
+      </div>
+    </div>
+  </section>
+  <section class="wrap spaced" aria-labelledby="calcs">
+    <h2 id="calcs">Shipping calculators</h2>
+    <ToolCards />
+  </section>
+  <section class="wrap spaced flow" aria-labelledby="workflow">
+    <div><h2 id="workflow">Measure each carton once.</h2><p>Group identical cartons as an SKU. Mix metric and imperial inputs across the same shipment, compare both billing profiles, and pick a carton for pallet planning using those same measurements.</p></div>
+    <div><h3>Keep a copy of the plan</h3><p>Your last valid calculation is saved in this browser. Download the item list as CSV, back up the shipment as JSON or print a summary for your records.</p><a href="/shipment/">Open shipment planner</a></div>
+  </section>
+</Site>

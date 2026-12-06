@@ -1,0 +1,40 @@
+---
+import Site from '../../layouts/Site.astro';
+import { tools } from '../../lib/tools';
+import ToolCards from '../../components/ToolCards.astro';
+import ItemFields from '../../components/ItemFields.astro';
+import PalletFields from '../../components/PalletFields.astro';
+import QuoteFields from '../../components/QuoteFields.astro';
+
+export const getStaticPaths = () => tools.map((tool) => ({ params: { slug: tool.slug }, props: { tool } }));
+const { tool } = Astro.props;
+---
+<Site title={tool.title} description={tool.description} breadcrumbs={[{ name: 'Home', href: '/' }, { name: 'Calculators', href: '/tools/' }]}>
+  <div class="wrap page-space">
+    <h1>{tool.title}</h1>
+    <p class="intro">{tool.description}</p>
+    <div class="workspace">
+      <form class="panel" data-calculator={tool.slug} inert>
+        <fieldset><legend>Carton measurements</legend><p class="muted">Use outside dimensions. Enter the weight of the packed carton for billing or payload estimates.</p><ItemFields mode={tool.slug} /></fieldset>
+        {tool.slug === 'pallet' && <PalletFields />}
+        {tool.slug === 'dimensional-weight' && <QuoteFields name="Billing settings" />}
+        <div class="actions"><button class="primary" type="submit">Calculate</button><button type="button" data-example>Load example</button></div>
+        <p data-message role="status" class="notice"></p>
+      </form>
+      <section class="panel result" aria-labelledby="calculation-results">
+        <h2 id="calculation-results">Results</h2>
+        <div data-result><p>Enter carton measurements to see the estimate.</p></div>
+        <button type="button" data-handoff disabled>Use carton in shipment planner</button>
+      </section>
+    </div>
+    <noscript><p>Enable JavaScript to calculate or use the method below.</p></noscript>
+    <div class="reading prose spaced">
+      <h2>How to calculate it</h2><p>{tool.method}</p>
+      <h2>Worked example</h2><p>{tool.example}</p>
+      <h2>{tool.question}</h2><p>{tool.answer}</p>
+      <p><a href="/shipment/">Add several carton sizes in the shipment planner</a></p>
+    </div>
+    <section class="spaced" aria-labelledby="related"><h2 id="related">Related calculators</h2><ToolCards exclude={tool.slug} /></section>
+  </div>
+</Site>
+<script>import '../../lib/calculator-ui';</script>
