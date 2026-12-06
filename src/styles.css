@@ -34,3 +34,5 @@ small { display: block; margin-block: -.45rem .9rem; }
 textarea { display:block; width:100%; min-height:10rem; resize:vertical; margin:.4rem 0 1rem; padding:.7rem; border:1px solid #52616b; border-radius:.35rem; font: .9rem/1.5 ui-monospace, monospace; }
 pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:28rem; overflow:auto; background:#eef2f8; padding:1rem; border-radius:.4rem; }
 button:disabled { opacity:.65; cursor:not-allowed; }
+
+.actions button { max-width:100%; overflow-wrap:anywhere; } #before-note,#after-note { font-size:.9rem; }

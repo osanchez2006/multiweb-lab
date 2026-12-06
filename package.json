@@ -1,3 +1,30 @@
-# Data Toolkit — V0.2 candidate
-
-Local CSV comparison, profiling and explicit first/last duplicate cleanup. Processing uses a cancellable dedicated worker, bounded inputs, capped report size and bounded display. Large imports remain outside textareas. JSON retains exact text; protected CSV escapes formula-like values by prefixing an apostrophe (not a guarantee for every spreadsheet application). Limits: 100,000 rows, 100 columns, one million cells, eight million characters and 32 MB per file. No uploads, persistence, tracking, ads or indexation. XLSX not yet implemented; no native Excel claim. Tests use synthetic data, not private keyword files. Run npm ci, npm run verify, npx playwright install chromium, npm run test:e2e and npx wrangler deploy --dry-run. No live deploy.
+{
+  "name": "data-toolkit",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test tests/*.test.ts",
+    "test:e2e": "playwright test",
+    "audit:site": "node scripts/audit-site.mjs",
+    "verify": "npm run check && npm test && npm run build && npm run audit:site"
+  },
+  "dependencies": {
+    "astro": "7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.0",
+    "wrangler": "4.171.0"
+  }
+}
