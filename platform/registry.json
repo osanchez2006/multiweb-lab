@@ -28,17 +28,18 @@
         },
         "deployment": {
           "date": "2026-12-06",
-          "summary": "Cloudflare identifica la nueva preview fija como desplegada desde 2a4e8db en su comentario de PR #1. Comprobación HTTP y Chromium de esa URL iniciada. La preview histórica 8dc5e362 superó 64/64 Chromium; no atribuir ese resultado a la URL nueva.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/pull/1"
+          "summary": "Preview fija de 2a4e8db identificada por bot Cloudflare en PR #1. HTTP correcto en 14 rutas, meta noindex y cabecera, ausencia de canónicas comerciales y anuncios conocidos; 64/64 Chromium sobre esa URL.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47688411093"
         },
         "users": null,
         "monetization": null,
         "profit": null
       },
       "next": [
-        "Confirmar HTTP, cabecera noindex y Chromium de la nueva preview fija",
-        "Validación con usuarios",
-        "Aprobar dominio e identidad comercial"
+        "Ensayo de configuración comercial en CI sin publicar",
+        "Validar con usuarios sobre la versión fija",
+        "Comprobar nombre y aprobar dominio, titular y contacto",
+        "Lanzamiento sin anuncios tras autorización"
       ]
     },
     {

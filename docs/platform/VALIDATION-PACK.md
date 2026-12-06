@@ -4,7 +4,7 @@ Ejercicios con datos ficticios. El moderador entrega únicamente las tareas, no 
 
 ## Build — tarea principal
 
-URL histórica V4: https://8dc5e362-multiweb-lab.oscarsnzz2006-0ed.workers.dev/
+URL V4 verificada, commit 2a4e8db: https://faca01a9-multiweb-lab.oscarsnzz2006-0ed.workers.dev/
 
 Planificar una reforma de dos habitaciones en unidades métricas y EUR:
 - Salón: suelo de 5 × 4 m, sin deducciones, 10% de merma, cajas de 2,2 m² a 25 EUR.
