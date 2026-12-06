@@ -15,3 +15,6 @@ test('batch that exceeds sheet cap rejected',()=>{const a=planLayout({...input,w
 test('barcodes cannot be scaled to small labels',()=>assert.throws(()=>ensureBarcodeFit(planLayout({...input,width:40,height:30}),'ean13')));
 test('SVG escapes text and retains millimetre geometry',()=>{const a=planLayout(input),b=schedule([{code:'001',title:'<script>&"',quantity:1}],a);const svg=sheetSvg(a,b,'text',1,false);assert.match(svg,/width="210mm" height="297mm"/);assert.match(svg,/&lt;script&gt;&amp;&quot;/);assert.doesNotMatch(svg,/<script>/);assert.match(calibrationSvg(a),/M20 20 H120/);});
 test('SVG contains one barcode per occupied position only',()=>{const a=planLayout({...input,skip:3}),b=schedule([{code:'5901234123457',title:'Example',quantity:2}],a);assert.equal((sheetSvg(a,b,'ean13',1,false).match(/class="barcode-symbol"/g)??[]).length,2);});
+
+test('comma and semicolon CSV handle quoted titles and leading zeroes',()=>{assert.deepEqual(parseBatch('code,title,qty\r\n001,"Blue, ""small""",2','text',','),[{code:'001',title:'Blue, "small"',quantity:2}]);assert.equal(parseBatch('code;title;qty\n001;"A;B";1','text',';')[0].title,'A;B');});
+test('CSV syntax and multiline label values are rejected',()=>{for(const value of ['code,title,qty\n1,"unclosed,1','code,title,qty\n1,"a"x,1','code,title,qty\n1,"a\nb",1'])assert.throws(()=>parseBatch(value,'text',','));});

@@ -1,3 +1,4 @@
+import {csvRows} from './batch-csv.ts';
 export type Format='text'|'ean13'|'upca';
 export type Paper='a4'|'letter';
 export const papers={a4:{width:210,height:297},letter:{width:215.9,height:279.4}} as const;
@@ -42,15 +43,15 @@ export function barcodeBits(code:string,format:'ean13'|'upca'){
  return '101'+left+'01010'+right+'101';
 }
 function validText(s:string,max:number,name:string){if(!s||[...s].length>max||/[\u0000-\u001f\u007f-\u009f\uD800-\uDFFF\uFFFE\uFFFF]/u.test(s))throw Error(name+' is empty, too long or contains unsupported control characters.');}
-export function parseBatch(source:string,format:Format):Label[]{
+export function parseBatch(source:string,format:Format,separator='\t'):Label[]{
  if(!['text','ean13','upca'].includes(format))throw Error('Unsupported label format.');
  if(source.length>100_000)throw Error('Batch exceeds 100,000 characters.');
- const lines=source.replace(/^\uFEFF/,'').split(/\r\n|\n|\r/).filter(s=>s.trim()!=='');
- if(lines.shift()!=='code\ttitle\tqty')throw Error('Use the exact tab-separated header: code, title, qty.');
+ const lines=csvRows(source,separator);
+ const header=lines.shift();if(!header||header.length!==3||header.join('|')!=='code|title|qty')throw Error('Use the exact header: code, title, qty, with the selected delimiter.');
  if(!lines.length||lines.length>1000)throw Error('Enter between 1 and 1,000 data records.');
  let total=0;return lines.map((line,i)=>{
-  const cells=line.split('\t');if(cells.length!==3)throw Error('Row '+(i+2)+': expected three tab-separated fields.');
-  const [code,title,qty]=cells;
+  if(line.length!==3)throw Error('Record '+(i+1)+': expected three fields.');
+  const [code,title,qty]=line;
   try{validText(code,40,'Code');validText(title,60,'Title');if(!/^[1-9][0-9]{0,3}$/.test(qty))throw Error('Quantity must be a positive whole number.');
    const quantity=Number(qty);total+=quantity;if(total>MAX_LABELS)throw Error('Batch exceeds 1,000 labels.');
    if(format!=='text')barcodeBits(code,format);

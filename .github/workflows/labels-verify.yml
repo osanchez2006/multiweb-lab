@@ -23,7 +23,7 @@ jobs:
           python-version: '3.12'
       - run: npm ci
       - run: npm run verify
-      - run: python -m pip install --disable-pip-version-check Pillow==11.3.0 zxing-cpp==2.3.0
+      - run: python -m pip install --disable-pip-version-check Pillow==11.3.0 zxing-cpp==2.3.0 pypdf==6.1.1
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - run: npm audit
@@ -34,6 +34,7 @@ jobs:
           test ! -f dist/ads.txt
           mkdir -p package
           git rev-parse HEAD > package/SOURCE-COMMIT.txt
+          node scripts/prepare-preview-config.mjs
           (cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum) > package/SHA256SUMS.txt
           (cd dist && zip -q -r ../package/label-preview.zip .)
       - uses: actions/upload-artifact@v4
