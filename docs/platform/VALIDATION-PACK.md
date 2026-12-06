@@ -37,3 +37,8 @@ Usar platform/user-sessions.example.csv como cabecera de registro privado; no su
 Texto de invitación (inglés): "I'm testing a free browser tool for [home renovation / shift planning / shipping estimates]. Would you be willing to try a short fictional task and tell me what is confusing? No account or personal work data is needed. This is a usability test, not a request for reviews or ad clicks."
 
 No hay sesiones realizadas a la fecha de esta ficha.
+
+
+## Data — tarea principal (V0.4; ejecutar cuando exista una preview fija verificada)
+
+Datos sintéticos, delimitador coma, identificador id. Original: id,name,qty con filas 001,Paint,2; 002,Tile,4; 004,Tape,5. Actualizado: name,qty,id con filas Paint,3,001; Tape,5,004; Grout,1,003. Encontrar añadidos, eliminados, modificados y sin cambios; descargar informe CSV y JSON. Segunda tarea: usar id,x con filas a,1; b,2; a,3; elegir conservar última, comprobar original intacto y descargar CSV limpio. No usar datos de clientes ni archivos sensibles. Moderador: resultado esperado 1 añadido (003), 1 eliminado (002), 1 modificado (001 qty 2→3), 1 sin cambios (004), limpieza b,2 y a,3. Si se prueba Excel, proporcionar libro de valores sin fórmulas con cabecera única y seleccionar la hoja correcta; no exigir fidelidad de formatos. Registrar resultados y dificultades, sin inventar usuarios.
