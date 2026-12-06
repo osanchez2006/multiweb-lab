@@ -24,6 +24,8 @@ Cada aplicación dispone de una raíz, un Worker y un origen previstos. Los nave
 
 Para probar una reversión en revisión, restaura únicamente `apps/<producto>/` desde el snapshot anterior, compara los árboles de sus hermanos y repite la verificación de la aplicación seleccionada. Registra el commit de Git que corresponde a cada versión de Worker. Un rollback real revisa dominio, versión, migración de datos y comprobaciones públicas del producto antes de la acción autorizada. [Versiones y rollback en Workers](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/)
 
+El índice temporal de prueba restauró el árbol exacto de Work de b8aed7d, ya reconstruido con tipos, 34 unitarias, 11 páginas y 29 activos en dry-run. Los árboles de Build, Cargo y platform conservaron sus hashes. El selector pidió únicamente la verificación de Work. El checkout del ensayo conservó su snapshot actualizado.
+
 ## Decisión técnica
 
 | Criterio | Monorepositorio con raíces separadas | Repositorios independientes con plantilla |
