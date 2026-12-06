@@ -19,6 +19,10 @@ for (const { slug, branch, name, targetVersion, delivery, evidence, next } of re
   branches.add(branch);
   assert.equal(delivery.version === null, delivery.commit === null, `Une versión y commit: ${slug}.`);
   if (delivery.commit) assert.match(delivery.commit, /^[a-f\d]{40}$/);
+  if (delivery.previewCommit != null) {
+    assert.ok(delivery.preview, `Un SHA de preview requiere URL: ${slug}.`);
+    assert.match(delivery.previewCommit, /^[a-f\d]{40}$/);
+  }
   for (const url of [delivery.pullRequest, delivery.preview, delivery.domain]) {
     if (url !== null) assert.equal(new URL(url).protocol, 'https:');
   }
@@ -36,6 +40,7 @@ for (const { slug, branch, name, targetVersion, delivery, evidence, next } of re
   console.log(`  Commit ${delivery.commit ?? 'pendiente de registrar'}`);
   console.log(`  PR ${delivery.pullRequest ?? 'pendiente de registrar'}`);
   console.log(`  Preview ${delivery.preview ?? 'pendiente de registrar'}`);
+  if (delivery.preview) console.log(`  SHA de preview ${delivery.previewCommit ?? 'pendiente de confirmar'}`);
   console.log(`  Dominio ${delivery.domain ?? 'pendiente de aprobar'}`);
   for (const [field, label] of fields) console.log(`  ${label} · ${evidence[field]?.summary ?? 'pendiente de evidencia'}`);
   for (const action of next) console.log(`  → ${action}`);

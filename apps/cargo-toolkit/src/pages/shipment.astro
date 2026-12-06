@@ -4,11 +4,25 @@ import ItemFields from '../components/ItemFields.astro';
 import QuoteFields from '../components/QuoteFields.astro';
 import PalletFields from '../components/PalletFields.astro';
 import { currencies, MAX_LINES } from '../lib/cargo';
+import { MAX_SAVED_SHIPMENTS } from '../lib/shipments';
 ---
 <Site title="Shipment planner and shipping cost estimator" description="Add multiple shipping cartons, calculate CBM and billing weight, compare your own shipping rates, plan pallets and export the shipment." breadcrumbs={[{ name: 'Home', href: '/' }]}>
   <div class="wrap page-space">
     <h1>Shipment planner</h1>
     <p class="intro">Enter each carton type once. Compare billing weights and two rates you already have, then plan the pallet footprint for one carton type.</p>
+    <section class="panel shipment-library" aria-labelledby="saved-shipments">
+      <h2 id="saved-shipments">Saved shipments</h2>
+      <label>Choose a saved shipment<select data-shipment-select disabled><option value="">No saved shipments</option></select></label>
+      <div class="actions">
+        <button type="button" data-new-shipment disabled>New shipment</button>
+        <button type="button" data-open-shipment disabled>Open shipment</button>
+        <button type="button" data-copy-shipment disabled>Duplicate shipment</button>
+        <button type="button" data-delete-shipment disabled>Delete shipment</button>
+        <button type="button" data-reload-shipments hidden>Reload saved shipments</button>
+      </div>
+      <p class="muted" data-shipment-draft>Save up to {MAX_SAVED_SHIPMENTS} shipments in this browser.</p>
+      <p role="status" class="notice" data-shipment-message></p>
+    </section>
     <div class="workspace planner">
       <form data-planner class="panel" inert>
         <div class="fields"><label>Shipment name<input name="title" maxlength="80" placeholder="Optional" /></label><label>Quote currency<select name="currency">{currencies.map((currency) => <option>{currency}</option>)}</select></label></div>
@@ -16,7 +30,7 @@ import { currencies, MAX_LINES } from '../lib/cargo';
         <p class="muted">Add one row per distinct package. Quantity counts identical cartons. Include all packaging in the gross weight.</p>
         <div data-items></div>
         <div class="actions"><button type="button" data-add>Add carton</button><button type="button" data-example>Load example</button></div>
-        <p class="muted">Up to {MAX_LINES} carton lines. Loading an example or importing a backup replaces the current carton list.</p>
+        <p class="muted">Up to {MAX_LINES} carton lines. Load an example or restore a JSON backup to start a separate shipment.</p>
         <details>
           <summary>Compare two billing profiles and rates</summary>
           <QuoteFields name="Option A" withCosts />
@@ -48,7 +62,7 @@ import { currencies, MAX_LINES } from '../lib/cargo';
         <label>Import carton CSV<input type="file" accept=".csv,text/csv" data-import-csv /></label>
         <label>Restore JSON backup<input type="file" accept=".json,application/json" data-import-json /></label>
       </div>
-      <p class="muted">Importing a CSV replaces the carton lines and keeps the current quote settings. CSV columns in order are <code>sku,length,width,height,length_unit,weight,weight_unit,quantity</code>. Use a decimal point and the units cm, in, m or ft, and kg or lb.</p>
+      <p class="muted">Importing a CSV replaces the current carton lines and keeps the quote settings. Restoring a JSON backup adds a separate shipment. CSV columns in order are <code>sku,length,width,height,length_unit,weight,weight_unit,quantity</code>. Use a decimal point and the units cm, in, m or ft, and kg or lb.</p>
       <button type="button" data-clear>Clear saved data</button>
       <button type="button" data-recover hidden>Download unreadable stored data</button>
       <p role="status" class="notice" data-transfer-message></p>

@@ -153,3 +153,16 @@ test('personal inputs cannot be submitted before their local handler loads', asy
     await context.close();
   }
 });
+
+
+test('unreadable workspace can be downloaded without being overwritten', async ({ page }) => {
+  const key = 'multiweb.work-toolkit.v1';
+  await page.goto('/planner/');
+  await page.evaluate(key => localStorage.setItem(key, 'unreadable workspace'), key);
+  await page.reload();
+  const recovery = page.getByRole('button', { name: 'Download unreadable stored data' });
+  await expect(recovery).toBeVisible();
+  const [backup] = await Promise.all([page.waitForEvent('download'), recovery.click()]);
+  expect(await readFile(await backup.path(), 'utf8')).toBe('unreadable workspace');
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe('unreadable workspace');
+});

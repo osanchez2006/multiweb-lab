@@ -37,3 +37,10 @@ El índice temporal de prueba restauró el árbol exacto de Work de b8aed7d, ya 
 | Entregas y reversión | Cada aplicación conserva su árbol, lockfile, artefacto y referencia en la cartera | Cada repositorio aporta una historia de entrega dedicada |
 
 Para el siguiente ensayo técnico, usa el monorepositorio con aplicaciones autónomas. Mantén la plantilla versionada como punto de partida y prueba los cambios compartidos en la app generada. Cada producto adopta una nueva revisión con una PR propia. Los paquetes compartidos se justifican cuando dos productos necesiten actualizaciones repetidas bajo un contrato comprobado. La decisión de mover conexiones existentes queda pendiente de un ensayo real con Workers independientes, revisión de permisos y autorización del titular.
+
+
+## Sincronización posterior — 06/12/2026
+
+Se conserva el ensayo anterior como referencia histórica. Esta revisión actualiza las raíces Cargo al árbol exacto de `2de8854ad662cf1a8019e216ee77677ede4a1817` (V1.1, múltiples envíos y Web Locks), Work al árbol exacto de `e2d8dea7cd5abb2f3d175172e244d9d16a75b8b7` (guardas comerciales y recuperación de datos) y platform al directorio del commit `e10165e8579995321df18336e3254a4fdc5d349a` (registro actualizado y verificación HTTP). Build conserva su raíz de `a745ffc13323d254b913b1da733fca9e402e2a9d`.
+
+El selector del workflow debe comprobar Cargo, Work y la plataforma por sus cambios, sin recompilar Build por una modificación ajena. El resultado previo del ensayo de los tres pilotos es [47676792758](https://github.com/osanchez2006/multiweb-lab/actions/runs/47676792758). El nuevo ensayo se limita a CI y dry-run; no modifica conexiones de Cloudflare. El Worker heredado de Build sigue mostrando checks de Workers Builds fallidos para ramas de otros productos, por lo que su filtro de conexión requiere revisión por el titular. No fusionar ni desplegar la rama de ensayo.

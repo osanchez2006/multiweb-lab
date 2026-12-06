@@ -118,6 +118,9 @@ details[open] summary { margin-block-end: 0.7rem; }
 .pallet-diagram { position: relative; width: min(100%, 21rem); max-height: 18rem; margin-block: 0.8rem; background: #e7eceb; border: 1px solid #5f797e; }
 .pallet-grid { position: absolute; top: 0; left: 0; display: grid; }
 .pallet-grid span { border: 1px solid #567761; background: #d8eabd; }
+.shipment-library { display: grid; gap: 0.7rem; margin-block-end: 1rem; }
+.shipment-library h2 { margin: 0; }
+.shipment-library select { max-inline-size: 30rem; }
 .transfers > p { margin-block: 0.7rem; }
 .transfers code { overflow-wrap: anywhere; }
 @media (max-width: 50rem) {
@@ -134,7 +137,7 @@ details[open] summary { margin-block-end: 0.7rem; }
 }
 @media print {
   :root { background: white; color: black; }
-  .top, .bottom, .crumbs, .skip, .intro, button, .notice, .transfers, [data-planner], [data-pallet-form]:not([data-ready]), [data-pallet-form] > .muted, [data-pallet-form] fieldset, .page-space > .prose { display: none; }
+  .top, .bottom, .crumbs, .skip, .intro, button, .notice, .transfers, .shipment-library, [data-planner], [data-pallet-form]:not([data-ready]), [data-pallet-form] > .muted, [data-pallet-form] fieldset, .page-space > .prose { display: none; }
   .wrap { width: 100%; }
   .workspace, .result-column { display: block; }
   .panel { border: 0; padding: 0; }

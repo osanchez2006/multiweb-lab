@@ -1,6 +1,6 @@
-# Cargo Toolkit V1
+# Cargo Toolkit V1.1
 
-Cargo Toolkit reúne calculadoras de volumen, peso facturable y capacidad geométrica de palés con un planificador de envíos. El sitio funciona en inglés. Cada navegador conserva un envío activo y puede mover otros proyectos mediante copias JSON.
+Cargo Toolkit reúne calculadoras de volumen, peso facturable y capacidad geométrica de palés con un planificador de envíos. El sitio funciona en inglés. Cada navegador conserva hasta 24 envíos, con un máximo conjunto de 1 MiB. Las copias JSON permiten trasladar envíos entre orígenes o navegadores.
 
 ## Herramientas y recorrido
 
@@ -11,7 +11,7 @@ Cargo Toolkit reúne calculadoras de volumen, peso facturable y capacidad geomé
 | `/tools/pallet/` | Cajas por capa, capas, capacidad y palés necesarios para una referencia. |
 | `/shipment/` | Cajas y SKU editables y duplicables, desglose por línea, dos perfiles de tarifa, cálculo de palé de una línea, guardado, CSV, JSON e impresión. |
 
-Una calculadora puede pasar una caja con sus datos al planificador en la misma pestaña. **Calculate and save** guarda el último estado válido. Una edición deja los resultados pendientes de recálculo. **Export item CSV** proporciona los datos de las cajas y sus totales por línea. **Download JSON** conserva asimismo los perfiles de tarifa. La vista de impresión muestra el resultado del envío y el del palé cuando se haya calculado.
+Una calculadora puede pasar una caja al planificador de la misma pestaña. **New shipment** abre un borrador y **Calculate and save** guarda el envío válido. Selecciona un envío guardado para abrirlo, duplicarlo o eliminarlo con confirmación. Las acciones que sustituyen el borrador piden confirmación si hay cambios pendientes. **Export item CSV** conserva los datos y totales por línea. **Download JSON** conserva los perfiles de tarifa y **Restore JSON backup** añade una copia como envío independiente. La vista de impresión muestra el resultado y, si se ha calculado, el palé.
 
 ## Fórmulas y límites
 
@@ -26,7 +26,8 @@ El ejemplo de envío tiene cinco cajas, 0,2736 m³ y 31 kg brutos. El primer per
 ## Arquitectura, datos y despliegue
 
 - Astro genera HTML estático. Los módulos de interfaz se sirven únicamente donde se utilizan. TypeScript separa las fórmulas, los controles de presentación y la importación/exportación.
-- Cada origen mantiene el último plan en `localStorage` y el traspaso de una caja en `sessionStorage`. Se validan formatos, unidades, dimensiones, cantidades, versiones de respaldo y hasta 100 líneas. Los archivos importados se limitan a 256 KiB. Un error de importación conserva el último plan válido. Antes de guardar o borrar, se compara el contenido almacenado con el leído por la pestaña para rechazar cambios obsoletos. Una copia dañada se puede descargar sin sobrescribirla; se necesita un borrado explícito. La comparación no es un bloqueo transaccional entre escrituras estrictamente simultáneas. Las cadenas de CSV detectan prefijos de fórmulas ASCII y equivalentes NFKC, conservan el contenido y se escapan para hojas de cálculo.
+- Cada origen mantiene sus envíos en `localStorage` y la selección y el traspaso de una caja en `sessionStorage`. La colección V2 reutiliza la clave histórica. Un envío V1 válido aparece automáticamente y se migra al primer guardado correcto. Se conservan el formato CSV y el respaldo JSON V1 por envío. Los archivos se limitan a 256 KiB y cada envío admite hasta 100 líneas. Una importación inválida conserva el borrador y los envíos guardados. Las cadenas de CSV conservan el texto y escapan prefijos de fórmulas ASCII y equivalentes NFKC.
+- Al escribir se vuelve a comparar la colección almacenada con la versión leída por la pestaña. Web Locks serializa las escrituras de Cargo dentro del mismo origen cuando está disponible. Sin esa API, la aplicación comprueba el contenido justo antes y después de escribir. Esa degradación detecta cambios observados y conserva la exportación del borrador, con una carrera residual entre escrituras estrictamente simultáneas. Si otra pestaña modifica la colección, aparece **Reload saved shipments**. El contenido almacenado ilegible se puede descargar en bruto y solo se elimina tras un borrado explícito. [Especificación Web Locks](https://www.w3.org/TR/web-locks/)
 - Cloudflare tiene una configuración de Worker dedicada en `wrangler.jsonc`. El artefacto `dist/` añade `X-Robots-Tag: noindex, nofollow` y meta `robots` en preview. La cabecera está pensada para el Worker; el servidor local de Astro permite verificar el archivo generado y el meta. Las previews carecen de canónicas e inventario indexable en el sitemap.
 - Para una publicación aprobada, `CARGO_INDEXABLE=true`, `WORKERS_CI_BRANCH=main`, `CARGO_CONTENT_REVIEWED=true`, `CARGO_SITE_URL` y `CARGO_PUBLISH_ORIGIN` deben identificar el mismo origen HTTPS comercial sin barra final. Se requieren `CARGO_OWNER` y `CARGO_CONTACT` válidos y autorizados. Si falta la rama o es una rama de desarrollo, se mantiene el modo preview; no se publican datos del titular en preview. V1 prescinde de scripts de AdSense, analítica y APIs comerciales. La decisión de monetización y su revisión documental quedan para la fase comercial.
 
