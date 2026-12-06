@@ -27,9 +27,9 @@
           "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47527062540"
         },
         "deployment": {
-          "date": "2026-12-05",
-          "summary": "Preview de rama con 14 rutas HTTP 200 y noindex y ads.txt 404. Portada, proyectos y guía comprobados en la URL fija. Compra parcial y proyecto con 220 líneas verificados a 320 px. Preview histórica V4; la asociación exacta de la URL fija con un SHA desplegado no se ha verificado independientemente.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/runs/145421842130"
+          "date": "2026-12-06",
+          "summary": "Auditoría HTTP independiente: 14 rutas correctas, noindex, ausencia de canónicas comerciales y etiquetas publicitarias conocidas, ads.txt y ruta inexistente 404. SHA exacto de preview pendiente de confirmar.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47680278865"
         },
         "users": null,
         "monetization": null,
@@ -68,8 +68,8 @@
         },
         "deployment": {
           "date": "2026-12-06",
-          "summary": "Codex reporta 10 pruebas Chromium sobre HTTPS y diez rutas HTTP 200/noindex del Worker aislado construido desde ebd9771. La URL no contiene las mejoras posteriores de e2d8dea hasta nuevo despliegue verificado.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/pull/4"
+          "summary": "Auditoría HTTP independiente: 10 rutas correctas, noindex en meta y cabecera, sin canónicas comerciales ni etiquetas publicitarias conocidas. Preview histórica ebd9771 según PR #4, no contiene e2d8dea.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47680278865"
         },
         "users": null,
         "monetization": null,
@@ -88,7 +88,7 @@
       "branch": "develop/cargo-toolkit",
       "delivery": {
         "version": "V1.1",
-        "commit": "2de8854ad662cf1a8019e216ee77677ede4a1817",
+        "commit": "26ba31f91c70df59b1161aa5c3b33e4a5f7f3fdf",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/3",
         "preview": "https://multiweb-cargo-toolkit-preview-2de8854.oscarsnzz2006-0ed.workers.dev/",
         "previewCommit": null,
@@ -106,14 +106,18 @@
           "summary": "CI correcto: tipos, unitarias, E2E, compilación, auditoría y dry-run. V1.1 incorpora hasta 24 envíos, migración de V1, Web Locks, exportación de borrador, protección y recuperación. Sin Web Locks queda una carrera residual.",
           "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47676847193"
         },
-        "deployment": null,
+        "deployment": {
+          "date": "2026-12-06",
+          "summary": "Worker aislado localizado en panel Cloudflare; siete rutas públicas HTTP 200/noindex, sin canónicas ni etiquetas publicitarias conocidas, ads.txt y ruta inexistente 404. Primera suite HTTPS: 30/32, dos fallos del test por leer dist/_headers inexistente. SHA servido no confirmado. Se repite con comprobación directa de cabeceras.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47680278865"
+        },
         "users": null,
         "monetization": null,
         "profit": null
       },
       "next": [
-        "Confirmar HTTP, noindex y Chromium del Worker aislado localizado en el panel",
-        "Confirmar asociación de la versión desplegada con el SHA exacto",
+        "Confirmar resultado de la suite HTTPS corregida",
+        "Confirmar SHA exacto del artefacto desplegado",
         "Evaluar con usuarios",
         "Aprobar dominio e identidad comercial"
       ]
