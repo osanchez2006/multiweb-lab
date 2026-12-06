@@ -1,0 +1,40 @@
+{
+  "slug": "label-print-kit",
+  "workerName": "multiweb-label-print-kit",
+  "name": "Label Print Kit",
+  "language": "en",
+  "accent": "#385d51",
+  "content": "demo",
+  "description": "Plan label sheets, validate GTIN check digits and prepare printable batches of product or inventory labels locally.",
+  "origin": null,
+  "operator": null,
+  "contactEmail": null,
+  "storageSuffix": "label-print-kit",
+  "categories": [
+    {
+      "id": "labels",
+      "title": "Labels and identifiers"
+    }
+  ],
+  "tools": [
+    {
+      "slug": "label-sheets",
+      "category": "labels",
+      "name": "Label sheet planner",
+      "description": "Arrange batches of labels on A4 or Letter sheets, reuse remaining positions and download vector previews."
+    },
+    {
+      "slug": "gtin-check",
+      "category": "labels",
+      "name": "GTIN check digit calculator",
+      "description": "Calculate or verify the check digit of GTIN-8, GTIN-12, GTIN-13 and GTIN-14 identifiers."
+    }
+  ],
+  "adsense": {
+    "publisher": null,
+    "sellerVerification": false
+  },
+  "consent": {
+    "mode": "off"
+  }
+}

@@ -1,0 +1,21 @@
+---
+import Page from '../components/Page.astro';
+import { product } from '../config';
+---
+<Page title={product.name} description={product.description}>
+  <p class="eyebrow">LOCAL DATA WORKSPACE</p>
+  <h1>Make sense of two versions of your data.</h1>
+  <p class="hero-copy">Inspect, compare and clean CSV or values-only Excel tables by identifier. Your files stay in the browser; no account or upload needed.</p>
+  <a class="call" href="/tools/csv-compare/">Open data workspace</a>
+  <a class="secondary-link" href="/tools/">Browse tools</a>
+  <section class="feature-grid" aria-label="Workspace features">
+    <article class="panel"><h2>Find duplicates</h2><p>Identify repeated or blank keys before matching records.</p></article>
+    <article class="panel"><h2>Compare versions</h2><p>Find added, removed and changed records even when their order differs.</p></article>
+    <article class="panel"><h2>Profile columns</h2><p>Count blank and distinct values across a table.</p></article>
+    <article class="panel"><h2>Clean a copy</h2><p>Keep the first or last duplicate and export a separate report or cleaned CSV.</p></article>
+  </section>
+  <h2>Start with a simple table</h2>
+  <p>Use a header row and a unique key such as a product SKU. Choose a delimiter for CSV or a sheet number for an XLSX workbook. The workspace compares text exactly and reports ambiguities rather than guessing.</p>
+  <p>CSV supports up to 100,000 rows, subject to cell and character limits. Excel import is limited to simple values-only .xlsx files. Formatting, formula evaluation and legacy .xls are not supported. See the <a href="/tools/csv-compare/">workspace limits</a> before importing.</p>
+  <p><a href="/guide/">Step-by-step data comparison guide</a> · <a href="/privacy/">How local processing protects your data</a></p>
+</Page>

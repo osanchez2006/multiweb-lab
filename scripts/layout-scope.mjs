@@ -2,12 +2,12 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-const apps = ['build-toolkit', 'cargo-toolkit', 'work-toolkit'];
+const apps = ['build-toolkit', 'cargo-toolkit', 'cut-toolkit', 'data-toolkit', 'label-print-kit', 'work-toolkit'];
 const hash = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/;
 
 export function verificationPlan(changedPaths) {
   const infrastructure = (path) => path.startsWith('scripts/layout-')
-    || path === '.github/workflows/layout-with-work.yml';
+    || path === '.github/workflows/layout-six.yml';
   const all = changedPaths === null || changedPaths.some(infrastructure);
   const selected = apps.filter((app) => all || changedPaths.some((path) => {
     const prefix = 'apps/' + app + '/';

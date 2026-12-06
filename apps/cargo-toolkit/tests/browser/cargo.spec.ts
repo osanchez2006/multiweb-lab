@@ -32,7 +32,12 @@ test('links, index guards, response codes, horizontal fit and no third-party req
   const sitemap = await request.get('/sitemap.xml');
   expect(await sitemap.text()).not.toContain('<loc>');
   expect((await request.get('/ads.txt')).status()).toBe(404);
-  expect(await readFile('dist/_headers', 'utf8')).toContain('X-Robots-Tag: noindex, nofollow');
+  // A deployed preview must be checked via its actual HTTP headers, not a local build file.
+  if (process.env.CARGO_PREVIEW_TEST_ORIGIN) {
+    expect(missing?.headers()['x-robots-tag']).toMatch(/\bnoindex\b/i);
+  } else {
+    expect(await readFile('dist/_headers', 'utf8')).toContain('X-Robots-Tag: noindex, nofollow');
+  }
 });
 
 test('estimate volume and carry the carton to the integrated plan', async ({ page }) => {

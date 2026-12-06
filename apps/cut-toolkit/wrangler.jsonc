@@ -1,0 +1,10 @@
+{
+  "name": "multiweb-cut-toolkit",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "previews": {},
+  "assets": {
+    "directory": "./dist/",
+    "not_found_handling": "404-page"
+  }
+}

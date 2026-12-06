@@ -1,0 +1,100 @@
+name: Verify six isolated toolkit roots
+on:
+  push:
+    branches: [review/multiweb-layout-six]
+  pull_request:
+    branches: [review/multiweb-layout-six]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  MULTIWEB_STAGE: preview
+  ASTRO_TELEMETRY_DISABLED: '1'
+  WRANGLER_SEND_METRICS: 'false'
+  WORKERS_CI_BRANCH: review/multiweb-layout-six
+  CARGO_INDEXABLE: 'false'
+  WORK_TOOLKIT_INDEXABLE: 'false'
+  ADSENSE_ENABLED: 'false'
+  ADSENSE_VERIFY_SELLER: 'false'
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.scope.outputs.matrix }}
+      has_apps: ${{ steps.scope.outputs.has_apps }}
+      platform: ${{ steps.scope.outputs.platform }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test scripts/layout-scope.test.mjs
+      - id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: node scripts/layout-scope.mjs "$BASE_SHA" "$HEAD_SHA"
+  verify:
+    needs: plan
+    if: needs.plan.outputs.has_apps == 'true'
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/${{ matrix.app }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/${{ matrix.app }}/package-lock.json
+      - uses: actions/setup-python@v5
+        if: matrix.app == 'data-toolkit' || matrix.app == 'label-print-kit'
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Prepare Data fixtures
+        if: matrix.app == 'data-toolkit'
+        run: |
+          python -m pip install --disable-pip-version-check openpyxl==3.1.5 XlsxWriter==3.2.5 et-xmlfile==2.0.0
+          python tests/fixtures/generate_workbooks.py
+      - name: Prepare Label decoder and print tests
+        if: matrix.app == 'label-print-kit'
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0 zxing-cpp==2.3.0 pypdf==6.1.1
+      - run: npm run test:e2e
+      - run: npm audit --audit-level=high
+      - run: npx wrangler deploy --dry-run
+  scaffold:
+    needs: plan
+    if: needs.plan.outputs.platform == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MULTIWEB_STAGE: preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test platform/tests/*.test.mjs
+      - run: node platform/scaffold.mjs platform/example.toolkit.json generated-sample
+      - name: Verify generated application
+        working-directory: generated-sample
+        run: |
+          npm ci
+          npm run verify
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+          npm audit --audit-level=high
+          npx wrangler deploy --dry-run

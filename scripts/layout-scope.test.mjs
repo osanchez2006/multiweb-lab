@@ -5,9 +5,9 @@ import { verificationPlan } from './layout-scope.mjs';
 const names = (plan) => plan.matrix.include.map(({ app }) => app);
 
 test('initial, manual and pipeline changes verify every product and the template', () => {
-  for (const files of [null, ['.github/workflows/layout-with-work.yml'], ['scripts/layout-scope.mjs']]) {
+  for (const files of [null, ['.github/workflows/layout-six.yml'], ['scripts/layout-scope.mjs']]) {
     const plan = verificationPlan(files);
-    assert.deepEqual(names(plan), ['build-toolkit', 'cargo-toolkit', 'work-toolkit']);
+    assert.deepEqual(names(plan), ['build-toolkit', 'cargo-toolkit', 'cut-toolkit', 'data-toolkit', 'label-print-kit', 'work-toolkit']);
     assert.equal(plan.platform, true);
   }
 });
@@ -35,3 +35,5 @@ test('Markdown compiled as a page remains application source', () => {
   assert.deepEqual(names(plan), ['work-toolkit']);
   assert.equal(plan.platform, false);
 });
+
+test('new pilot source changes isolate the corresponding roots',()=>{const plan=verificationPlan(['apps/data-toolkit/src/lib/xlsx-guard.ts','apps/label-print-kit/src/lib/labels.ts','apps/cut-toolkit/tests/cut.test.ts']);assert.deepEqual(names(plan),['cut-toolkit','data-toolkit','label-print-kit']);assert.equal(plan.platform,false);});

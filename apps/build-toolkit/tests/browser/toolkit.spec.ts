@@ -31,7 +31,7 @@ test('a missing route serves the site’s 404 and a route back to the calculator
   await expect(page.getByRole('link', { name: 'Paint calculator' })).toBeVisible();
 });
 
-test('paint keeps the estimate across unit changes and downloads the priced CSV', async ({ page }) => {
+test('paint keeps the estimate across unit changes and downloads the priced CSV', async ({ page, baseURL }) => {
   const requests: string[] = [];
   page.on('request', (request) => requests.push(request.url()));
   await page.goto('/calculators/paint/');
@@ -52,7 +52,8 @@ test('paint keeps the estimate across unit changes and downloads the priced CSV'
   expect(download.suggestedFilename()).toBe('build-toolkit-paint-shopping-list.csv');
   const csv = await readFile(await download.path(), 'utf8');
   expect(csv).toContain('Paint,2,can,1.32086026179,US gal,28.5,57,GBP');
-  expect(requests.every((url) => new URL(url).hostname === '127.0.0.1')).toBe(true);
+  expect(requests.length).toBeGreaterThan(0);
+  expect(requests.filter((url) => new URL(url).origin !== new URL(baseURL!).origin)).toEqual([]);
 });
 
 test('flooring reports a relational error, updates after correction and resets', async ({ page }) => {

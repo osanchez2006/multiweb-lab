@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+const manifest=JSON.parse(await readFile('dist/release-info.json','utf8'));
+assert.equal(manifest.product,'data-toolkit');
+assert.equal(manifest.stage,'preview');
+assert.match(manifest.commit,/^[a-f0-9]{40}$/);
+assert.match(await readFile('dist/_headers','utf8'),/X-Robots-Tag: noindex, nofollow/);
+const config=JSON.parse(await readFile('wrangler.jsonc','utf8'));
+assert.equal(config.name,'multiweb-data-toolkit');
+const preview={name:'multiweb-data-toolkit-preview-'+manifest.commit.slice(0,7),compatibility_date:config.compatibility_date,workers_dev:true,assets:{directory:'./dist',not_found_handling:'404-page'}};
+await mkdir('package',{recursive:true});
+await writeFile('package/wrangler.preview.json',JSON.stringify(preview,null,2)+'\n');
+await writeFile('package/DEPLOY.txt','Extract data-preview.zip into dist next to wrangler.preview.json. Verify SHA256SUMS.txt from inside dist. Only with authorized Cloudflare access: npx wrangler@4.171.0 deploy --config wrangler.preview.json --dry-run, then remove --dry-run after confirming the isolated worker name. No production, custom domains or existing Worker changes. The package is not deployed by CI.\n');
+console.log('Prepared isolated preview configuration: '+preview.name);

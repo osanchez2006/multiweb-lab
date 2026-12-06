@@ -1,10 +1,12 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+const owner = Astro.site ? process.env.SITE_OWNER : undefined;
 ---
 <SiteLayout title="Privacy" description="How Build Toolkit handles calculator measurements, locally stored projects, project backups, shopping lists and website requests.">
   <article class="shell info-page">
     <h1>Privacy</h1>
     <div class="reading">
+      {owner && <p>Site operator: {owner}. <a href="/contact/">Contact the operator</a>.</p>}
       <h2>Measurements and estimates</h2>
       <p>Your browser calculates estimates and creates CSV files locally. The calculators do not send your measurements, material prices or shopping lists to a server. A CSV stays on your device unless you choose to share it.</p>
       <h2>Saved projects and backups</h2>

@@ -6,6 +6,9 @@ const routes = {
   'build-toolkit': ['/', '/projects/', '/about/', '/how-it-works/', '/limitations/', '/privacy/', ...['paint','flooring','tile','concrete','pavers','brick','gravel','wallpaper'].map(slug => '/calculators/' + slug + '/')],
   'work-toolkit': ['/', '/tools/', '/planner/', '/timesheet-calculator/', '/rotating-shift-calendar/', '/privacy/', ...['time-duration-calculator','work-hours-calculator','decimal-hours-converter','overtime-calculator'].map(slug => '/tools/' + slug + '/')],
   'cargo-toolkit': ['/', '/tools/', '/shipment/', '/privacy/', '/tools/cbm/', '/tools/dimensional-weight/', '/tools/pallet/'],
+  'data-toolkit': ['/', '/tools/', '/tools/csv-compare/', '/guide/', '/privacy/'],
+  'label-print-kit': ['/', '/tools/', '/tools/label-sheets/', '/tools/gtin-check/', '/guide/', '/privacy/'],
+  'cut-toolkit': ['/', '/tools/', '/tools/linear-cut-planner/', '/guide/', '/privacy/'],
 };
 
 async function load(origin, route) {
@@ -25,11 +28,19 @@ for (const { slug, delivery } of registry.products) {
   const origin = new URL(delivery.preview);
   assert.equal(origin.protocol, 'https:');
   assert.match(origin.hostname, /\.workers\.dev$/);
+  assert.ok(routes[slug], 'Register routes before a public preview: '+slug);
+  if (['data-toolkit','label-print-kit','cut-toolkit'].includes(slug)) {
+    assert.match(delivery.previewCommit ?? '', /^[a-f0-9]{40}$/);
+    assert.equal(origin.pathname,'/');assert.equal(origin.search,'');assert.equal(origin.hash,'');assert.equal(origin.username,'');assert.equal(origin.password,'');
+    assert.ok(origin.hostname.startsWith('multiweb-'+slug+'-preview-'+delivery.previewCommit.slice(0,7)+'.'));
+    const {response,html}=await load(origin,'/release-info.json');assert.equal(response.status,200);const manifest=JSON.parse(html);
+    assert.equal(manifest.commit,delivery.previewCommit);assert.equal(manifest.product,slug);assert.equal(manifest.stage,'preview');
+  }
   for (const route of routes[slug]) {
     const { response, html } = await load(origin, route);
     assert.equal(response.status, 200, slug + ' ' + route);
     assert.ok(robotsNoindex(html), slug + ' ' + route + ' missing noindex');
-    if (slug !== 'build-toolkit') assert.match(response.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i, slug + ' ' + route);
+    assert.match(response.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i, slug + ' ' + route);
     assert.doesNotMatch(html, /<link\b[^>]*\brel=["']canonical["']/i, slug + ' ' + route + ' canonical');
     assert.doesNotMatch(html, /googlesyndication\.com|adsbygoogle|googletagmanager\.com/i, slug + ' ' + route + ' contains advertising or tag manager');
     checked++;

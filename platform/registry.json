@@ -8,11 +8,11 @@
       "branch": "develop/build-toolkit",
       "delivery": {
         "version": "V4",
-        "commit": "a745ffc13323d254b913b1da733fca9e402e2a9d",
+        "commit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/1",
-        "preview": "https://8dc5e362-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
+        "preview": "https://faca01a9-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
         "domain": null,
-        "previewCommit": null
+        "previewCommit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0"
       },
       "lastKnownReference": {
         "version": "V3.1",
@@ -22,23 +22,23 @@
       },
       "evidence": {
         "technical": {
-          "date": "2026-12-05",
-          "summary": "V4: 44 unitarias y 64 Chromium reportadas por Codex; comprobación independiente del commit a745ffc con tipos, unitarias, compilación, E2E, auditoría y dry-run correctos.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47527062540"
+          "date": "2026-12-06",
+          "summary": "CI correcto de 2a4e8db, incluye guardas de publicación y prueba de origen real; 64/64 Chromium sobre la preview histórica en la ejecución 47685831820.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47685787907"
         },
         "deployment": {
-          "date": "2026-12-05",
-          "summary": "Preview de rama con 14 rutas HTTP 200 y noindex y ads.txt 404. Portada, proyectos y guía comprobados en la URL fija. Compra parcial y proyecto con 220 líneas verificados a 320 px. Preview histórica V4; la asociación exacta de la URL fija con un SHA desplegado no se ha verificado independientemente.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/runs/145421842130"
+          "date": "2026-12-06",
+          "summary": "Preview fija de 2a4e8db identificada por bot Cloudflare en PR #1. HTTP correcto en 14 rutas, meta noindex y cabecera, ausencia de canónicas comerciales y anuncios conocidos; 64/64 Chromium sobre esa URL.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47688411093"
         },
         "users": null,
         "monetization": null,
         "profit": null
       },
       "next": [
-        "Comprobar preview fija y registrar evidencia de publicación",
-        "Evaluar con usuarios",
-        "Aprobar dominio e identidad comercial"
+        "Ensayo comercial previo superado; preservar preview noindex",
+        "Validación externa",
+        "Posponer dominio, identidad y lanzamiento hasta cartera preparada"
       ]
     },
     {
@@ -68,15 +68,16 @@
         },
         "deployment": {
           "date": "2026-12-06",
-          "summary": "Codex reporta 10 pruebas Chromium sobre HTTPS y diez rutas HTTP 200/noindex del Worker aislado construido desde ebd9771. La URL no contiene las mejoras posteriores de e2d8dea hasta nuevo despliegue verificado.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/pull/4"
+          "summary": "Preview histórica ebd9771: auditoría HTTP anterior y 10/10 Chromium independientes, escritorio y móvil. No contiene e2d8dea.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47685551120"
         },
         "users": null,
         "monetization": null,
         "profit": null
       },
       "next": [
-        "Verificar la preview histórica y desplegar una nueva aislada con la estabilización",
+        "Desplegar paquete de preview e2d8dea, preservando la URL histórica",
+        "Verificar la nueva URL y su SHA",
         "Evaluar con usuarios",
         "Aprobar dominio e identidad comercial"
       ]
@@ -88,9 +89,9 @@
       "branch": "develop/cargo-toolkit",
       "delivery": {
         "version": "V1.1",
-        "commit": "2de8854ad662cf1a8019e216ee77677ede4a1817",
+        "commit": "26ba31f91c70df59b1161aa5c3b33e4a5f7f3fdf",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/3",
-        "preview": null,
+        "preview": "https://multiweb-cargo-toolkit-preview-2de8854.oscarsnzz2006-0ed.workers.dev/",
         "previewCommit": null,
         "domain": null
       },
@@ -103,8 +104,42 @@
       "evidence": {
         "technical": {
           "date": "2026-12-06",
-          "summary": "CI correcto: tipos, unitarias, E2E, compilación, auditoría y dry-run. V1.1 incorpora hasta 24 envíos, migración de V1, Web Locks, exportación de borrador, protección y recuperación. Sin Web Locks queda una carrera residual.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47676847193"
+          "summary": "CI correcto del nuevo commit de pruebas; conserva V1.1 con múltiples envíos y Web Locks. Se corrige el test que leía dist/_headers en una ejecución remota sin build local.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47680772100"
+        },
+        "deployment": {
+          "date": "2026-12-06",
+          "summary": "Worker aislado localizado en Cloudflare. Siete rutas HTTP 200/noindex. Primera ejecución HTTPS 30/32, dos fallos por archivo local ausente. Tras corregir el test, 32/32 Chromium sobre HTTPS, incluida accesibilidad automatizada, almacenamiento, importaciones, múltiples proyectos y concurrencia. No se ha certificado el SHA exacto del artefacto servido.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47680817745"
+        },
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Confirmar SHA exacto del artefacto servido",
+        "Evaluar con usuarios",
+        "Aprobar dominio e identidad comercial"
+      ]
+    },
+    {
+      "slug": "data-toolkit",
+      "name": "Data Toolkit",
+      "targetVersion": "V1",
+      "branch": "develop/data-toolkit",
+      "delivery": {
+        "version": "V0.6 candidate",
+        "commit": "cccab11cb2fc4a28c25f1650d3a40a59f80cf14b",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/5",
+        "preview": null,
+        "previewCommit": null,
+        "domain": null
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-06",
+          "summary": "V0.6: 29/29 unitarias y 30/30 Chromium (15 escenarios en escritorio y móvil emulado), seis HTML auditados, check/build/audit (0 vulnerabilidades reportadas)/dry-run y paquete noindex. Archivos XLSX de dos bibliotecas independientes, tipos fecha/booleano, integridad CRC, rechazo de celdas combinadas/relaciones externas, selección de hoja invalidada al cambiar, guía original y manifest de revisión.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47700577079"
         },
         "deployment": null,
         "users": null,
@@ -112,10 +147,72 @@
         "profit": null
       },
       "next": [
-        "Crear/verificar Worker independiente con la rama Cargo, no el Worker heredado de Build",
-        "Comprobar las rutas HTTPS y las pruebas Chromium",
-        "Evaluar con usuarios",
-        "Aprobar dominio e identidad comercial"
+        "Desplegar paquete V0.6 en Worker independiente con acceso autorizado",
+        "Verificar release-info.json, cabeceras y suite Chromium contra URL pública",
+        "Inspección visual manual y pruebas con libros guardados desde Excel/LibreOffice, memoria y dispositivos físicos",
+        "Validación externa y revisión comercial antes de denominar V1"
+      ]
+    },
+    {
+      "slug": "label-print-kit",
+      "name": "Label Print Kit",
+      "targetVersion": "V1",
+      "branch": "develop/label-print-kit",
+      "delivery": {
+        "version": "V0.3 candidate",
+        "commit": "01aa104110808088e54f668f6980ea130b2fca86",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/6",
+        "preview": null,
+        "previewCommit": null,
+        "domain": null
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-06",
+          "summary": "V0.3: 18/18 unitarias, 20/20 Chromium (10 escenarios en escritorio y móvil), siete HTML auditados, seis lecturas independientes ZXing de símbolos EAN-13/UPC-A/Code128, dos PDF A4 con 15+5 etiquetas y tamaño dentro de 2 pt. CSV/TSV, cantidades, hojas parciales, calibración, verificación GTIN, SVG, print; check/build/audit (0 vulnerabilidades reportadas)/dry-run y paquete noindex.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47704044994"
+        },
+        "deployment": null,
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Desplegar preview aislada autorizada y verificar manifiesto/HTTP/Chromium",
+        "Revisión visual y pruebas físicas de impresión y escaneo; no certificar GS1",
+        "Evaluar compatibilidad de stock y utilidad con usuarios externos",
+        "Revisión comercial antes de V1"
+      ]
+    },
+    {
+      "slug": "cut-toolkit",
+      "name": "Cut Toolkit",
+      "targetVersion": "V1",
+      "branch": "develop/cut-toolkit",
+      "delivery": {
+        "version": "V0.1 candidate",
+        "commit": "0c6491409701ec9df015200e3016d04205c31dbb",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/7",
+        "preview": null,
+        "previewCommit": null,
+        "domain": null
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-06",
+          "summary": "V0.1: 17/17 unitarias, 10/10 Chromium, seis HTML auditados, tipos/build/audit (0 vulnerabilidades reportadas)/dry-run/paquete noindex. Stock finito, objetivos coste/material, unidades enteras, kerf conservador, cuatro heurísticas, prueba condicionada de mínimo para stock idéntico, 40 casos pequeños contra enumeración independiente, 500 partes, JSON/CSV.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47704667970"
+        },
+        "deployment": null,
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Desplegar preview aislada autorizada y verificar manifest/HTTP/Chromium",
+        "Revisión visual y contraste de problemas reales con talleres",
+        "Evaluar mejoras de entrada y persistencia sin afirmar óptimo mixto",
+        "Validación externa y revisión comercial antes de V1"
       ]
     }
   ]

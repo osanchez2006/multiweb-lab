@@ -1,0 +1,15 @@
+---
+import Page from '../components/Page.astro';
+import { product } from '../config';
+---
+<Page title="Privacy" description="Learn how Data Toolkit processes CSV and Excel files locally, handles downloads and avoids uploading workbook contents.">
+  <h1>Privacy</h1>
+  <h2>Files and working data</h2>
+  <p>CSV and supported XLSX inputs are read on your device. Analysis runs in dedicated browser workers. The workspace does not intentionally send file contents to our application or persist them between visits. Clear the workspace or reload the page to discard the current working data. This does not securely erase browser memory, downloaded reports, browser history or your original files.</p>
+  <h2>Reports</h2>
+  <p>JSON and CSV reports are saved to your device and may include original cell values. Review them before sharing. Protected CSV exports add an apostrophe to potentially formula-like text; this changes the exported value and does not guarantee safe handling by every spreadsheet application. JSON preserves CSV text without those modifications.</p>
+  <h2>Site requests</h2>
+  <p>This preview includes no analytics or ads. The hosting and network providers may process connection information such as IP addresses and request logs to deliver the pages. The workspace has no account requirement.</p>
+  {Astro.site && product.operator && <p>Site operator: {product.operator}. {product.contactEmail && <a href={`mailto:${product.contactEmail}`}>Contact the operator</a>}</p>}
+  <p><a href="/guide/">Read the data comparison guide</a></p>
+</Page>

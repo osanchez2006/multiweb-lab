@@ -75,3 +75,42 @@ Work: [preview histórica de ebd9771](https://multiweb-work-toolkit-preview-ebd9
 Los checks de Cloudflare Workers Builds del Worker heredado `multiweb-lab` terminaron en error en ramas de Cargo, Work, plataforma y ensayo; el CI propio de cada rama terminó correctamente. No se debe interpretar el dry-run como despliegue. Revisar la asociación del repositorio y las ramas con cada Worker y usar un Worker separado por producto. La vista pública aislada de Work comunicada por Codex es independiente del check heredado.
 
 Los dominios, validación con usuarios, indexación comercial, monetización y rentabilidad observada continúan pendientes. El registro distingue el SHA remoto de la preview histórica. La automatización de comprobación HTTP solo accede a las URLs ya registradas; no modifica ni publica contenido.
+
+
+## Cierre de previews y preparación comercial — 06/12/2026
+
+Cargo tiene un Worker aislado confirmado en el panel. [Primera auditoría](https://github.com/osanchez2006/multiweb-lab/actions/runs/47680278865): HTTP correcto en 31 rutas; 30/32 Chromium de Cargo, dos errores ENOENT de dist/_headers en modo remoto. El commit 26ba31f91c70df59b1161aa5c3b33e4a5f7f3fdf corrige la prueba para usar la cabecera real. [CI local](https://github.com/osanchez2006/multiweb-lab/actions/runs/47680772100) y [auditoría HTTPS corregida](https://github.com/osanchez2006/multiweb-lab/actions/runs/47680817745) terminaron correctamente: 32/32 Chromium. El código funcional desplegado no se modificó por este arreglo de test. SHA exacto de artefacto pendiente de confirmación.
+
+Build da903fd18dc9240421706df4c9ec9aeb5798ac51: guardas de indexación comercial, titular y contacto en build autorizado, cabecera noindex en preview. [CI](https://github.com/osanchez2006/multiweb-lab/actions/runs/47680959026) correcto, 64 Chromium y npm audit sin vulnerabilidades conocidas. Check Workers Builds correcto; falta identificar y verificar la nueva URL fija. Work estabilizado conserva e2d8dea; su preview histórica es ebd9771.
+
+Se añaden [paquete de validación](VALIDATION-PACK.md) y [preparación comercial](COMMERCIAL-PREPARATION.md), con ejercicios, respuestas, coste estándar .com y límites de disponibilidad, sin datos de usuarios ni gastos contratados. main intacta. Publicidad e indexación comercial desactivadas.
+
+
+## Continuidad de las verificaciones públicas
+
+El 06/12/2026 se corrigieron los tests de Build que exigían localhost incluso en modo remoto (2a4e8db). [Ejecución](https://github.com/osanchez2006/multiweb-lab/actions/runs/47685831820): 64/64 Build histórico y 10/10 Work histórico; Cargo ya superó 32/32. Total 106 ejecuciones de pruebas de navegador sobre tres previews, no participantes externos. La nueva preview de Build está identificada por Cloudflare en PR #1 y se verifica ahora. Paquete Work e2d8dea generado y disponible, no desplegado. El titular desactivó builds generales de preview del Worker heredado después de que la configuración por rama no impidiera los checks fallidos. No se modifica la rama principal ni se activa indexación/publicidad.
+
+
+## Primera candidata comercial — Build Toolkit
+
+[Plan comercial](BUILD-COMMERCIAL-PLAN.md) y [tarea para participantes](BUILD-USER-TASK.md), 06/12/2026. Competidores directos ya anuncian listas y proyectos multiestancia; diferenciación de compras parciales y flujo completo es hipótesis a validar. [CI de ensayo comercial](https://github.com/osanchez2006/multiweb-lab/actions/runs/47689132179): preview, producción sin anuncios y ads.txt de prueba correctos; rechazo de titular ausente correcto. RDAP 404 en cuatro candidatos .com (preferencia provisional buildmaterialkit.com), precio estándar Cloudflare 11,17 USD registro/renovación; disponibilidad y derechos de marca no confirmados. No compra, no despliegue, no publicidad. Build último preview 2a4e8db verificado; Work paquete estabilizado sin publicar y Cargo SHA servido pendiente. main intacta.
+
+
+## Estrategia de cartera y cuarto piloto — 06/12/2026
+
+El titular decide aplazar compras hasta preparar la cartera. [PORTFOLIO-PLAN.md](PORTFOLIO-PLAN.md) conserva los criterios, investigación y limitaciones. Se procesa CSV íntegro: 45.551 keywords, 45.891 registros. Se inicia Data Toolkit V0.1 en d995564e5a199f152ffd49261d7fe229818472a7, PR #5, con conciliación CSV por clave, duplicados, importación local y reporte JSON. [CI](https://github.com/osanchez2006/multiweb-lab/actions/runs/47695811174): 14 unitarias, 6 Chromium, 5 páginas auditadas, check/build/audit/dry-run correctos. No se afirma que cubra Excel nativo ni que sea competitivo o listo para lanzar. Límite 5.000 filas/500.000 caracteres/100 columnas; la base completa no cabe en una entrada. No compra, no despliegue público del cuarto piloto, no publicidad ni cambios en main.
+
+
+## Continuidad Data Toolkit — 06/12/2026
+
+Se amplía el cuarto piloto hasta V0.4 (28ecf25f0cf7abeba01a69e9834194d704f1fedf, PR #5). CSV de hasta 100.000 filas sujeto a límites de celdas/caracteres, worker cancelable, perfiles, limpieza explícita, importación local XLSX limitada con selección de hoja, comparaciones mixtas, resúmenes/tablas y CSV de diferencias. [Pruebas](https://github.com/osanchez2006/multiweb-lab/actions/runs/47698111734): 27 unitarias, 18 Chromium, 5 páginas auditadas, tipos, build, audit y dry-run correctos. [Paquete noindex](https://github.com/osanchez2006/multiweb-lab/actions/runs/47698111734/artifacts/16007474190) generado, no publicado. Ver PORTFOLIO-PLAN.md y VALIDATION-PACK.md para controles, límites y nueva tarea de evaluación. No se afirma que el producto esté comercialmente listo ni que sus límites cubran toda clase de archivos reales. No se han comprado dominios ni modificado main.
+
+
+## Data V0.5–V0.6: compatibilidad, guía y paquete — 06/12/2026
+
+Se publica cccab11cb2fc4a28c25f1650d3a40a59f80cf14b (PR #5) con integridad CRC, rechazo de merged cells/relaciones externas, selección de hoja coherente, pruebas con dos productores XLSX independientes y prueba de 10.000 registros bajo CPU ×4. V0.6 añade guía, privacidad, release-info.json, configuración de preview aislada y verificación HTTP remota preparada. [CI](https://github.com/osanchez2006/multiweb-lab/actions/runs/47700577079): 29 unitarias, 30 Chromium, seis HTML, tipos/build/audit/dry-run correctos. [Paquete](https://github.com/osanchez2006/multiweb-lab/actions/runs/47700577079/artifacts/16008664794) no desplegado. Resultados de laboratorio detallados en PORTFOLIO-PLAN.md. No se han probado libros guardados en Microsoft Excel o LibreOffice ni dispositivos físicos; no hay revisión visual manual pública ni usuarios externos. No se dispone de conector Cloudflare para publicar. No se ha modificado main ni contratado dominios/servicios ni activado anuncios.
+
+
+## Ronda de avance amplio — 06/12/2026
+
+Se acuerda división del trabajo: ChatGPT realiza investigación, código, CI, auditorías y documentación que pueda ejecutar; Codex toma despliegues autenticados y verificaciones de su entorno; titular solo interviene cuando sea imprescindible. Se crean Label Print Kit V0.3 (01aa104110808088e54f668f6980ea130b2fca86, PR #6) y Cut Toolkit V0.1 (0c6491409701ec9df015200e3016d04205c31dbb, PR #7). [Label CI](https://github.com/osanchez2006/multiweb-lab/actions/runs/47704044994): 18 unitarias, 20 Chromium, 7 HTML, 6 decodificaciones independientes, 2 PDF de prueba. [Cut CI](https://github.com/osanchez2006/multiweb-lab/actions/runs/47704667970): 17 unitarias, 10 Chromium, 6 HTML, 40 casos pequeños contra enumeración independiente. Ambas compilaciones, npm audit sin vulnerabilidades reportadas y dry-run correctos; paquetes noindex generados, no publicados. Ver PORTFOLIO-PLAN.md para competencia, hipótesis, límites y correcciones. Sin dominio, publicidad, merge de main o evidencia de usuarios/ingresos. Registro y auditoría se amplían para seis pilotos.
