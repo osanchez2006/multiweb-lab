@@ -29,7 +29,7 @@ for (const { slug, delivery } of registry.products) {
     const { response, html } = await load(origin, route);
     assert.equal(response.status, 200, slug + ' ' + route);
     assert.ok(robotsNoindex(html), slug + ' ' + route + ' missing noindex');
-    if (slug !== 'build-toolkit') assert.match(response.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i, slug + ' ' + route);
+    assert.match(response.headers.get('x-robots-tag') ?? '', /\bnoindex\b/i, slug + ' ' + route);
     assert.doesNotMatch(html, /<link\b[^>]*\brel=["']canonical["']/i, slug + ' ' + route + ' canonical');
     assert.doesNotMatch(html, /googlesyndication\.com|adsbygoogle|googletagmanager\.com/i, slug + ' ' + route + ' contains advertising or tag manager');
     checked++;

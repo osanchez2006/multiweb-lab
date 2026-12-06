@@ -84,3 +84,8 @@ Cargo tiene un Worker aislado confirmado en el panel. [Primera auditoría](https
 Build da903fd18dc9240421706df4c9ec9aeb5798ac51: guardas de indexación comercial, titular y contacto en build autorizado, cabecera noindex en preview. [CI](https://github.com/osanchez2006/multiweb-lab/actions/runs/47680959026) correcto, 64 Chromium y npm audit sin vulnerabilidades conocidas. Check Workers Builds correcto; falta identificar y verificar la nueva URL fija. Work estabilizado conserva e2d8dea; su preview histórica es ebd9771.
 
 Se añaden [paquete de validación](VALIDATION-PACK.md) y [preparación comercial](COMMERCIAL-PREPARATION.md), con ejercicios, respuestas, coste estándar .com y límites de disponibilidad, sin datos de usuarios ni gastos contratados. main intacta. Publicidad e indexación comercial desactivadas.
+
+
+## Continuidad de las verificaciones públicas
+
+El 06/12/2026 se corrigieron los tests de Build que exigían localhost incluso en modo remoto (2a4e8db). [Ejecución](https://github.com/osanchez2006/multiweb-lab/actions/runs/47685831820): 64/64 Build histórico y 10/10 Work histórico; Cargo ya superó 32/32. Total 106 ejecuciones de pruebas de navegador sobre tres previews, no participantes externos. La nueva preview de Build está identificada por Cloudflare en PR #1 y se verifica ahora. Paquete Work e2d8dea generado y disponible, no desplegado. El titular desactivó builds generales de preview del Worker heredado después de que la configuración por rama no impidiera los checks fallidos. No se modifica la rama principal ni se activa indexación/publicidad.

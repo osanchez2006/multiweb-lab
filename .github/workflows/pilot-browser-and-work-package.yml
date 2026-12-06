@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 20
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
-      BUILD_TOOLKIT_PREVIEW_URL: https://8dc5e362-multiweb-lab.oscarsnzz2006-0ed.workers.dev
+      BUILD_TOOLKIT_PREVIEW_URL: https://faca01a9-multiweb-lab.oscarsnzz2006-0ed.workers.dev
     steps:
       - uses: actions/checkout@v4
         with:

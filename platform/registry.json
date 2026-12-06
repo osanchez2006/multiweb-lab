@@ -10,9 +10,9 @@
         "version": "V4",
         "commit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/1",
-        "preview": "https://8dc5e362-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
+        "preview": "https://faca01a9-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
         "domain": null,
-        "previewCommit": null
+        "previewCommit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0"
       },
       "lastKnownReference": {
         "version": "V3.1",
@@ -23,22 +23,21 @@
       "evidence": {
         "technical": {
           "date": "2026-12-06",
-          "summary": "V4 con guardas de publicación alineadas con Cargo y Work, titular y contacto solo en producción, cabecera noindex en preview, nuevas pruebas de autorización. CI completo correcto, 64 Chromium y npm audit sin vulnerabilidades conocidas. El commit 2a4e8db adapta el test a origen local o remoto; revalidación CI iniciada.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47680959026"
+          "summary": "CI correcto de 2a4e8db, incluye guardas de publicación y prueba de origen real; 64/64 Chromium sobre la preview histórica en la ejecución 47685831820.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47685787907"
         },
         "deployment": {
           "date": "2026-12-06",
-          "summary": "Auditoría HTTP independiente: 14 rutas correctas, noindex, ausencia de canónicas comerciales y etiquetas publicitarias conocidas, ads.txt y ruta inexistente 404. SHA exacto de preview pendiente de confirmar.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47680278865"
+          "summary": "Cloudflare identifica la nueva preview fija como desplegada desde 2a4e8db en su comentario de PR #1. Comprobación HTTP y Chromium de esa URL iniciada. La preview histórica 8dc5e362 superó 64/64 Chromium; no atribuir ese resultado a la URL nueva.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/pull/1"
         },
         "users": null,
         "monetization": null,
         "profit": null
       },
       "next": [
-        "Confirmar suite corregida sobre preview histórica",
-        "Identificar nueva preview fija de las guardas de publicación",
-        "Evaluar con usuarios",
+        "Confirmar HTTP, cabecera noindex y Chromium de la nueva preview fija",
+        "Validación con usuarios",
         "Aprobar dominio e identidad comercial"
       ]
     },
