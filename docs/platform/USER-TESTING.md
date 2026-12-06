@@ -28,3 +28,7 @@ Después de cada ejercicio pregunta qué resultado usaría en su trabajo, de dó
 ## Criterio de paso
 
 El objetivo inicial es que al menos 8 de 10 completen la tarea principal sin ayuda y con resultado correcto. Registra el numerador y denominador reales. Los errores reproducibles de cantidades, cálculo horario, exportación, pérdida de datos o accesibilidad de la tarea central bloquean la candidatura aunque se alcance el objetivo. Corrige el problema, repite el ejercicio afectado con una versión identificada y registra el nuevo resultado. En ausencia de participantes o evidencia, registra **pendiente**. La tasa de éxito de la sesión es una señal de usabilidad. La recurrencia y la rentabilidad se comprueban con evidencia comercial posterior.
+
+## Material operativo
+
+Usar [VALIDATION-PACK.md](VALIDATION-PACK.md) para ejercicios con respuestas de referencia y el registro privado basado en [user-sessions.example.csv](../../platform/user-sessions.example.csv). La clave del moderador no se comparte antes de la tarea. No se han realizado sesiones externas.

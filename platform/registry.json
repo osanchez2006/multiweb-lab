@@ -8,7 +8,7 @@
       "branch": "develop/build-toolkit",
       "delivery": {
         "version": "V4",
-        "commit": "a745ffc13323d254b913b1da733fca9e402e2a9d",
+        "commit": "da903fd18dc9240421706df4c9ec9aeb5798ac51",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/1",
         "preview": "https://8dc5e362-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
         "domain": null,
@@ -22,9 +22,9 @@
       },
       "evidence": {
         "technical": {
-          "date": "2026-12-05",
-          "summary": "V4: 44 unitarias y 64 Chromium reportadas por Codex; comprobación independiente del commit a745ffc con tipos, unitarias, compilación, E2E, auditoría y dry-run correctos.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47527062540"
+          "date": "2026-12-06",
+          "summary": "V4 con guardas de publicación alineadas con Cargo y Work, titular y contacto solo en producción, cabecera noindex en preview, nuevas pruebas de autorización. CI completo correcto, 64 Chromium y npm audit sin vulnerabilidades conocidas.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47680959026"
         },
         "deployment": {
           "date": "2026-12-06",
@@ -36,8 +36,8 @@
         "profit": null
       },
       "next": [
-        "Comprobar preview fija y registrar evidencia de publicación",
-        "Evaluar con usuarios",
+        "Identificar preview fija del nuevo build y comprobar su cabecera noindex",
+        "Validación con usuarios del candidato identificado",
         "Aprobar dominio e identidad comercial"
       ]
     },
@@ -76,7 +76,7 @@
         "profit": null
       },
       "next": [
-        "Verificar la preview histórica y desplegar una nueva aislada con la estabilización",
+        "Desplegar estabilización e2d8dea en preview aislada y repetir Chromium público",
         "Evaluar con usuarios",
         "Aprobar dominio e identidad comercial"
       ]
@@ -103,21 +103,20 @@
       "evidence": {
         "technical": {
           "date": "2026-12-06",
-          "summary": "CI correcto: tipos, unitarias, E2E, compilación, auditoría y dry-run. V1.1 incorpora hasta 24 envíos, migración de V1, Web Locks, exportación de borrador, protección y recuperación. Sin Web Locks queda una carrera residual.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47676847193"
+          "summary": "CI correcto del nuevo commit de pruebas; conserva V1.1 con múltiples envíos y Web Locks. Se corrige el test que leía dist/_headers en una ejecución remota sin build local.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47680772100"
         },
         "deployment": {
           "date": "2026-12-06",
-          "summary": "Worker aislado localizado en panel Cloudflare; siete rutas públicas HTTP 200/noindex, sin canónicas ni etiquetas publicitarias conocidas, ads.txt y ruta inexistente 404. Primera suite HTTPS: 30/32, dos fallos del test por leer dist/_headers inexistente. SHA servido no confirmado. Se repite con comprobación directa de cabeceras.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47680278865"
+          "summary": "Worker aislado localizado en Cloudflare. Siete rutas HTTP 200/noindex. Primera ejecución HTTPS 30/32, dos fallos por archivo local ausente. Tras corregir el test, 32/32 Chromium sobre HTTPS, incluida accesibilidad automatizada, almacenamiento, importaciones, múltiples proyectos y concurrencia. No se ha certificado el SHA exacto del artefacto servido.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47680817745"
         },
         "users": null,
         "monetization": null,
         "profit": null
       },
       "next": [
-        "Confirmar resultado de la suite HTTPS corregida",
-        "Confirmar SHA exacto del artefacto desplegado",
+        "Confirmar SHA exacto del artefacto servido",
         "Evaluar con usuarios",
         "Aprobar dominio e identidad comercial"
       ]

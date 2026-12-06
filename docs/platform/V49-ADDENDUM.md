@@ -75,3 +75,12 @@ Work: [preview histórica de ebd9771](https://multiweb-work-toolkit-preview-ebd9
 Los checks de Cloudflare Workers Builds del Worker heredado `multiweb-lab` terminaron en error en ramas de Cargo, Work, plataforma y ensayo; el CI propio de cada rama terminó correctamente. No se debe interpretar el dry-run como despliegue. Revisar la asociación del repositorio y las ramas con cada Worker y usar un Worker separado por producto. La vista pública aislada de Work comunicada por Codex es independiente del check heredado.
 
 Los dominios, validación con usuarios, indexación comercial, monetización y rentabilidad observada continúan pendientes. El registro distingue el SHA remoto de la preview histórica. La automatización de comprobación HTTP solo accede a las URLs ya registradas; no modifica ni publica contenido.
+
+
+## Cierre de previews y preparación comercial — 06/12/2026
+
+Cargo tiene un Worker aislado confirmado en el panel. [Primera auditoría](https://github.com/osanchez2006/multiweb-lab/actions/runs/47680278865): HTTP correcto en 31 rutas; 30/32 Chromium de Cargo, dos errores ENOENT de dist/_headers en modo remoto. El commit 26ba31f91c70df59b1161aa5c3b33e4a5f7f3fdf corrige la prueba para usar la cabecera real. [CI local](https://github.com/osanchez2006/multiweb-lab/actions/runs/47680772100) y [auditoría HTTPS corregida](https://github.com/osanchez2006/multiweb-lab/actions/runs/47680817745) terminaron correctamente: 32/32 Chromium. El código funcional desplegado no se modificó por este arreglo de test. SHA exacto de artefacto pendiente de confirmación.
+
+Build da903fd18dc9240421706df4c9ec9aeb5798ac51: guardas de indexación comercial, titular y contacto en build autorizado, cabecera noindex en preview. [CI](https://github.com/osanchez2006/multiweb-lab/actions/runs/47680959026) correcto, 64 Chromium y npm audit sin vulnerabilidades conocidas. Check Workers Builds correcto; falta identificar y verificar la nueva URL fija. Work estabilizado conserva e2d8dea; su preview histórica es ebd9771.
+
+Se añaden [paquete de validación](VALIDATION-PACK.md) y [preparación comercial](COMMERCIAL-PREPARATION.md), con ejercicios, respuestas, coste estándar .com y límites de disponibilidad, sin datos de usuarios ni gastos contratados. main intacta. Publicidad e indexación comercial desactivadas.
