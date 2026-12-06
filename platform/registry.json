@@ -122,6 +122,32 @@
         "Evaluar con usuarios",
         "Aprobar dominio e identidad comercial"
       ]
+    },
+    {
+      "slug": "data-toolkit",
+      "name": "Data Toolkit",
+      "targetVersion": "V1",
+      "branch": "develop/data-toolkit",
+      "delivery": {
+        "version": "V0.1 experimental",
+        "commit": "d995564e5a199f152ffd49261d7fe229818472a7",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/5",
+        "preview": null,
+        "previewCommit": null,
+        "domain": null
+      },
+      "evidence": {
+        "technical": null,
+        "deployment": null,
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Verificar CI del prototipo",
+        "Comparar flujos reales contra competidores y validar intención CSV frente a XLSX",
+        "Completar herramientas y pruebas antes de preview"
+      ]
     }
   ]
 }
