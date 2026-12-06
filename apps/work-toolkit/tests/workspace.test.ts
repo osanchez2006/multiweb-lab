@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { calendarIcs, timesheetCsv } from '../src/lib/transfers.ts';
+import { defaultWorkspace, monthDates, normalizePattern, readWorkspace, rowFor,
+  summary, typeAt, weekKey } from '../src/lib/workspace.ts';
+
+test('a 4-on 4-off cycle retains phase through leap day and dates before the anchor', () => {
+  const anchor = '2024-02-27';
+  const days = ['2024-02-26', ...monthDates('2024-02').slice(-3), ...monthDates('2024-03').slice(0, 6)];
+  assert.equal(days.map(day => typeAt(day, anchor, 'DDDDOOOO')).join(''), 'ODDDDOOOOD');
+});
+test('custom cycles support day, night and off symbols and reject invalid patterns', () => {
+  const pattern = normalizePattern('d,n o d');
+  assert.equal(pattern, 'DNOD');
+  assert.equal(typeAt('2024-06-02', '2024-06-01', pattern), 'N');
+  assert.equal(typeAt('2024-06-03', '2024-06-01', pattern), 'O');
+  assert.equal(typeAt('2024-06-05', '2024-06-01', pattern), 'D');
+  assert.throws(() => normalizePattern('OOO'), /including at least one shift/);
+  assert.throws(() => normalizePattern('DAY'), /D, N or O/);
+});
+test('February length and Monday week boundary reflect real civil dates', () => {
+  assert.equal(monthDates('2024-02').length, 29);
+  assert.equal(monthDates('2025-02').length, 28);
+  assert.equal(weekKey('2025-01-01'), '2024-12-30');
+  assert.equal(weekKey('2025-01-05'), '2024-12-30');
+  assert.equal(weekKey('2025-01-06'), '2025-01-06');
+});
+test('weekly hours from the previous month contribute to the first partial week', () => {
+  const workspace = defaultWorkspace('2025-03-31');
+  workspace.settings.pattern = 'D';
+  workspace.settings.day = { start: '07:00', end: '15:00', breaks: [] };
+  workspace.settings.pay = { threshold: 10, rate: 20, multiplier: 1.5, currency: 'USD' };
+  workspace.actuals = {
+    '2025-03-31': workspace.settings.day,
+    '2025-04-01': workspace.settings.day,
+  };
+  assert.deepEqual(summary(['2025-04-01', '2025-04-02'], workspace), {
+    plannedMinutes: 960, actualMinutes: 480, variance: 0, problems: 0, regular: 120, extra: 360, pay: 220,
+  });
+  const week = summary(['2025-03-31', '2025-04-01'], workspace);
+  assert.equal(week.pay, 380);
+});
+test('variance separates unlogged dates, unplanned logged shifts and unavailable plans', () => {
+  const workspace = defaultWorkspace('2025-03-29', 'Europe/Madrid');
+  workspace.settings.clock.mode = 'elapsed';
+  workspace.settings.pattern = 'ODO';
+  workspace.settings.day = { start: '02:30', end: '05:30', breaks: [] };
+  workspace.actuals['2025-03-30'] = { start: '03:15', end: '05:15', breaks: [] };
+  workspace.actuals['2025-03-31'] = { start: '07:00', end: '08:00', breaks: [] };
+  assert.match(rowFor('2025-03-30', workspace).problem!, /Planned shift.*02:30 does not exist/);
+  assert.equal(summary(['2025-03-30'], workspace).variance, null);
+  assert.equal(summary(['2025-03-30', '2025-03-31'], workspace).variance, 60);
+  assert.equal(summary(['2025-03-29'], workspace).variance, null);
+});
+test('JSON import round-trips valid data and rejects version, dates and invalid shifts', () => {
+  const workspace = defaultWorkspace('2025-01-15');
+  workspace.actuals['2025-01-15'] = { start: '20:00', end: '04:30', breaks: [30, 10] };
+  const encoded = JSON.parse(JSON.stringify(workspace));
+  assert.deepEqual(readWorkspace({ ...encoded, extra: 'ignored' }), workspace);
+  assert.throws(() => readWorkspace({ ...encoded, version: 2 }), /version is unsupported/);
+  assert.throws(() => readWorkspace({ ...encoded, actuals: { '2025-02-29': workspace.actuals['2025-01-15'] } }), /real calendar date/);
+  assert.throws(() => readWorkspace({ ...encoded, actuals: { '2025-01-15': { start: '07:00', end: '08:00', breaks: [61] } } }), /cannot exceed/);
+});
+test('CSV preserves planned and actual durations, integer minutes and negative variance', () => {
+  const workspace = defaultWorkspace('2025-01-15');
+  workspace.actuals['2025-01-15'] = { start: '07:00', end: '18:30', breaks: [30] };
+  const csv = timesheetCsv(['2025-01-15'], workspace);
+  assert.match(csv, /"2025-01-15","D","07:00","19:00","30","690","07:00","18:30","30","660","-30","wall","",""\r\n$/);
+});
+test('calendar export assigns overnight end to the next date and omits days off', () => {
+  const workspace = defaultWorkspace('2025-01-31');
+  workspace.settings.pattern = 'NO';
+  const ics = calendarIcs(['2025-01-31', '2025-02-01'], workspace, Date.parse('2025-01-01T00:00:00Z'));
+  assert.match(ics, /DTSTAMP:20250101T000000Z\r\nDTSTART:20250131T190000\r\nDTEND:20250201T070000/);
+  assert.equal(ics.match(/BEGIN:VEVENT/g)?.length, 1);
+});
+test('calendar export timestamps the chosen DST occurrence in UTC', () => {
+  const workspace = defaultWorkspace('2025-10-26', 'Europe/Madrid');
+  workspace.settings.clock = { mode: 'elapsed', zone: 'Europe/Madrid', fold: 'later' };
+  workspace.settings.day = { start: '02:15', end: '03:15', breaks: [] };
+  const ics = calendarIcs(['2025-10-26'], workspace);
+  assert.match(ics, /DTSTART:20251026T011500Z\r\nDTEND:20251026T021500Z/);
+});

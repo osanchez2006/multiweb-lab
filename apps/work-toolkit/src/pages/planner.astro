@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import ClockFields from '../components/ClockFields.astro';
+import { CURRENCIES } from '../lib/workspace';
+import { MIN_DATE, MAX_DATE } from '../lib/time';
+---
+<Base title="Shift Planner and Timesheet" description="Build a rotating schedule, record actual shifts and breaks, see weekly overtime, and export a local timesheet." active="planner" type="WebApplication">
+  <section class="hero compact"><div class="shell"><h1>Shift planner</h1><p>Set a rotation, log actual work and review your month in one workspace.</p></div></section>
+  <div class="shell planner-layout group-lg">
+    <noscript><p>Enable JavaScript to calculate, edit and export your planner on this device.</p></noscript>
+    <p class="status no-print" id="workspace-status" role="status"></p>
+    <p class="form-error no-print" id="workspace-error" role="alert"></p>
+    <div class="stage">
+      <div class="group-lg">
+        <section class="card group-lg" aria-labelledby="calendar-title">
+          <div class="planner-controls">
+            <h2 id="calendar-title">Shift calendar</h2>
+            <div class="actions no-print" aria-label="Month navigation">
+              <button type="button" class="secondary" id="previous-month">Previous</button>
+              <button type="button" class="secondary" id="next-month">Next</button>
+            </div>
+          </div>
+          <div class="form-grid no-print">
+            <label>Calendar month<input type="month" id="month-input" min="1970-01" max="2100-12" required /></label>
+            <label>Select a shift date<input type="date" id="date-input" min={MIN_DATE} max={MAX_DATE} required /></label>
+          </div>
+          <p><strong id="month-name"></strong></p>
+          <div class="calendar-grid" id="calendar-grid" aria-label="Select a date in the monthly shift calendar"></div>
+          <div class="legend"><span><i class="is-day"></i>Day shift</span><span><i class="is-night"></i>Night shift</span><span><i></i>Off</span><span>Logged = actual saved</span></div>
+        </section>
+        <section class="card group-lg" aria-labelledby="report-title">
+          <h2 id="report-title">Timesheet totals</h2>
+          <p class="form-hint">Overtime uses Monday–Sunday weeks. The shift belongs to its start date. Variance compares dates where actual hours are logged and a planned duration is available.</p>
+          <div class="group"><h3 id="period-month">Displayed month</h3><dl class="metrics" id="month-metrics"></dl></div>
+          <div class="group"><h3 id="period-week">Selected week</h3><dl class="metrics" id="week-metrics"></dl></div>
+          <p class="form-hint">Gross pay uses your hourly rate and overtime multiplier. Taxes and deductions are outside this estimate.</p>
+          <div class="group" id="logged-report"></div>
+        </section>
+      </div>
+      <div class="group-lg">
+        <section class="card group no-print" id="actual-shift" aria-labelledby="actual-title">
+          <h2 id="actual-title">Actual shift</h2>
+          <p><strong id="selected-date"></strong></p>
+          <p class="subtle" id="selected-plan"></p>
+          <p class="form-error" id="selected-problem"></p>
+          <form id="actual-form" aria-label="Actual shift">
+            <fieldset class="local-fields" data-local-fields disabled>
+            <div class="form-grid">
+              <label>Actual start<input type="time" name="start" required /></label>
+              <label>Actual end<input type="time" name="end" required /></label>
+            </div>
+            <label>Actual unpaid breaks<input name="breaks" maxlength="80" /><small>Whole minutes, separated by commas.</small></label>
+            <div class="actions">
+              <button type="submit">Save actual shift</button>
+              <button type="button" class="secondary" id="copy-plan">Copy planned times</button>
+              <button type="button" class="secondary" id="remove-actual" hidden>Remove actual shift</button>
+            </div>
+            <p class="form-error" id="actual-error" role="alert"></p>
+            </fieldset>
+          </form>
+        </section>
+        <details class="card no-print" id="rotation">
+          <summary>Rotation, timezone and rates</summary>
+          <form id="rotation-form" aria-label="Rotation, timezone and rates">
+            <fieldset class="local-fields" data-local-fields disabled>
+            <div class="form-grid">
+              <label>Rotation anchor<input name="anchor" type="date" min={MIN_DATE} max={MAX_DATE} required /></label>
+              <label>Rotation preset<select id="pattern-preset"><option value="DDDDOOOO">4 day shifts, 4 off</option><option value="DDDDOOOONNNNOOOO">4 days, 4 off, 4 nights, 4 off</option><option value="DDDDDOO">5 day shifts, 2 off</option><option value="custom">Custom sequence</option></select></label>
+            </div>
+            <label>Rotation pattern<input name="pattern" maxlength="90" autocomplete="off" spellcheck="false" required /><small>D = day, N = night, O = off. First symbol starts on the anchor date.</small></label>
+            <fieldset><legend>Day shift</legend><div class="form-grid">
+              <label>Day start<input type="time" name="dayStart" required /></label>
+              <label>Day end<input type="time" name="dayEnd" required /></label>
+              <label>Day unpaid breaks<input name="dayBreaks" maxlength="80" /><small>Comma-separated minutes.</small></label>
+            </div></fieldset>
+            <fieldset><legend>Night shift</legend><div class="form-grid">
+              <label>Night start<input type="time" name="nightStart" required /></label>
+              <label>Night end<input type="time" name="nightEnd" required /></label>
+              <label>Night unpaid breaks<input name="nightBreaks" maxlength="80" /><small>Comma-separated minutes.</small></label>
+            </div></fieldset>
+            <label>Time calculation<select name="mode"><option value="wall">Displayed clock time</option><option value="elapsed">Elapsed time in a time zone</option></select></label>
+            <ClockFields />
+            <fieldset><legend>Gross pay estimate</legend><div class="form-grid">
+              <label>Weekly overtime after (hours)<input name="threshold" type="number" step="any" min="0" max="168" required /></label>
+              <label>Hourly rate<input name="rate" type="number" step=".01" min="0" max="100000" required /></label>
+              <label>Overtime multiplier<input name="multiplier" type="number" step="any" min="0" max="10" required /></label>
+              <label>Currency<select name="currency">{CURRENCIES.map(currency => <option value={currency}>{currency}</option>)}</select></label>
+            </div></fieldset>
+            <div class="actions"><button type="submit">Save rotation and rates</button></div>
+            <p class="form-error" id="rotation-error" role="alert"></p>
+            </fieldset>
+          </form>
+        </details>
+        <section class="card group no-print" aria-labelledby="export-title">
+          <h2 id="export-title">Export and backup</h2>
+          <p class="subtle">CSV and ICS cover the displayed month. JSON backs up all saved actual shifts and settings.</p>
+          <div class="actions">
+            <button type="button" class="secondary" id="export-csv">Timesheet CSV</button>
+            <button type="button" class="secondary" id="export-ics">Calendar ICS</button>
+            <button type="button" class="secondary" id="export-json">Backup JSON</button>
+            <button type="button" class="secondary" id="print-workspace">Print report</button>
+          </div>
+          <div><label class="file-label"><span class="import-button">Restore JSON backup</span><input id="import-json" type="file" accept=".json,application/json" /></label></div>
+          <p class="privacy-note">Work data is saved in this browser. Download a backup before moving to a different device or site address. <a href="/privacy/">How local storage works</a>.</p>
+          <p class="form-error" id="export-error" role="alert"></p>
+        </section>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import '../client/planner';
+</script>

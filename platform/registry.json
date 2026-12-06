@@ -10,7 +10,7 @@
       "lastKnownReference": { "version": "V3.1", "commit": "ec30bae2e96f5c2a23986cf766235e8898e0e8f4", "preview": "https://ef392095-multiweb-lab.oscarsnzz2006-0ed.workers.dev/", "source": "Encargo de la fase, como punto de partida histórico" },
       "evidence": {
         "technical": { "date": "2026-12-05", "summary": "44 unitarias, 64 Chromium, 15 páginas compiladas, cero avisos en npm audit y 42 activos en Wrangler dry-run. Se probaron 2 flujos Chromium adicionales en la preview pública.", "source": "https://github.com/osanchez2006/multiweb-lab/pull/1" },
-        "deployment": { "date": "2026-12-05", "summary": "Preview pública fija, 14 rutas HTTP 200 y noindex, ads.txt 404. Flujo de compra parcial y proyecto con 220 líneas comprobados a 320 px.", "source": "https://github.com/osanchez2006/multiweb-lab/runs/145421842130" },
+        "deployment": { "date": "2026-12-05", "summary": "Preview de rama con 14 rutas HTTP 200 y noindex y ads.txt 404. Portada, proyectos y guía comprobados en la URL fija. Compra parcial y proyecto con 220 líneas verificados a 320 px.", "source": "https://github.com/osanchez2006/multiweb-lab/runs/145421842130" },
         "users": null, "monetization": null, "profit": null
       },
       "next": ["Evaluar con usuarios", "Aprobar dominio e identidad comercial"]

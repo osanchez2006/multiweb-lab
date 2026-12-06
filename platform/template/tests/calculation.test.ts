@@ -27,6 +27,7 @@ test('rejects foreign, corrupt, oversize and incompatible JSON backups', () => {
 });
 test('escapes spreadsheet formula prefixes, commas and quotes', () => {
   assert.equal(csv([['=x', '\uFEFF＋1', '\ttest', 'x,"y"', -2]]), `"'=x","'\uFEFF＋1","'\ttest","x,""y""",-2\r\n`);
+  assert.equal(csv([['﹦1', '㍑']]), `"'﹦1","㍑"\r\n`);
 });
 test('keeps namespaces separate in the same Storage provider', () => {
   const entries = new Map<string, string>();
