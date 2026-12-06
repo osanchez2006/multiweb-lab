@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {previewMatrix} from '../preview-matrix.mjs';
+const sha='a'.repeat(40);
+const product=(slug,url,commit=sha)=>({slug,delivery:{preview:url,previewCommit:commit}});
+test('unregistered candidates skipped',()=>assert.deepEqual(previewMatrix({products:[product('data-toolkit',null,null)]}),{include:[]}));
+test('isolated origins with exact preview commit selected',()=>{const p=product('label-print-kit','https://multiweb-label-print-kit-preview-aaaaaaa.example.workers.dev/');assert.deepEqual(previewMatrix({products:[p]}),{include:[{slug:'label-print-kit',sha,url:p.delivery.preview.slice(0,-1)}]});});
+test('reject incorrect or commercial origins and missing sha',()=>{for(const url of ['https://example.com/','https://multiweb-data-toolkit-preview-bbbbbbb.example.workers.dev/','https://multiweb-data-toolkit-preview-aaaaaaa.example.workers.dev/?a=1','https://multiweb-data-toolkit-preview-aaaaaaa.example.workers.dev/path/'])assert.throws(()=>previewMatrix({products:[product('data-toolkit',url)]}));assert.throws(()=>previewMatrix({products:[product('data-toolkit','https://multiweb-data-toolkit-preview-aaaaaaa.example.workers.dev/',null)]}));});

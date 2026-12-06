@@ -36,10 +36,9 @@
         "profit": null
       },
       "next": [
-        "Ensayo de configuración comercial en CI sin publicar",
-        "Validar con usuarios sobre la versión fija",
-        "Comprobar nombre y aprobar dominio, titular y contacto",
-        "Lanzamiento sin anuncios tras autorización"
+        "Ensayo comercial previo superado; preservar preview noindex",
+        "Validación externa",
+        "Posponer dominio, identidad y lanzamiento hasta cartera preparada"
       ]
     },
     {
@@ -152,6 +151,68 @@
         "Verificar release-info.json, cabeceras y suite Chromium contra URL pública",
         "Inspección visual manual y pruebas con libros guardados desde Excel/LibreOffice, memoria y dispositivos físicos",
         "Validación externa y revisión comercial antes de denominar V1"
+      ]
+    },
+    {
+      "slug": "label-print-kit",
+      "name": "Label Print Kit",
+      "targetVersion": "V1",
+      "branch": "develop/label-print-kit",
+      "delivery": {
+        "version": "V0.3 candidate",
+        "commit": "01aa104110808088e54f668f6980ea130b2fca86",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/6",
+        "preview": null,
+        "previewCommit": null,
+        "domain": null
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-06",
+          "summary": "V0.3: 18/18 unitarias, 20/20 Chromium (10 escenarios en escritorio y móvil), siete HTML auditados, seis lecturas independientes ZXing de símbolos EAN-13/UPC-A/Code128, dos PDF A4 con 15+5 etiquetas y tamaño dentro de 2 pt. CSV/TSV, cantidades, hojas parciales, calibración, verificación GTIN, SVG, print; check/build/audit (0 vulnerabilidades reportadas)/dry-run y paquete noindex.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47704044994"
+        },
+        "deployment": null,
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Desplegar preview aislada autorizada y verificar manifiesto/HTTP/Chromium",
+        "Revisión visual y pruebas físicas de impresión y escaneo; no certificar GS1",
+        "Evaluar compatibilidad de stock y utilidad con usuarios externos",
+        "Revisión comercial antes de V1"
+      ]
+    },
+    {
+      "slug": "cut-toolkit",
+      "name": "Cut Toolkit",
+      "targetVersion": "V1",
+      "branch": "develop/cut-toolkit",
+      "delivery": {
+        "version": "V0.1 candidate",
+        "commit": "0c6491409701ec9df015200e3016d04205c31dbb",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/7",
+        "preview": null,
+        "previewCommit": null,
+        "domain": null
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-06",
+          "summary": "V0.1: 17/17 unitarias, 10/10 Chromium, seis HTML auditados, tipos/build/audit (0 vulnerabilidades reportadas)/dry-run/paquete noindex. Stock finito, objetivos coste/material, unidades enteras, kerf conservador, cuatro heurísticas, prueba condicionada de mínimo para stock idéntico, 40 casos pequeños contra enumeración independiente, 500 partes, JSON/CSV.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47704667970"
+        },
+        "deployment": null,
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Desplegar preview aislada autorizada y verificar manifest/HTTP/Chromium",
+        "Revisión visual y contraste de problemas reales con talleres",
+        "Evaluar mejoras de entrada y persistencia sin afirmar óptimo mixto",
+        "Validación externa y revisión comercial antes de V1"
       ]
     }
   ]
