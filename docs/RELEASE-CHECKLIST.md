@@ -2,9 +2,9 @@
 
 ## Producción e indexación
 
-- Aprobar un origen HTTPS comercial y configurarlo como `SITE_URL` únicamente en la compilación de producción. Confirmar canónicas, Open Graph, navegación de migas y sitemap. My Projects mantiene `noindex` incluso en producción.
+- Aprobar un origen HTTPS comercial y configurar `SITE_URL` y `SITE_PUBLISH_ORIGIN` con exactamente el mismo origen sin barra final. La indexación exige `SITE_INDEXABLE=true`, `WORKERS_CI_BRANCH=main`, `SITE_CONTENT_REVIEWED=true`, `SITE_OWNER` y `SITE_CONTACT_EMAIL` válidos. Sin rama explícita o en desarrollo se conserva noindex. Confirmar canónicas, Open Graph, navegación de migas y sitemap. My Projects mantiene `noindex` incluso en producción.
 - Verificar rutas, respuesta 404 y que el despliegue de desarrollo conserve `noindex`. Probar la PR sin fusionar y registrar el commit cuyo contenido se aprobó.
-- Incorporar la identidad real del titular y el canal de contacto. `SITE_CONTACT_EMAIL` genera la ruta y el enlace de contacto al existir un origen canónico y un correo válido. Revisar la información de privacidad y los términos aplicables antes del lanzamiento.
+- Incorporar la identidad real del titular (`SITE_OWNER`) y el canal de contacto. `SITE_CONTACT_EMAIL` genera la ruta y el enlace de contacto al existir un origen canónico y un correo válido. Revisar la información de privacidad y los términos aplicables antes del lanzamiento.
 
 ## AdSense desactivado por defecto
 
