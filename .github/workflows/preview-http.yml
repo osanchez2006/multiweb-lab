@@ -18,3 +18,21 @@ jobs:
         with:
           node-version: '24'
       - run: node platform/verify-previews.mjs
+
+  cargo-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CARGO_PREVIEW_TEST_ORIGIN: https://multiweb-cargo-toolkit-preview-2de8854.oscarsnzz2006-0ed.workers.dev
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '2de8854ad662cf1a8019e216ee77677ede4a1817'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

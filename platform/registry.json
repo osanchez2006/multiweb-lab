@@ -90,7 +90,7 @@
         "version": "V1.1",
         "commit": "2de8854ad662cf1a8019e216ee77677ede4a1817",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/3",
-        "preview": null,
+        "preview": "https://multiweb-cargo-toolkit-preview-2de8854.oscarsnzz2006-0ed.workers.dev/",
         "previewCommit": null,
         "domain": null
       },
@@ -112,8 +112,8 @@
         "profit": null
       },
       "next": [
-        "Crear/verificar Worker independiente con la rama Cargo, no el Worker heredado de Build",
-        "Comprobar las rutas HTTPS y las pruebas Chromium",
+        "Confirmar HTTP, noindex y Chromium del Worker aislado localizado en el panel",
+        "Confirmar asociación de la versión desplegada con el SHA exacto",
         "Evaluar con usuarios",
         "Aprobar dominio e identidad comercial"
       ]
