@@ -8,7 +8,7 @@
       "branch": "develop/build-toolkit",
       "delivery": {
         "version": "V4",
-        "commit": "da903fd18dc9240421706df4c9ec9aeb5798ac51",
+        "commit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/1",
         "preview": "https://8dc5e362-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
         "domain": null,
@@ -23,7 +23,7 @@
       "evidence": {
         "technical": {
           "date": "2026-12-06",
-          "summary": "V4 con guardas de publicación alineadas con Cargo y Work, titular y contacto solo en producción, cabecera noindex en preview, nuevas pruebas de autorización. CI completo correcto, 64 Chromium y npm audit sin vulnerabilidades conocidas.",
+          "summary": "V4 con guardas de publicación alineadas con Cargo y Work, titular y contacto solo en producción, cabecera noindex en preview, nuevas pruebas de autorización. CI completo correcto, 64 Chromium y npm audit sin vulnerabilidades conocidas. El commit 2a4e8db adapta el test a origen local o remoto; revalidación CI iniciada.",
           "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47680959026"
         },
         "deployment": {
@@ -36,8 +36,9 @@
         "profit": null
       },
       "next": [
-        "Identificar preview fija del nuevo build y comprobar su cabecera noindex",
-        "Validación con usuarios del candidato identificado",
+        "Confirmar suite corregida sobre preview histórica",
+        "Identificar nueva preview fija de las guardas de publicación",
+        "Evaluar con usuarios",
         "Aprobar dominio e identidad comercial"
       ]
     },
@@ -68,15 +69,16 @@
         },
         "deployment": {
           "date": "2026-12-06",
-          "summary": "Auditoría HTTP independiente: 10 rutas correctas, noindex en meta y cabecera, sin canónicas comerciales ni etiquetas publicitarias conocidas. Preview histórica ebd9771 según PR #4, no contiene e2d8dea.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47680278865"
+          "summary": "Preview histórica ebd9771: auditoría HTTP anterior y 10/10 Chromium independientes, escritorio y móvil. No contiene e2d8dea.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47685551120"
         },
         "users": null,
         "monetization": null,
         "profit": null
       },
       "next": [
-        "Desplegar estabilización e2d8dea en preview aislada y repetir Chromium público",
+        "Desplegar paquete de preview e2d8dea, preservando la URL histórica",
+        "Verificar la nueva URL y su SHA",
         "Evaluar con usuarios",
         "Aprobar dominio e identidad comercial"
       ]

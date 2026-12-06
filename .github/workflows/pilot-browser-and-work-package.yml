@@ -13,25 +13,18 @@ jobs:
     timeout-minutes: 20
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
-      BUILD_PREVIEW: https://8dc5e362-multiweb-lab.oscarsnzz2006-0ed.workers.dev
+      BUILD_TOOLKIT_PREVIEW_URL: https://8dc5e362-multiweb-lab.oscarsnzz2006-0ed.workers.dev
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 'da903fd18dc9240421706df4c9ec9aeb5798ac51'
+          ref: '2a4e8db7fb902ab0d1af046bd4e84a34481484a0'
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Run existing functional tests on historical public V4
-        run: |
-          cat > playwright.public.config.ts <<'EOF'
-          import config from './playwright.config';
-          import { defineConfig } from '@playwright/test';
-          export default defineConfig({ ...config, webServer: undefined, use: { ...config.use, baseURL: process.env.BUILD_PREVIEW } });
-          EOF
-          npx playwright test --config playwright.public.config.ts
+      - run: npm run test:e2e
   work-public:
     runs-on: ubuntu-latest
     timeout-minutes: 20
