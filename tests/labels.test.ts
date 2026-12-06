@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {planLayout,gtinDigit,validateGtin,barcodeBits,parseBatch,schedule,positions,ensureBarcodeFit,sheetSvg,calibrationSvg} from '../src/lib/labels.ts';
 const input={paper:'a4' as const,width:60,height:42,marginX:10,marginY:10,gapX:2,gapY:2,offsetX:0,offsetY:0,skip:0};
-test('A4 nominal 18 positions and Letter 18 positions',()=>{const a=planLayout(input);assert.deepEqual([a.columns,a.rows,a.capacity],[3,6,18]);const l=planLayout({...input,paper:'letter'});assert.equal(l.capacity,18);});
+test('A4 nominal 18 positions and Letter 15 positions',()=>{const a=planLayout(input);assert.deepEqual([a.columns,a.rows,a.capacity],[3,6,18]);const l=planLayout({...input,paper:'letter'});assert.deepEqual([l.columns,l.rows,l.capacity],[3,5,15]);});
 test('integer-tenths geometry at exact boundary',()=>assert.equal(planLayout({...input,width:63,height:40,marginX:8.5,gapX:2}).columns,3));
 test('invalid geometry, skip, non-finite or out of bounds offsets',()=>{for(const update of [{width:0},{width:NaN},{width:60.01},{skip:18},{skip:-1},{marginX:0,offsetX:-1},{width:200,marginX:10},{height:280,marginY:10}])assert.throws(()=>planLayout({...input,...update}));});
 test('GTIN known EAN and UPC vectors',()=>{assert.equal(gtinDigit('590123412345'),'7');assert.equal(gtinDigit('03600029145'),'2');assert.equal(gtinDigit('1234567'),'0');assert.equal(gtinDigit('1234567890123'),'1');assert.equal(validateGtin('5901234123457').valid,true);assert.equal(validateGtin('5901234123458').expected,'7');});
