@@ -63,3 +63,44 @@ test('human-readable difference report and CSV export',async({page})=>{
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
 });
+
+test('changing a loaded workbook sheet invalidates the input and report',async({page})=>{
+ await page.goto('/tools/csv-compare/');
+ await page.getByLabel('Original CSV or Excel file').setInputFiles({name:'sample.xlsx',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',buffer:Buffer.from(workbook())});
+ await expect(page.locator('#before-note')).toContainText('sheet 1, 1 records');
+ await page.getByRole('button',{name:'Profile columns'}).click();await expect(page.getByRole('status')).toContainText('Column profile complete');
+ await page.getByLabel('Original XLSX sheet number').fill('2');
+ await expect(page.getByRole('status')).toContainText('Re-select the workbook');await expect(page.getByRole('button',{name:'Download JSON report'})).toBeDisabled();
+ await expect(page.locator('#before-note')).toHaveText('');
+});
+for(const generator of ['openpyxl','xlsxwriter']){
+ test('independent '+generator+' workbook roundtrip',async({page})=>{
+  await page.goto('/tools/csv-compare/');
+  const filename='tests/fixtures/generated/'+generator+'-values.xlsx';
+  await page.getByLabel('Original CSV or Excel file').setInputFiles(filename);
+  await expect(page.locator('#before-note')).toContainText('sheet 1, 2 records');
+  await page.getByLabel('Updated XLSX sheet number').fill('2');
+  await page.getByLabel('Updated CSV or Excel file (optional)').setInputFiles(filename);
+  await expect(page.locator('#after-note')).toContainText('sheet 2, 2 records');
+  await page.getByRole('button',{name:'Compare files'}).click();await expect(page.getByRole('status')).toContainText('Comparison complete');
+  const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download JSON report'}).click()]);
+  expect(JSON.parse(await readFile(await d.path(),'utf8'))).toEqual({added:['003'],removed:['002'],changed:[{key:'001',cells:[{column:'qty',before:'2',after:'3'}]}],unchanged:0});
+ });
+}
+test('independent date and boolean cell values',async({page})=>{
+ await page.goto('/tools/csv-compare/');await page.getByLabel('Original CSV or Excel file').setInputFiles('tests/fixtures/generated/openpyxl-types.xlsx');
+ await expect(page.locator('#before-note')).toContainText('1 records');await page.getByLabel('Updated data',{exact:true}).fill('id,date,flag\n001,2024-02-29T00:00:00.000Z,true');
+ await page.getByRole('button',{name:'Compare files'}).click();await expect(page.getByRole('status')).toContainText('Comparison complete');
+ const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download JSON report'}).click()]);
+ expect(JSON.parse(await readFile(await d.path(),'utf8'))).toEqual({added:[],removed:[],changed:[],unchanged:1});
+});
+test('large independent workbook under emulated CPU slowdown',async({page,browserName},info)=>{
+ test.setTimeout(60_000);const cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+ const start=Date.now();await page.goto('/tools/csv-compare/');
+ const load=Date.now();await page.getByLabel('Original CSV or Excel file').setInputFiles('tests/fixtures/generated/xlsxwriter-large.xlsx');
+ await expect(page.locator('#before-note')).toContainText('10000 records',{timeout:45_000});
+ const imported=Date.now();await page.getByRole('button',{name:'Profile columns'}).click();await expect(page.getByRole('status')).toContainText('Column profile complete',{timeout:45_000});
+ expect(await page.locator('#result').textContent()).toContain('10000');
+ console.log('DATA_LAB '+JSON.stringify({project:info.project.name,browser:browserName,cpuThrottle:4,navigationMs:load-start,importMs:imported-load,profileMs:Date.now()-imported,rows:10000}));
+ await cdp.send('Emulation.setCPUThrottlingRate',{rate:1});
+});

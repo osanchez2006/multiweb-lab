@@ -3,6 +3,7 @@ import { Parser } from 'saxen';
 export const MAX_XLSX_BYTES=8_000_000;
 const MAX_INFLATED=24_000_000, MAX_ENTRY=12_000_000;
 function fail(message:string):never{throw new Error(message);}
+const crcTable=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
 function xmlGuard(xml:string){
  if(/<!\s*(DOCTYPE|ENTITY)\b/i.test(xml))fail('XML DTDs and entities are not supported.');
  const parser=new Parser();
@@ -12,7 +13,9 @@ function xmlGuard(xml:string){
  parser.on('openTag',(qualified:string,attrs:()=>Record<string,string>)=>{
   const name=qualified.split(':').at(-1)!;
   if(!root)root=name;
+  if(root==='Relationships'&&name==='Relationship'&&attrs().TargetMode?.toLowerCase()==='external')fail('External relationships are not supported.');
   if(root!=='worksheet')return;
+  if(name==='mergeCell')fail('Merged cells are not supported. Use an unmerged values-only table.');
   if(name==='f')fail('Formula cells are not supported. Save a values-only copy first.');
   if(name==='row'){
    const r=attrs().r;
@@ -66,11 +69,12 @@ export async function validateXlsxArchive(buffer:ArrayBuffer){
   const xml=/\.(xml|rels)$/i.test(name);
   const stream=new Blob([buffer.slice(dataStart,dataEnd)]).stream();
   const reader=(method===8?stream.pipeThrough(new DecompressionStream('deflate-raw')):stream).getReader();
-  let actual=0,source='';
+  let actual=0,source='',actualCrc=0xffffffff;
   const textDecoder=new TextDecoder('utf-8',{fatal:true});
-  try{while(true){const {done,value}=await reader.read();if(done)break;actual+=value.byteLength;if(actual>inflated||actual>MAX_ENTRY)fail('Decompressed data exceeds its declared size.');if(xml)source+=textDecoder.decode(value,{stream:true});}}
+  try{while(true){const {done,value}=await reader.read();if(done)break;actual+=value.byteLength;if(actual>inflated||actual>MAX_ENTRY)fail('Decompressed data exceeds its declared size.');for(const byte of value)actualCrc=crcTable[(actualCrc^byte)&255]^(actualCrc>>>8);if(xml)source+=textDecoder.decode(value,{stream:true});}}
   finally{await reader.cancel().catch(()=>{});}
   if(actual!==inflated)fail('Decompressed size does not match its directory.');
+  if(((actualCrc^0xffffffff)>>>0)!==crc)fail('Workbook archive checksum does not match.');
   if(xml){source+=textDecoder.decode();xmlGuard(source);}
   p+=46+nameLength+extraLength+commentLength;
  }
