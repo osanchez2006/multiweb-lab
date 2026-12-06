@@ -21,6 +21,18 @@ Las pruebas pasaron en 44 casos unitarios y 64 Chromium, con compilación de 15 
 
 La auditoría competitiva de Build observó las cuatro páginas de referencia en Chromium a 390 px, todas con respuesta HTTP 200 y contenido ajustado al ancho del dispositivo. Aparecieron controles para compartir resultados en Inch Calculator y Omni Calculator y un control de exportación PDF en BuildPlot. En Calculator.net, el caso de 12 × 10 pies, pieza de 12 × 12 pulgadas, junta de 0,125 pulgadas y caja de diez devolvió 118 piezas y 12 cajas. Build estima por superficie, merma y formato comercial, por lo que corresponde revisar los supuestos cuando la junta determine el conteo. [Auditoría V4](https://github.com/osanchez2006/multiweb-lab/blob/d49c11699e9fa87f294999f38944886b303cf050/docs/V4-AUDIT.md) · [Inch Calculator](https://www.inchcalculator.com/paint-calculator/) · [Omni Calculator](https://www.omnicalculator.com/construction/flooring) · [Calculator.net](https://www.calculator.net/tile-calculator.html) · [BuildPlot](https://buildplot.tools/pavers/layout-planner)
 
+### Work Toolkit V1
+
+El planificador conecta el calendario rotativo con el registro de horas reales y las diferencias frente al plan. Admite patrones 4 on/4 off y personalizados, jornadas nocturnas, descansos, resúmenes y una estimación de paga con umbral definido por el usuario. Trabaja en minutos y distingue entre reloj local y tiempo transcurrido en cambios de hora. El navegador conserva un espacio de trabajo que se puede exportar a CSV, ICS o JSON e imprimir.
+
+El recorrido está pensado para una persona y un registro real por fecha. Quedan fuera los perfiles múltiples, la detección de solapamientos, los fichajes, la sincronización y las reglas de jornada o paga por jurisdicción. Toggl, Clockify, Hourdesk y AnyCalendar ya cubren varios pasos. La hipótesis de producto es que pasar de una rotación personal al registro real con los datos ya precargados reduzca trabajo. [Fórmulas, límites y competencia de Work](https://github.com/osanchez2006/multiweb-lab/blob/develop/work-toolkit/docs/WORK-TOOLKIT.md)
+
+### Cargo Toolkit V1
+
+El planificador reúne cajas con unidades mixtas, volumen, peso real y facturable, comparación de dos tarifas introducidas por el usuario y ocupación geométrica de un palé para una referencia. Admite transferencia desde una calculadora, edición y duplicación por SKU, hasta 100 líneas y archivos CSV y JSON. Trabaja con reglas configurables de divisor, redondeo y cálculo por caja o envío.
+
+El modelo de palé compara dos cuadrículas uniformes con giro de 0° y 90°. Los patrones mixtos, la optimización de contenedores, las tarifas en directo y la clasificación normativa quedan fuera del piloto. Freightos, PackMetric y CargoFormula ya resuelven varias de estas tareas. Queda por comprobar si la combinación de edición por SKU, perfiles de facturación y exportación en una pantalla ahorra pasos en envíos pequeños. [Fórmulas, límites y competencia de Cargo](https://github.com/osanchez2006/multiweb-lab/blob/7103f35200945f3af258b36161d01f4aa51ce7b3/README.md)
+
 ### Plantilla Multiweb
 
 El generador produce aplicaciones separadas con Astro y TypeScript. Incluye una calculadora funcional, identidad configurable, almacenamiento local, copia JSON validada, CSV, impresión, auditoría de artefactos y un flujo de GitHub Actions que se instala en cada una de las aplicaciones generadas. También se entregan el registro de productos y el seguimiento económico local. [Guía de la plantilla](../../platform/README.md)
