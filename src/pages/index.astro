@@ -1,0 +1,11 @@
+---
+import Page from '../components/Page.astro';
+import {product} from '../config';
+---
+<Page title={product.name} description={product.description}>
+ <p class="eyebrow">LOCAL LABEL WORKSPACE</p><h1>Prepare the next sheet, not just the next label.</h1>
+ <p class="hero-copy">Plan the paper, validate existing identifiers, enter quantities and reuse blank positions on a partly used sheet. Everything runs in your browser.</p>
+ <a class="call" href="/tools/label-sheets/">Plan a label sheet</a>
+ <div class="estimate-grid"><article class="panel"><h2>Batch and layout</h2><p>Measure custom A4 or Letter stock, import tab-separated records and plan label quantities.</p></article><article class="panel"><h2>Identifier checks</h2><p>Calculate GTIN check digits or verify existing numbers before preparing a label.</p><a href="/tools/gtin-check/">Check a GTIN</a></article></div>
+ <h2>Start with a paper test</h2><p>Use the 100 mm calibration page and check a sample label with your printer and scanner. This experimental tool does not assign GS1 identifiers or certify printing quality.</p><p><a href="/guide/">Read the step-by-step guide</a></p>
+</Page>
