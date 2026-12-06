@@ -1,5 +1,7 @@
+import JsBarcode from 'jsbarcode';
 import {csvRows} from './batch-csv.ts';
-export type Format='text'|'ean13'|'upca';
+export type Format='text'|'ean13'|'upca'|'code128';
+type BarcodeFormat=Exclude<Format,'text'>;
 export type Paper='a4'|'letter';
 export const papers={a4:{width:210,height:297},letter:{width:215.9,height:279.4}} as const;
 export type LayoutInput={paper:Paper;width:number;height:number;marginX:number;marginY:number;gapX:number;gapY:number;offsetX:number;offsetY:number;skip:number};
@@ -34,7 +36,15 @@ export function validateGtin(code:string){if(!/^[0-9]+$/.test(code)||![8,12,13,1
 const odd=['0001101','0011001','0010011','0111101','0100011','0110001','0101111','0111011','0110111','0001011'];
 const parity=['LLLLLL','LLGLGG','LLGGLG','LLGGGL','LGLLGG','LGGLLG','LGGGLL','LGLGLG','LGLGGL','LGGLGL'];
 const complement=(bits:string)=>[...bits].map(b=>b==='1'?'0':'1').join('');
-export function barcodeBits(code:string,format:'ean13'|'upca'){
+export function barcodeBits(code:string,format:BarcodeFormat){
+ if(format==='code128'){
+  if(!/^[\x20-\x7e]{1,24}$/.test(code)||!code.trim())throw Error('Code 128 requires 1–24 printable ASCII characters.');
+  const result:{encodings?:{data:string}[]}={};
+  JsBarcode(result as Parameters<typeof JsBarcode>[0],code,{format:'CODE128',displayValue:false});
+  const bits=result.encodings?.map(e=>e.data).join('')??'';
+  if(!/^[01]+$/.test(bits)||bits.length>400)throw Error('Unsupported Code 128 symbol.');
+  return bits;
+ }
  if(code.length!==(format==='ean13'?13:12)||!validateGtin(code).valid)throw Error('Invalid '+format.toUpperCase()+' check digit or length.');
  if(format==='ean13'&&code.startsWith('0'))throw Error('For a leading-zero EAN-13, use the equivalent 12-digit UPC-A value.');
  const data=format==='upca'?'0'+code:code;
@@ -44,7 +54,7 @@ export function barcodeBits(code:string,format:'ean13'|'upca'){
 }
 function validText(s:string,max:number,name:string){if(!s||[...s].length>max||/[\u0000-\u001f\u007f-\u009f\uD800-\uDFFF\uFFFE\uFFFF]/u.test(s))throw Error(name+' is empty, too long or contains unsupported control characters.');}
 export function parseBatch(source:string,format:Format,separator='\t'):Label[]{
- if(!['text','ean13','upca'].includes(format))throw Error('Unsupported label format.');
+ if(!['text','ean13','upca','code128'].includes(format))throw Error('Unsupported label format.');
  if(source.length>100_000)throw Error('Batch exceeds 100,000 characters.');
  const lines=csvRows(source,separator);
  const header=lines.shift();if(!header||header.length!==3||header.join('|')!=='code|title|qty')throw Error('Use the exact header: code, title, qty, with the selected delimiter.');
@@ -70,13 +80,22 @@ export function positions(layout:Layout,page:number,batch:ReturnType<typeof sche
  const start=(page-1)*layout.capacity;
  return Array.from({length:layout.capacity},(_,slot)=>{const index=start+slot-layout.skip;return {slot,x:round(layout.marginX+layout.offsetX+(slot%layout.columns)*(layout.width+layout.gapX)),y:round(layout.marginY+layout.offsetY+Math.floor(slot/layout.columns)*(layout.height+layout.gapY)),label:batch.expanded[index]??null};});
 }
-export function ensureBarcodeFit(layout:Layout,format:Format){if(format!=='text'&&(layout.width<42||layout.height<36))throw Error('EAN/UPC preview needs labels at least 42 × 36 mm. Do not shrink the symbol to force it to fit.');}
+export function barcodeWidth(code:string,format:BarcodeFormat){return round((barcodeBits(code,format).length+22)*.33);}
+export function ensureBarcodeFit(layout:Layout,format:Format,labels:Label[]=[]){
+ if(format==='text')return;
+ if(layout.height<36)throw Error('Barcode preview needs label height of at least 36 mm.');
+ if(format!=='code128'&&layout.width<42)throw Error('EAN/UPC preview needs label width of at least 42 mm. Do not shrink the symbol to force it to fit.');
+ for(const code of new Set(labels.map(l=>l.code))){
+  const width=barcodeWidth(code,format);
+  if(width+2>layout.width)throw Error('Barcode does not fit at the fixed module width. Required label width: '+(Math.ceil((width+2)*10)/10)+' mm. Use wider stock or a shorter internal identifier.');
+ }
+}
 const escapeXml=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&apos;");
 function text(s:string,x:number,y:number,available:number,size:number){
  const constrained=[...s].length*size*.85>available;
  return '<text x="'+round(x)+'" y="'+round(y)+'" text-anchor="middle" font-family="monospace" font-size="'+size+'" fill="#111"'+(constrained?' textLength="'+round(available)+'" lengthAdjust="spacingAndGlyphs"':'')+'>'+escapeXml(s)+'</text>';
 }
-export function symbol(code:string,format:'ean13'|'upca',x:number,y:number){
+export function symbol(code:string,format:BarcodeFormat,x:number,y:number){
  const bits=barcodeBits(code,format),module=.33,quiet=11;
  const width=(bits.length+quiet*2)*module;
  let bars='';for(let i=0;i<bits.length;i++)if(bits[i]==='1')bars+='<rect x="'+round((i+quiet)*module)+'" y="0" width="0.33" height="23"/>';
@@ -94,7 +113,8 @@ export function sheetSvg(layout:Layout,batch:ReturnType<typeof schedule>,format:
    content+=text(l.code,mid,p.y+layout.height*.75,layout.width-4,Math.min(3.8,layout.height*.23));
   }else{
    content+=text(l.title,mid,p.y+4,layout.width-4,3);
-   content+=symbol(l.code,format,mid-(117*.33)/2,p.y+7);
+   const width=barcodeWidth(l.code,format);if(width+2>layout.width)throw Error('Barcode does not fit at fixed module width.');
+   content+=symbol(l.code,format,mid-width/2,p.y+7);
    content+=text(l.code,mid,p.y+34,layout.width-4,3);
   }
  }

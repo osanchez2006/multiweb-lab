@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {planLayout,gtinDigit,validateGtin,barcodeBits,parseBatch,schedule,positions,ensureBarcodeFit,sheetSvg,calibrationSvg} from '../src/lib/labels.ts';
+import {planLayout,gtinDigit,validateGtin,barcodeBits,barcodeWidth,parseBatch,schedule,positions,ensureBarcodeFit,sheetSvg,calibrationSvg} from '../src/lib/labels.ts';
 const input={paper:'a4' as const,width:60,height:42,marginX:10,marginY:10,gapX:2,gapY:2,offsetX:0,offsetY:0,skip:0};
 test('A4 nominal 18 positions and Letter 15 positions',()=>{const a=planLayout(input);assert.deepEqual([a.columns,a.rows,a.capacity],[3,6,18]);const l=planLayout({...input,paper:'letter'});assert.deepEqual([l.columns,l.rows,l.capacity],[3,5,15]);});
 test('integer-tenths geometry at exact boundary',()=>assert.equal(planLayout({...input,width:63,height:40,marginX:8.5,gapX:2}).columns,3));
@@ -18,3 +18,6 @@ test('SVG contains one barcode per occupied position only',()=>{const a=planLayo
 
 test('comma and semicolon CSV handle quoted titles and leading zeroes',()=>{assert.deepEqual(parseBatch('code,title,qty\r\n001,"Blue, ""small""",2','text',','),[{code:'001',title:'Blue, "small"',quantity:2}]);assert.equal(parseBatch('code;title;qty\n001;"A;B";1','text',';')[0].title,'A;B');});
 test('CSV syntax and multiline label values are rejected',()=>{for(const value of ['code,title,qty\n1,"unclosed,1','code,title,qty\n1,"a"x,1','code,title,qty\n1,"a\nb",1'])assert.throws(()=>parseBatch(value,'text',','));});
+
+test('Code 128 internal identifiers encode with bounded fixed-width modules',()=>{assert.match(barcodeBits('BIN-001','code128'),/^[01]+$/);assert.ok(barcodeWidth('BIN-001','code128')>0);for(const code of ['','   ','é','a'.repeat(25),'A\nB'])assert.throws(()=>barcodeBits(code,'code128'));});
+test('Code 128 cannot silently shrink long codes to fit a narrow label',()=>{const layout=planLayout({...input,width:42});const labels=parseBatch('code\ttitle\tqty\nABCDEFGHIJKLMNOPQRSTUVWX\tExample\t1','code128');assert.throws(()=>ensureBarcodeFit(layout,'code128',labels),/Required label width/);});
