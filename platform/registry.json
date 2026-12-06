@@ -129,8 +129,8 @@
       "targetVersion": "V1",
       "branch": "develop/data-toolkit",
       "delivery": {
-        "version": "V0.4 experimental",
-        "commit": "28ecf25f0cf7abeba01a69e9834194d704f1fedf",
+        "version": "V0.6 candidate",
+        "commit": "cccab11cb2fc4a28c25f1650d3a40a59f80cf14b",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/5",
         "preview": null,
         "previewCommit": null,
@@ -139,8 +139,8 @@
       "evidence": {
         "technical": {
           "date": "2026-12-06",
-          "summary": "V0.4: 27/27 unitarias y 18/18 Chromium (9 escenarios, escritorio y móvil), 5 HTML auditados, comprobación de tipos, compilación, npm audit sin vulnerabilidades reportadas, Wrangler dry-run y paquete noindex con SHA256. CSV 100.000 filas/8 millones de caracteres/1 millón de celdas; importación XLSX limitada a tablas de valores, selección de hoja, preflight ZIP/XML, perfiles, limpieza y comparación, vista de resultados y exportaciones.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47698111734"
+          "summary": "V0.6: 29/29 unitarias y 30/30 Chromium (15 escenarios en escritorio y móvil emulado), seis HTML auditados, check/build/audit (0 vulnerabilidades reportadas)/dry-run y paquete noindex. Archivos XLSX de dos bibliotecas independientes, tipos fecha/booleano, integridad CRC, rechazo de celdas combinadas/relaciones externas, selección de hoja invalidada al cambiar, guía original y manifest de revisión.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47700577079"
         },
         "deployment": null,
         "users": null,
@@ -148,11 +148,10 @@
         "profit": null
       },
       "next": [
-        "Desplegar paquete V0.4 en Worker independiente, noindex y sin anuncios",
-        "Verificar todas las rutas públicas y ejecutar suite remota",
-        "Revisar visualmente y probar libros reales de Excel/LibreOffice, límites, memoria y accesibilidad manual",
-        "Validar utilidad con diez personas del público objetivo y comparar alternativas",
-        "Evaluar JSON y otras herramientas solo si encajan en el flujo; cerrar revisión comercial antes de denominar V1"
+        "Desplegar paquete V0.6 en Worker independiente con acceso autorizado",
+        "Verificar release-info.json, cabeceras y suite Chromium contra URL pública",
+        "Inspección visual manual y pruebas con libros guardados desde Excel/LibreOffice, memoria y dispositivos físicos",
+        "Validación externa y revisión comercial antes de denominar V1"
       ]
     }
   ]
