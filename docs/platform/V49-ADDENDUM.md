@@ -56,3 +56,22 @@ La simulación local rechazó una compilación comercial en desarrollo. En la si
 - Comparar cada piloto con herramientas de su propio mercado y usar la evidencia para decidir qué mejoras merecen mantenimiento. Conservar los volúmenes o pujas proporcionados como investigación previa hasta verificar su alcance y fecha.
 - Priorizar pruebas con usuarios y posibles errores de resultados antes de plantear páginas nuevas. El Gantt ampliado de Work y la clasificación normativa de Cargo se evalúan como líneas separadas.
 - La validación con usuarios sigue pendiente. Los protocolos fijan diez participantes por piloto y ocho tareas principales completadas correctamente sin ayuda como criterio inicial. Para avanzar a publicación comercial quedan por decidir dominio, identidad y contacto de cada producto y completar las revisiones de privacidad, indexación y monetización. La rentabilidad queda pendiente de medición. [Pruebas con usuarios](USER-TESTING.md) · [Preparación comercial](LAUNCH.md)
+
+
+## Actualización acumulativa — 6 de diciembre de 2026
+
+No reemplaza las observaciones históricas anteriores. Los commits locales b8aed7d (Work) y d07a8bf (plataforma) ya son consultables en GitHub. Las ramas contienen los avances previos de ChatGPT y Codex.
+
+| Entrega | SHA remoto | Evidencia |
+| --- | --- | --- |
+| Build V4 | `a745ffc13323d254b913b1da733fca9e402e2a9d` | [CI](https://github.com/osanchez2006/multiweb-lab/actions/runs/47527062540), [PR #1](https://github.com/osanchez2006/multiweb-lab/pull/1), preview histórica V4. |
+| Work V1 estabilizada | `e2d8dea7cd5abb2f3d175172e244d9d16a75b8b7` | [CI](https://github.com/osanchez2006/multiweb-lab/actions/runs/47677408806), [PR #4](https://github.com/osanchez2006/multiweb-lab/pull/4), controles comerciales explícitos y recuperación de datos ilegibles. |
+| Cargo V1.1 | `2de8854ad662cf1a8019e216ee77677ede4a1817` | [CI](https://github.com/osanchez2006/multiweb-lab/actions/runs/47676847193), [PR #3](https://github.com/osanchez2006/multiweb-lab/pull/3), múltiples envíos y Web Locks. |
+| Plataforma integrada | `ca8cb941ab79a1e5fc99884bb8147e53b86f7c4f` | [CI](https://github.com/osanchez2006/multiweb-lab/actions/runs/47676286006), recuperadas correcciones locales. |
+| Ensayo de tres raíces | `425cc289bddcf8b1b35d22c7e033101bedb6e5bf` | [CI](https://github.com/osanchez2006/multiweb-lab/actions/runs/47676792758), filtros y ensayo de rollback. Usaba Cargo e061c85 y Work ebd9771, no sus revisiones posteriores. |
+
+Work: [preview histórica de ebd9771](https://multiweb-work-toolkit-preview-ebd9771.oscarsnzz2006-0ed.workers.dev/), con los resultados HTTPS reportados en PR #4. No confundirla con la revisión de Work publicada después. Cargo: el código V1.1 y los checks CI están comprobados; no consta aún una URL pública verificada.
+
+Los checks de Cloudflare Workers Builds del Worker heredado `multiweb-lab` terminaron en error en ramas de Cargo, Work, plataforma y ensayo; el CI propio de cada rama terminó correctamente. No se debe interpretar el dry-run como despliegue. Revisar la asociación del repositorio y las ramas con cada Worker y usar un Worker separado por producto. La vista pública aislada de Work comunicada por Codex es independiente del check heredado.
+
+Los dominios, validación con usuarios, indexación comercial, monetización y rentabilidad observada continúan pendientes. El registro distingue el SHA remoto de la preview histórica. La automatización de comprobación HTTP solo accede a las URLs ya registradas; no modifica ni publica contenido.

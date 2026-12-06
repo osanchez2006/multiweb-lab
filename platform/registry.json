@@ -1,39 +1,122 @@
 {
-  "asOf": "2026-12-05",
+  "asOf": "2026-12-06",
   "products": [
     {
       "slug": "build-toolkit",
       "name": "Build Toolkit",
       "targetVersion": "V4",
       "branch": "develop/build-toolkit",
-      "delivery": { "version": "V4", "commit": "d49c11699e9fa87f294999f38944886b303cf050", "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/1", "preview": "https://8dc5e362-multiweb-lab.oscarsnzz2006-0ed.workers.dev/", "domain": null },
-      "lastKnownReference": { "version": "V3.1", "commit": "ec30bae2e96f5c2a23986cf766235e8898e0e8f4", "preview": "https://ef392095-multiweb-lab.oscarsnzz2006-0ed.workers.dev/", "source": "Encargo de la fase, como punto de partida histórico" },
-      "evidence": {
-        "technical": { "date": "2026-12-05", "summary": "44 unitarias, 64 Chromium, 15 páginas compiladas, cero avisos en npm audit y 42 activos en Wrangler dry-run. Se probaron 2 flujos Chromium adicionales en la preview pública.", "source": "https://github.com/osanchez2006/multiweb-lab/pull/1" },
-        "deployment": { "date": "2026-12-05", "summary": "Preview de rama con 14 rutas HTTP 200 y noindex y ads.txt 404. Portada, proyectos y guía comprobados en la URL fija. Compra parcial y proyecto con 220 líneas verificados a 320 px.", "source": "https://github.com/osanchez2006/multiweb-lab/runs/145421842130" },
-        "users": null, "monetization": null, "profit": null
+      "delivery": {
+        "version": "V4",
+        "commit": "a745ffc13323d254b913b1da733fca9e402e2a9d",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/1",
+        "preview": "https://8dc5e362-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
+        "domain": null,
+        "previewCommit": null
       },
-      "next": ["Evaluar con usuarios", "Aprobar dominio e identidad comercial"]
+      "lastKnownReference": {
+        "version": "V3.1",
+        "commit": "ec30bae2e96f5c2a23986cf766235e8898e0e8f4",
+        "preview": "https://ef392095-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
+        "source": "Encargo de la fase, como punto de partida histórico"
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-05",
+          "summary": "V4: 44 unitarias y 64 Chromium reportadas por Codex; comprobación independiente del commit a745ffc con tipos, unitarias, compilación, E2E, auditoría y dry-run correctos.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47527062540"
+        },
+        "deployment": {
+          "date": "2026-12-05",
+          "summary": "Preview de rama con 14 rutas HTTP 200 y noindex y ads.txt 404. Portada, proyectos y guía comprobados en la URL fija. Compra parcial y proyecto con 220 líneas verificados a 320 px. Preview histórica V4; la asociación exacta de la URL fija con un SHA desplegado no se ha verificado independientemente.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/runs/145421842130"
+        },
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Comprobar preview fija y registrar evidencia de publicación",
+        "Evaluar con usuarios",
+        "Aprobar dominio e identidad comercial"
+      ]
     },
     {
       "slug": "work-toolkit",
       "name": "Work Toolkit",
       "targetVersion": "V1",
       "branch": "develop/work-toolkit",
-      "delivery": { "version": null, "commit": null, "pullRequest": null, "preview": null, "domain": null },
-      "lastKnownReference": null,
-      "evidence": { "technical": null, "deployment": null, "users": null, "monetization": null, "profit": null },
-      "next": ["Registrar el commit y las pruebas de la nueva versión", "Evaluar con usuarios", "Aprobar dominio e identidad comercial"]
+      "delivery": {
+        "version": "V1 estabilizada",
+        "commit": "e2d8dea7cd5abb2f3d175172e244d9d16a75b8b7",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/4",
+        "preview": "https://multiweb-work-toolkit-preview-ebd9771.oscarsnzz2006-0ed.workers.dev/",
+        "previewCommit": "ebd9771580bd5740847a072371ee468d6127c93b",
+        "domain": null
+      },
+      "lastKnownReference": {
+        "version": "V1 original",
+        "commit": "b8aed7dfa0ebcda0d7505508bb8467e024e1f1e1",
+        "preview": null,
+        "source": "https://github.com/osanchez2006/multiweb-lab/pull/4"
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-06",
+          "summary": "CI correcto del nuevo commit e2d8dea: comprobación de tipos, unitarias (incluye cuatro casos de autorización), E2E, compilación, npm audit y dry-run. V1 anterior: 34 unitarias y 10 Chromium reportadas; nuevos casos de recuperación e indexación.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47677408806"
+        },
+        "deployment": {
+          "date": "2026-12-06",
+          "summary": "Codex reporta 10 pruebas Chromium sobre HTTPS y diez rutas HTTP 200/noindex del Worker aislado construido desde ebd9771. La URL no contiene las mejoras posteriores de e2d8dea hasta nuevo despliegue verificado.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/pull/4"
+        },
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Verificar la preview histórica y desplegar una nueva aislada con la estabilización",
+        "Evaluar con usuarios",
+        "Aprobar dominio e identidad comercial"
+      ]
     },
     {
       "slug": "cargo-toolkit",
       "name": "Cargo Toolkit",
-      "targetVersion": "V1",
+      "targetVersion": "V1.1",
       "branch": "develop/cargo-toolkit",
-      "delivery": { "version": null, "commit": null, "pullRequest": null, "preview": null, "domain": null },
-      "lastKnownReference": null,
-      "evidence": { "technical": null, "deployment": null, "users": null, "monetization": null, "profit": null },
-      "next": ["Registrar el commit y las pruebas de la nueva versión", "Evaluar con usuarios", "Aprobar dominio e identidad comercial"]
+      "delivery": {
+        "version": "V1.1",
+        "commit": "2de8854ad662cf1a8019e216ee77677ede4a1817",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/3",
+        "preview": null,
+        "previewCommit": null,
+        "domain": null
+      },
+      "lastKnownReference": {
+        "version": "V1",
+        "commit": "7103f35200945f3af258b36161d01f4aa51ce7b3",
+        "preview": null,
+        "source": "https://github.com/osanchez2006/multiweb-lab/pull/3"
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-06",
+          "summary": "CI correcto: tipos, unitarias, E2E, compilación, auditoría y dry-run. V1.1 incorpora hasta 24 envíos, migración de V1, Web Locks, exportación de borrador, protección y recuperación. Sin Web Locks queda una carrera residual.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47676847193"
+        },
+        "deployment": null,
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Crear/verificar Worker independiente con la rama Cargo, no el Worker heredado de Build",
+        "Comprobar las rutas HTTPS y las pruebas Chromium",
+        "Evaluar con usuarios",
+        "Aprobar dominio e identidad comercial"
+      ]
     }
   ]
 }

@@ -1,0 +1,20 @@
+name: Multiweb public preview HTTP checks
+on:
+  push:
+    branches: [develop/multiweb-platform]
+    paths:
+      - 'platform/registry.json'
+      - 'platform/verify-previews.mjs'
+      - '.github/workflows/preview-http.yml'
+permissions:
+  contents: read
+jobs:
+  public-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node platform/verify-previews.mjs
