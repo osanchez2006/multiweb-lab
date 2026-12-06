@@ -36,3 +36,9 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:28rem; overflow:a
 button:disabled { opacity:.65; cursor:not-allowed; }
 
 .actions button { max-width:100%; overflow-wrap:anywhere; } #before-note,#after-note { font-size:.9rem; }
+
+.eyebrow { font-size:.8rem; letter-spacing:.12em; font-weight:750; color:#245a96; margin-top:2rem; } .hero-copy { font-size:1.15rem; max-width:58ch; }
+.secondary-link { margin-inline-start:.9rem; display:inline-block; } .feature-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:1rem; margin-block:2rem; }
+.feature-grid h2 { font-size:1.1rem; } .report-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); gap:.5rem; margin-block:1rem; }
+.report-stats>div { background:#eef2f8; padding:.7rem; border-radius:.4rem; overflow-wrap:anywhere; } .report-stats span,.report-stats strong {display:block;} .report-stats span {font-size:.83rem;} .report-stats strong {font-size:1.45rem;}
+.report-table {overflow:auto; max-width:100%; max-height:28rem; margin-block:1rem;} table {border-collapse:collapse; width:100%; font-size:.86rem;} th,td {padding:.6rem; border:1px solid #b5c3c0; text-align:left; vertical-align:top; min-width:6rem; max-width:17rem; overflow-wrap:anywhere;} th {background:#eef2f8; position:sticky; top:0;} details {margin-block:.8rem;} summary {cursor:pointer; font-weight:650;}

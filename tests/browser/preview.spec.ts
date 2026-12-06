@@ -54,3 +54,12 @@ test('XLSX formulas rejected and old input cleared',async({page})=>{
  await expect(page.getByLabel('Original data',{exact:true})).toHaveValue('');
  await expect(page.getByRole('button',{name:'Download JSON report'})).toBeDisabled();
 });
+
+test('human-readable difference report and CSV export',async({page})=>{
+ await page.goto('/');await page.getByRole('link',{name:'Open data workspace'}).click();await page.getByRole('button',{name:'Load example'}).click();await page.getByRole('button',{name:'Compare files'}).click();await expect(page.getByRole('status')).toContainText('Comparison complete');
+ const table=page.getByRole('table',{name:'Report preview'});await expect(table).toBeVisible();await expect(table).toContainText('Added');await expect(table).toContainText('Changed');await expect(table).toContainText('Removed');
+ const [download]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download protected CSV'}).click()]);
+ expect(download.suggestedFilename()).toBe('data-toolkit-differences.csv');expect(await readFile(await download.path(),'utf8')).toContain('"Changed","001","qty","2","3"');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
+});
