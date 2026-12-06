@@ -1,0 +1,34 @@
+{
+  "slug": "data-toolkit",
+  "workerName": "multiweb-data-toolkit",
+  "name": "Data Toolkit",
+  "language": "en",
+  "accent": "#245a96",
+  "content": "demo",
+  "description": "Review CSV files, detect duplicate identifiers and compare two versions locally without uploading your data.",
+  "origin": null,
+  "operator": null,
+  "contactEmail": null,
+  "storageSuffix": "data-toolkit",
+  "categories": [
+    {
+      "id": "data-quality",
+      "title": "Data quality"
+    }
+  ],
+  "tools": [
+    {
+      "slug": "csv-compare",
+      "category": "data-quality",
+      "name": "CSV comparison and duplicate finder",
+      "description": "Inspect duplicate keys and compare CSV records by a unique identifier, then download a local JSON report."
+    }
+  ],
+  "adsense": {
+    "publisher": null,
+    "sellerVerification": false
+  },
+  "consent": {
+    "mode": "off"
+  }
+}

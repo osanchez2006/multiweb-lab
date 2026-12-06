@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseCsv,inspect,compare} from '../src/lib/csv.ts';
+test('quotes, CRLF, BOM and multiline fields',()=>assert.deepEqual(parseCsv('\uFEFFid,name\r\n001,"a, b"\r\n002,"line\n""quoted"""\r\n'),{columns:['id','name'],rows:[['001','a, b'],['002','line\n"quoted"']]}));
+test('semicolons and tabs',()=>{assert.equal(parseCsv('id;x\n01;2',';').rows[0][0],'01');assert.equal(parseCsv('id\tx\na\tb','\t').rows[0][1],'b');});
+for(const input of ['','id,id\n1,2','id,x\n1','id\n"bad','id\na"b','id\n"a"x','id,\n1,2'])test('rejects malformed '+JSON.stringify(input),()=>assert.throws(()=>parseCsv(input)));
+test('blank keys and duplicates',()=>assert.deepEqual(inspect(parseCsv('id,x\n1,a\n1,b\n ,c'),'id'),{rows:3,blank:[3],duplicates:[{key:'1',rows:[1,2]}]}));
+test('compare reordered headers and rows, additions, removals and changed cells',()=>assert.deepEqual(compare(parseCsv('id,x\n001,a\n002,b\n004,d'),parseCsv('x,id\nd,004\nc,003\nz,001'),'id'),{added:['003'],removed:['002'],changed:[{key:'001',cells:[{column:'x',before:'a',after:'z'}]}],unchanged:1}));
+test('rejects ambiguous key and mismatched schema',()=>{assert.throws(()=>compare(parseCsv('id\na\na'),parseCsv('id\na'),'id'));assert.throws(()=>compare(parseCsv('id,x\na,1'),parseCsv('id,y\na,1'),'id'));});
+test('prototype-like keys are data',()=>assert.equal(compare(parseCsv('id\n__proto__'),parseCsv('id\n__proto__'),'id').unchanged,1));
+test('limits',()=>{assert.throws(()=>parseCsv('x'.repeat(500001)));assert.throws(()=>parseCsv('id\n'+'a\n'.repeat(5001)));assert.throws(()=>parseCsv(Array.from({length:101},(_,i)=>'c'+i).join(',')));});

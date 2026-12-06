@@ -1,0 +1,11 @@
+---
+import Page from '../components/Page.astro';
+import { product } from '../config';
+---
+<Page title="Privacy" description={`Understand where ${product.name} stores calculator data and how to keep or remove a backup.`}>
+  <h1>Privacy</h1>
+  <p>CSV inputs and reports are processed in the browser. The workspace does not intentionally persist data between visits or send file contents to the application. Reload or clear the fields to remove the working data.</p>
+  <p>Downloads are files on your device. Reports are plain JSON files saved to your device. Check its contents before sharing it.</p>
+  <p>The current build contains no analytics or ads. The network provider may process requests needed to deliver the pages.</p>
+  {Astro.site && product.operator && <p>Site operator: {product.operator}. {product.contactEmail && <a href={`mailto:${product.contactEmail}`}>Contact the operator</a>}</p>}
+</Page>

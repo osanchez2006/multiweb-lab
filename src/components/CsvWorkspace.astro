@@ -1,0 +1,40 @@
+<section aria-label="CSV workspace">
+  <p>Use a header row and a unique identifier such as SKU or record ID. Values are compared exactly as text: leading zeroes, case and whitespace are significant. Row numbers in reports start at 1 for the first data record.</p>
+  <div class="estimate-grid">
+    <div class="panel"><h2>Inputs</h2>
+      <label for="separator">Delimiter</label><select id="separator"><option value=",">Comma</option><option value=";">Semicolon</option><option value="tab">Tab</option></select>
+      <label for="key">Identifier column</label><input id="key" value="id" maxlength="200" />
+      <label for="before-file">Original CSV file</label><input id="before-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" />
+      <label for="before">Original data</label><textarea id="before" spellcheck="false" maxlength="500000"></textarea>
+      <label for="after-file">Updated CSV file (optional)</label><input id="after-file" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" />
+      <label for="after">Updated data</label><textarea id="after" spellcheck="false" maxlength="500000"></textarea>
+      <div class="actions"><button id="sample" type="button">Load example</button><button id="inspect" type="button">Find duplicates</button><button id="compare" type="button">Compare files</button><button id="clear" type="button">Clear</button></div>
+    </div>
+    <div class="panel"><h2>Report</h2><p id="status" role="status" aria-live="polite">Load or paste CSV data to begin.</p><pre id="result" aria-label="Report details"></pre><button id="download" type="button" disabled>Download JSON report</button></div>
+  </div>
+  <h2>How to compare</h2><p>Choose the delimiter, enter the exact header of your identifier column and paste the two versions. Duplicate or blank identifiers block comparison to avoid ambiguous matches. Reordered rows or columns do not count as changes.</p>
+  <h2>Limits</h2><p>Up to 5,000 data records, 100 columns and 500,000 characters per input. UTF-8 CSV or tab-separated text only; Excel workbooks, automatic encoding detection, fuzzy matching and spreadsheet formulas are not supported. Export a copy as CSV first. Data is not intentionally stored or uploaded. Reports may contain sensitive values; review them before sharing.</p>
+</section>
+<script>
+import { parseCsv, inspect, compare, MAX_CHARS } from '../lib/csv';
+const get=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
+const before=get<HTMLTextAreaElement>('before'),after=get<HTMLTextAreaElement>('after'),key=get<HTMLInputElement>('key'),separator=get<HTMLSelectElement>('separator');
+const result=get<HTMLElement>('result'),status=get<HTMLElement>('status'),download=get<HTMLButtonElement>('download');
+let report:string|undefined,revision=0;
+const invalidate=()=>{revision++;report=undefined;download.disabled=true;result.textContent='';status.textContent='Inputs changed. Run a new check.';};
+[before,after,key,separator].forEach(el=>el.addEventListener('input',invalidate));
+for(const [id,target] of [['before-file',before],['after-file',after]] as const){
+ const input=get<HTMLInputElement>(id);
+ input.addEventListener('change',async()=>{const file=input.files?.[0];if(!file)return;invalidate();const rev=revision;try{if(file.size>2_000_000)throw new Error('File exceeds the size limit.');const text=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());if(text.length>MAX_CHARS)throw new Error('File exceeds the character limit.');if(rev!==revision)return;target.value=text;invalidate();}catch(e){if(rev===revision)status.textContent=e instanceof Error?e.message:'Could not read the file.';}finally{input.value='';}});
+}
+function run(mode:'inspect'|'compare'){
+ invalidate();
+ try{const sep=separator.value==='tab'?'\t':separator.value;const a=parseCsv(before.value,sep);const output=mode==='inspect'?inspect(a,key.value):compare(a,parseCsv(after.value,sep),key.value);
+ report=JSON.stringify(output,null,2);result.textContent=report;download.disabled=false;status.textContent=mode==='inspect'?'Duplicate review complete.':'Comparison complete.';
+ }catch(e){status.textContent=e instanceof Error?e.message:'Unable to process input.';}
+}
+get('sample').addEventListener('click',()=>{separator.value=',';key.value='id';before.value='id,name,qty\n001,Paint,2\n002,Tile,4';after.value='name,qty,id\nPaint,3,001\nGrout,1,003';invalidate();});
+get('inspect').addEventListener('click',()=>run('inspect'));get('compare').addEventListener('click',()=>run('compare'));
+get('clear').addEventListener('click',()=>{before.value='';after.value='';invalidate();});
+download.addEventListener('click',()=>{if(report===undefined)return;const url=URL.createObjectURL(new Blob([report],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='data-toolkit-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+</script>
