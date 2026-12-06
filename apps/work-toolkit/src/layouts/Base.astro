@@ -11,7 +11,7 @@ interface Props {
 }
 const { title, description, active, forceNoindex = false, type = 'WebPage' } = Astro.props;
 const pageTitle = active === 'home' ? 'Work Toolkit | Shift planning and work hours' : title + ' | ' + SITE_NAME;
-const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
+const canonical = indexable && !forceNoindex && Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const data = {
   '@context': 'https://schema.org', '@type': type, name: title, description,
   ...(canonical ? { url: canonical.href } : {}),

@@ -14,7 +14,7 @@ export default defineConfig({
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
   webServer: external ? undefined : {
-    command: 'npm run preview -- --host 127.0.0.1 --port ' + port,
+    command: 'npm run preview -- --ignore-lock --host 127.0.0.1 --port ' + port,
     url: baseURL,
     timeout: 25_000,
   },
