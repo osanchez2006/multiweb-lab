@@ -137,15 +137,19 @@
         "domain": null
       },
       "evidence": {
-        "technical": null,
+        "technical": {
+          "date": "2026-12-06",
+          "summary": "V0.1: 14/14 unitarias, 6/6 Chromium (3 escenarios en escritorio y móvil), 5 HTML auditados, comprobación de tipos, compilación, npm audit 0 vulnerabilidades y Wrangler dry-run correctos. No hay despliegue público.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47695811174"
+        },
         "deployment": null,
         "users": null,
         "monetization": null,
         "profit": null
       },
       "next": [
-        "Verificar CI del prototipo",
-        "Comparar flujos reales contra competidores y validar intención CSV frente a XLSX",
+        "Evaluar los flujos competidores y validar la intención CSV frente a XLSX",
+        "Ampliar límites mediante procesamiento eficiente y probar archivos grandes",
         "Completar herramientas y pruebas antes de preview"
       ]
     }

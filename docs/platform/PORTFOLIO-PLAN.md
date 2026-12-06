@@ -19,3 +19,7 @@ Primera implementación V0.1, commit d995564e5a199f152ffd49261d7fe229818472a7, P
 Para cada producto: conjunto funcional conectado, al menos 20 casos de referencia cuando proceda, tipos/unitarias, E2E escritorio/móvil, accesibilidad, seguridad de importación/exportación, rendimiento, privacidad, SEO técnico, CI reproducible, preview aislada noindex, evidencia de utilidad y plan comercial. Validación con usuarios externos no sustituible por CI. Dominios y cuentas de anuncios solo tras decisión explícita del titular. Si el producto no cumple criterios, mantenerlo experimental, no declarar terminado.
 
 Próximos pasos: terminar Data antes de multiplicar prototipos; preparar un mecanismo de despliegue no comercial aislado para las apps restantes; preservar main; ensayar arquitectura conjunta sin migración; mantener registro y documento maestro acumulativo.
+
+## Resultado comprobado de V0.1
+
+[CI 47695811174](https://github.com/osanchez2006/multiweb-lab/actions/runs/47695811174) terminó correctamente: 14 unitarias, 6 Chromium (3 escenarios en dos dispositivos), 5 páginas HTML auditadas, tipos, compilación, npm audit sin vulnerabilidades reportadas y dry-run. No hay preview pública ni validación humana. Los resultados son de la compilación local del runner. Se preserva main.
