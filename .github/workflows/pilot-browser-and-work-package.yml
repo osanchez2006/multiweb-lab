@@ -1,0 +1,86 @@
+name: Public pilot browser checks and Work preview package
+on:
+  push:
+    branches: [develop/multiweb-platform]
+    paths:
+      - '.github/workflows/pilot-browser-and-work-package.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      BUILD_PREVIEW: https://8dc5e362-multiweb-lab.oscarsnzz2006-0ed.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'da903fd18dc9240421706df4c9ec9aeb5798ac51'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run existing functional tests on historical public V4
+        run: |
+          cat > playwright.public.config.ts <<'EOF'
+          import config from './playwright.config';
+          import { defineConfig } from '@playwright/test';
+          export default defineConfig({ ...config, webServer: undefined, use: { ...config.use, baseURL: process.env.BUILD_PREVIEW } });
+          EOF
+          npx playwright test --config playwright.public.config.ts
+  work-public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      WORK_TOOLKIT_PREVIEW_URL: https://multiweb-work-toolkit-preview-ebd9771.oscarsnzz2006-0ed.workers.dev
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'ebd9771580bd5740847a072371ee468d6127c93b'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+  work-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+      WORKERS_CI_BRANCH: develop/work-toolkit
+      WORK_TOOLKIT_INDEXABLE: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 'e2d8dea7cd5abb2f3d175172e244d9d16a75b8b7'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: npx wrangler deploy --dry-run
+      - name: Prepare static preview archive and manifest (no deployment)
+        run: |
+          grep -q 'X-Robots-Tag: noindex, nofollow' dist/_headers
+          test ! -f dist/ads.txt
+          mkdir -p package
+          git rev-parse HEAD > package/SOURCE-COMMIT.txt
+          (cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum) > package/SHA256SUMS.txt
+          (cd dist && zip -q -r ../package/work-preview.zip .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: work-preview-e2d8dea
+          path: package/
+          retention-days: 7
+          if-no-files-found: error
