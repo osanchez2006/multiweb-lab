@@ -37,3 +37,11 @@ Revisión de páginas públicas del proveedor el 5 de diciembre de 2026. **Obser
 ## Limitaciones del piloto
 
 La app tiene un espacio local y un registro real por fecha. Quedan fuera múltiples perfiles, registro por fichajes, detección de solapamientos, sincronización entre dispositivos y tramos de pago diarios o por jurisdicción. Los archivos exportados pueden contener datos laborales. El usuario decide cuándo compartirlos. Conviene validar primero la configuración de una rotación, el registro de un turno nocturno y la exportación para decidir qué pasos necesitan simplificación.
+
+## Verificación de V1
+
+El 6 de diciembre de 2026 la revisión de tipos pasó sin errores ni avisos. Pasaron 34 pruebas unitarias y 10 Chromium en escritorio y móvil. La batería recorrió las diez rutas públicas, comprobó la respuesta 404 y la ausencia de solicitudes a terceros, y aplicó axe a cuatro páginas en ambas configuraciones. Verificó la rotación, el registro y las exportaciones CSV, ICS y JSON. Los formularios permanecen desactivados sin JavaScript. `npm audit` informó cero vulnerabilidades.
+
+La compilación de preview generó 11 páginas HTML con `noindex, nofollow`, sitemap vacío, cabecera estática y sin canónicas comerciales aun configurando el origen. Wrangler preparó 29 archivos estáticos. Una compilación local con origen ficticio y rama principal simulada generó 10 canónicas y 10 entradas de sitemap. La configuración rechazó indexación en la rama de desarrollo.
+
+Perfil de laboratorio sobre el artefacto local con Chromium a 390 × 844, caché fría, CPU ×4, 150 ms de latencia, 1,6 Mb/s de bajada y 0,75 Mb/s de subida. Las medianas de LCP de tres muestras por ruta fueron 544 ms en portada, 644 ms en el planificador y 576 ms en la calculadora de jornada. CLS fue 0 en las nueve muestras. La interacción hasta el segundo cuadro tomó 27 ms para avanzar el mes y 75 ms para calcular la jornada como medianas sintéticas. Estos valores corresponden a laboratorio. Para repetir el perfil, ejecuta `node tests/profile-preview.mjs <origen>` con Chromium instalado y la preview en ejecución.

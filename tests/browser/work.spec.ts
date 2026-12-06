@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { publicPaths } from '../../src/lib/content.js';
 
 test('sets a rotation, records an actual shift, prints and exports', async ({ page }) => {
   await page.goto('/rotating-shift-calendar/');
@@ -81,7 +82,7 @@ test('calculators handle DST, excessive breaks, decimal minutes and gross overti
   await page.getByLabel('Start date').fill('2025-03-30');
   await page.getByLabel('Start time').fill('01:15');
   await page.getByLabel('End time').fill('04:15');
-  await page.getByLabel('Time zone', { exact: false }).fill('Europe/Madrid');
+  await page.getByRole('combobox', { name: /^Time zone\b/ }).fill('Europe/Madrid');
   await page.getByRole('button', { name: 'Calculate time' }).click();
   await expect(page.locator('[data-result]')).toContainText('2:00');
 
@@ -109,15 +110,21 @@ test('preview has no indexing or third-party requests, and primary pages pass WC
   const external: string[] = [];
   page.on('request', event => { if (!event.url().startsWith(baseURL + '/')) external.push(event.url()); });
   const viewport = page.viewportSize()!;
-  for (const route of ['/', '/planner/', '/tools/', '/tools/work-hours-calculator/']) {
+  const auditPaths = ['/', '/planner/', '/tools/', '/tools/work-hours-calculator/'];
+  for (const route of publicPaths) {
     await page.setViewportSize(viewport);
     const response = await page.goto(route);
     expect(response?.status()).toBe(200);
+    if (process.env.WORK_TOOLKIT_PREVIEW_URL) {
+      expect(await response?.headerValue('x-robots-tag')).toMatch(/\bnoindex\b/i);
+    }
+    await expect(page.locator('link[rel=canonical]')).toHaveCount(0);
     await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex, nofollow');
     await expect(page.locator('main h1')).toHaveCount(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
     await page.setViewportSize({ width: 320, height: 780 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    if (!auditPaths.includes(route)) continue;
     const audit = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(audit.violations.map(({ id }) => id)).toEqual([]);
   }
@@ -126,6 +133,9 @@ test('preview has no indexing or third-party requests, and primary pages pass WC
   const sitemap = await request.get('/sitemap.xml');
   expect(await sitemap.text()).not.toContain('<loc>');
   expect((await request.get('/ads.txt')).status()).toBe(404);
+  const missing = await page.goto('/not-a-work-tool/');
+  expect(missing?.status()).toBe(404);
+  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex, nofollow');
   expect(external).toEqual([]);
 });
 
