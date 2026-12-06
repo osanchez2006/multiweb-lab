@@ -35,3 +35,11 @@ Días 0–7 tras publicación: estado de indexación, canónicas, errores, sitem
 
 ## Pendientes que requieren titular
 Disponibilidad y compra del dominio, aprobación de marca, datos públicos y revisión legal, participantes reales, acceso a configuración comercial del Worker y cuentas Google. No publicar anuncios ni indexar por esta fase. El coste contratado en esta intervención es cero.
+
+## Resultados del ensayo y RDAP
+
+[Ejecución 47689132179](https://github.com/osanchez2006/multiweb-lab/actions/runs/47689132179), 06/12/2026: ambos trabajos correctos. Preview, producción simulada sin publicidad y verificación simulada mediante ads.txt superaron 13 rutas principales, proyectos y 404, contacto, robots, sitemap y ausencia de etiquetas publicitarias. El cuarto intento de producción sin titular fue rechazado como se esperaba. Datos .test e ID de ceros reservados al ensayo local; no se ha subido ni desplegado su salida.
+
+RDAP de Verisign a las 19:04:26 UTC devolvió HTTP 404 para buildmaterialkit.com, roommaterialkit.com, materialprojectkit.com y renovationmaterialkit.com. Es ausencia de objeto de registro en ese momento, no disponibilidad definitiva. Tarifa oficial .com de Cloudflare consultada: 11,17 USD registro y renovación, antes de impuestos y conversión. Preferencia provisional buildmaterialkit.com. No se ha comprobado exhaustivamente la disponibilidad de marca; consultar TMview (https://www.euipo.europa.eu/en/trade-marks/before-applying/availability) y base WIPO (https://www.wipo.int/en/web/global-brand-database/index), además de registros nacionales pertinentes. No comprar hasta decisión del titular.
+
+Material para participantes: [BUILD-USER-TASK.md](BUILD-USER-TASK.md). No se han obtenido resultados de personas reales. Mantener el candidato comercial bloqueado hasta revisar identidad, contacto, obligaciones legales y autorización de lanzamiento.

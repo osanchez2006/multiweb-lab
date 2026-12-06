@@ -89,3 +89,8 @@ Se añaden [paquete de validación](VALIDATION-PACK.md) y [preparación comercia
 ## Continuidad de las verificaciones públicas
 
 El 06/12/2026 se corrigieron los tests de Build que exigían localhost incluso en modo remoto (2a4e8db). [Ejecución](https://github.com/osanchez2006/multiweb-lab/actions/runs/47685831820): 64/64 Build histórico y 10/10 Work histórico; Cargo ya superó 32/32. Total 106 ejecuciones de pruebas de navegador sobre tres previews, no participantes externos. La nueva preview de Build está identificada por Cloudflare en PR #1 y se verifica ahora. Paquete Work e2d8dea generado y disponible, no desplegado. El titular desactivó builds generales de preview del Worker heredado después de que la configuración por rama no impidiera los checks fallidos. No se modifica la rama principal ni se activa indexación/publicidad.
+
+
+## Primera candidata comercial — Build Toolkit
+
+[Plan comercial](BUILD-COMMERCIAL-PLAN.md) y [tarea para participantes](BUILD-USER-TASK.md), 06/12/2026. Competidores directos ya anuncian listas y proyectos multiestancia; diferenciación de compras parciales y flujo completo es hipótesis a validar. [CI de ensayo comercial](https://github.com/osanchez2006/multiweb-lab/actions/runs/47689132179): preview, producción sin anuncios y ads.txt de prueba correctos; rechazo de titular ausente correcto. RDAP 404 en cuatro candidatos .com (preferencia provisional buildmaterialkit.com), precio estándar Cloudflare 11,17 USD registro/renovación; disponibilidad y derechos de marca no confirmados. No compra, no despliegue, no publicidad. Build último preview 2a4e8db verificado; Work paquete estabilizado sin publicar y Cargo SHA servido pendiente. main intacta.
