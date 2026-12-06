@@ -123,7 +123,7 @@ export function optimize(stocks:Stock[],parts:Part[],s:Settings){
   if(!best.missing.length&&best.bars.length===lowerBound)proof='uniform-lower-bound';
   else if(sorted.length<=20&&lowerBound<=stocks.length){
    const exact=exactUniform(stocks,sorted,s,best.missing.length?stocks.length:best.bars.length,lowerBound);nodes=exact.nodes;
-   if(exact.bins&&!exact.stopped){const candidate=summary(exact.bins,[],stocks,parts,s);if(compareKey(score(candidate,s),score(best,s))<=0){best=candidate;proof='uniform-exact';}}
+   if(exact.bins&&!exact.stopped){const candidate=summary(exact.bins,[],stocks,parts,s);if(compareKey(score(candidate,s),score(best,s))<=0)best=candidate;if(!best.missing.length&&best.bars.length===candidate.bars.length)proof='uniform-exact';}
   }
  }
  return {...best,settings:s,proof,lowerBound,searchNodes:nodes,methodCount:4};

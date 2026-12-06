@@ -44,7 +44,7 @@ function render(p:Plan,protectedCells:number){
 }
 for(const id of inputIds)get(id).addEventListener('input',()=>invalidate());
 let previousUnit='mm';
-get<HTMLSelectElement>('unit').addEventListener('change',()=>{const next=get<HTMLSelectElement>('unit').value;if(next!==previousUnit){previousUnit=next;invalidate('Units changed without conversion. Replace all lengths and allowances in the selected unit before planning.');}});
+get<HTMLSelectElement>('unit').addEventListener('change',()=>{const next=get<HTMLSelectElement>('unit').value;if(next!==previousUnit){previousUnit=next;for(const id of ['kerf','trimStart','trimEnd','minRemnant','stock','parts'])get<HTMLInputElement>(id).value='';invalidate('Units changed without conversion. Inputs cleared; enter all lengths and allowances in the selected unit.');}});
 get('sample').addEventListener('click',()=>{const values={unit:'mm',objective:'purchase',kerf:'3',trimStart:'0',trimEnd:'0',minRemnant:'150',stock:'kind\tlength\tqty\tprice\nonhand\t1000\t1\t0\nbuy\t2400\t4\t12',parts:'part\tlength\tqty\nRail\t900\t2\nSupport\t450\t4'};for(const [id,value] of Object.entries(values))get<HTMLInputElement>(id).value=value;previousUnit='mm';invalidate('Metric example loaded.');});
 get('run').addEventListener('click',()=>{invalidate('Planning locally…');try{
  const active=new Worker(new URL('../lib/cut.worker.ts',import.meta.url),{type:'module'});worker=active;cancel.disabled=false;
