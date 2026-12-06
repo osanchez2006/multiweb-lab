@@ -24,3 +24,17 @@ jobs:
       - run: npm run test:e2e
       - run: npm audit
       - run: npx wrangler deploy --dry-run
+      - name: Package verified preview without deployment
+        run: |
+          grep -q 'X-Robots-Tag: noindex, nofollow' dist/_headers
+          test ! -f dist/ads.txt
+          mkdir -p package
+          git rev-parse HEAD > package/SOURCE-COMMIT.txt
+          (cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum) > package/SHA256SUMS.txt
+          (cd dist && zip -q -r ../package/data-preview.zip .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data-preview
+          path: package/
+          retention-days: 7
+          if-no-files-found: error

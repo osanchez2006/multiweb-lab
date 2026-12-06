@@ -2,7 +2,7 @@ import { Parser } from 'saxen';
 
 export const MAX_XLSX_BYTES=8_000_000;
 const MAX_INFLATED=24_000_000, MAX_ENTRY=12_000_000;
-const fail=(message:string):never=>{throw new Error(message);};
+function fail(message:string):never{throw new Error(message);}
 function xmlGuard(xml:string){
  if(/<!\s*(DOCTYPE|ENTITY)\b/i.test(xml))fail('XML DTDs and entities are not supported.');
  const parser=new Parser();

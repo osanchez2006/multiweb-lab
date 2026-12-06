@@ -7,7 +7,7 @@ self.addEventListener('message',async(event:MessageEvent<{file:File;sheet:number
   if(!Number.isInteger(sheet)||sheet<1||sheet>100)throw new Error('Choose a sheet number from 1 to 100.');
   const buffer=await file.arrayBuffer();
   await validateXlsxArchive(buffer);
-  const rows=await readSheet(buffer,sheet);
+  const rows=await readSheet(buffer,sheet,{trim:false,parseNumber:(value:string)=>value});
   if(!Array.isArray(rows)||!rows.length||rows.length>MAX_ROWS+1)throw new Error('Worksheet is empty or exceeds the row limit.');
   const width=rows[0].length;
   if(!width||width>100||width*rows.length>1_000_000)throw new Error('Worksheet exceeds its supported grid.');
