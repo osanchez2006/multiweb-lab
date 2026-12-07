@@ -3,6 +3,7 @@ import { storageKey } from '../config';
 const key = `${storageKey}.waste-estimator`;
 ---
 <waste-estimator data-key={key}>
+  <p data-ready-status role="status">Loading calculator…</p>
   <noscript>Enable JavaScript to calculate, save and export your estimate in this browser.</noscript>
   <div class="estimate-grid">
     <form class="panel">
@@ -15,19 +16,19 @@ const key = `${storageKey}.waste-estimator`;
       <label for="coverage">Coverage per package</label>
       <input id="coverage" name="coverage" type="number" min="0.01" max="1000000" step="any" required value="2.5" aria-describedby="coverage-help" />
       <small id="coverage-help">Use the same area unit for both measurements.</small>
-      <button type="submit">Calculate</button>
+      <button type="submit" disabled>Calculate</button>
     </form>
     <section class="panel" aria-labelledby="result-heading">
       <h2 id="result-heading">Estimate</h2>
       <p data-result aria-live="polite">Enter your measurements and calculate the package count.</p>
       <p data-status role="status"></p>
       <div class="actions">
-        <button type="button" data-csv>Download CSV</button>
-        <button type="button" data-json>Download backup</button>
-        <button type="button" data-print>Print</button>
+        <button type="button" data-csv disabled>Download CSV</button>
+        <button type="button" data-json disabled>Download backup</button>
+        <button type="button" data-print disabled>Print</button>
       </div>
       <label for="backup-file">Restore a JSON backup</label>
-      <input id="backup-file" type="file" accept=".json,application/json" />
+      <input id="backup-file" type="file" accept=".json,application/json" disabled />
     </section>
   </div>
 </waste-estimator>
@@ -45,7 +46,6 @@ const key = `${storageKey}.waste-estimator`;
   class WasteEstimator extends HTMLElement {
     connectedCallback() {
       if (this.dataset.ready) return;
-      this.dataset.ready = 'true';
       const key = this.dataset.key!;
       const form = this.querySelector('form')!;
       const result = this.querySelector<HTMLElement>('[data-result]')!;
@@ -126,6 +126,9 @@ const key = `${storageKey}.waste-estimator`;
           file.value = '';
         }
       });
+      this.dataset.ready = 'true';
+      this.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button[disabled], input[type=file][disabled]').forEach(control => control.disabled = false);
+      this.querySelector<HTMLElement>('[data-ready-status]')!.textContent = 'Calculator ready.';
     }
   }
   customElements.define('waste-estimator', WasteEstimator);

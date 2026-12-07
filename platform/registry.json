@@ -225,6 +225,33 @@
         "Evaluar mejoras de entrada y persistencia sin afirmar óptimo mixto",
         "Validación externa y revisión comercial antes de V1"
       ]
+    },
+    {
+      "slug": "auto-toolkit",
+      "name": "Auto Toolkit",
+      "targetVersion": "V1",
+      "branch": "develop/auto-toolkit",
+      "delivery": {
+        "version": "V0.1 experimental",
+        "commit": "866c6dead3734f281b15438ec079a6bdbcd8793b",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/8",
+        "preview": null,
+        "previewCommit": null,
+        "domain": null
+      },
+      "evidence": {
+        "technical": null,
+        "deployment": null,
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Verificar CI del comparador",
+        "Contrastar casos de referencia y usabilidad",
+        "Desplegar preview aislada autorizada, validar públicamente",
+        "Evaluar unidades imperiales, escenarios y utilidad externa"
+      ]
     }
   ]
 }

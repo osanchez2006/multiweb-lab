@@ -38,3 +38,12 @@ test('rejects an incompatible backup without losing the current result', async (
   await expect(page.getByRole('status')).toContainText('different tool or version');
   await expect(page.getByText('9 packages for 22')).toBeVisible();
 });
+
+
+test('first click is not lost when JavaScript loads slowly', async ({page}) => {
+ let release!:()=>void; const gate=new Promise<void>(r=>release=r);
+ await page.route('**/_astro/*.js',async route=>{await gate;await route.continue();});
+ await page.goto('/tools/waste-estimator/',{waitUntil:'commit'});
+ try{await expect(page.getByRole('button',{name:'Calculate'})).toBeDisabled();}finally{release();}
+ await page.getByRole('button',{name:'Calculate'}).click();await expect(page.getByText('9 packages for 22')).toBeVisible();
+});

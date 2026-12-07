@@ -30,3 +30,5 @@ small { display: block; margin-block: -.45rem .9rem; }
   body, .panel { background: #fff; }
   .panel { break-inside: avoid; }
 }
+
+button:disabled, input:disabled { opacity: .65; cursor: not-allowed; }

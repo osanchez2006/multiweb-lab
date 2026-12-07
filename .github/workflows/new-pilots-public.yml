@@ -71,6 +71,7 @@ jobs:
             data-toolkit) export DATA_TOOLKIT_PREVIEW_URL="$PREVIEW_URL";;
             label-print-kit) export LABEL_PRINT_PREVIEW_URL="$PREVIEW_URL";;
             cut-toolkit) export CUT_TOOLKIT_PREVIEW_URL="$PREVIEW_URL";;
+            auto-toolkit) export AUTO_TOOLKIT_PREVIEW_URL="$PREVIEW_URL";;
             *) exit 1;;
           esac
           npm run test:e2e

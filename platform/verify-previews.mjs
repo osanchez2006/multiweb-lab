@@ -9,6 +9,7 @@ const routes = {
   'data-toolkit': ['/', '/tools/', '/tools/csv-compare/', '/guide/', '/privacy/'],
   'label-print-kit': ['/', '/tools/', '/tools/label-sheets/', '/tools/gtin-check/', '/guide/', '/privacy/'],
   'cut-toolkit': ['/', '/tools/', '/tools/linear-cut-planner/', '/guide/', '/privacy/'],
+  'auto-toolkit': ['/', '/tools/', '/tools/ownership-cost/', '/guide/', '/privacy/'],
 };
 
 async function load(origin, route) {
@@ -29,7 +30,7 @@ for (const { slug, delivery } of registry.products) {
   assert.equal(origin.protocol, 'https:');
   assert.match(origin.hostname, /\.workers\.dev$/);
   assert.ok(routes[slug], 'Register routes before a public preview: '+slug);
-  if (['data-toolkit','label-print-kit','cut-toolkit'].includes(slug)) {
+  if (['data-toolkit','label-print-kit','cut-toolkit','auto-toolkit'].includes(slug)) {
     assert.match(delivery.previewCommit ?? '', /^[a-f0-9]{40}$/);
     assert.equal(origin.pathname,'/');assert.equal(origin.search,'');assert.equal(origin.hash,'');assert.equal(origin.username,'');assert.equal(origin.password,'');
     assert.ok(origin.hostname.startsWith('multiweb-'+slug+'-preview-'+delivery.previewCommit.slice(0,7)+'.'));
