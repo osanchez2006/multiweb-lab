@@ -52,3 +52,5 @@ export function templatePlan(sources:Source[]){
  checkSources(sources);
  return HEADER+'\n'+sources.map((s,i)=>'packet-'+(i+1)+'\t'+(i+1)+'\t'+(s.pages>MAX_PACKET_PAGES?'1-'+MAX_PACKET_PAGES:'all')+'\t0').join('\n');
 }
+
+export function appendPlanRow(raw:string,row:{name:string;source:number;pages:string;rotation:number},sources:Source[]){const candidate=raw.trimEnd()+'\n'+[row.name,row.source,row.pages,row.rotation].join('\t');parsePlan(candidate,sources);return candidate;}
