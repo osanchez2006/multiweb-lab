@@ -1,0 +1,29 @@
+---
+import Page from '../../components/Page.astro';
+import OwnershipCost from '../../components/OwnershipCost.astro';
+import { product } from '../../config';
+import type { InferGetStaticPropsType } from 'astro';
+
+export function getStaticPaths() {
+  // Register each implemented tool before adding its page to toolkit.config.json.
+  const toolPages = new Map([['ownership-cost', OwnershipCost]]);
+  return product.tools.map((tool) => {
+    const ToolPage = toolPages.get(tool.slug);
+    if (!ToolPage) throw new Error(`Register an implemented tool component for ${tool.slug}.`);
+    return { params: { slug: tool.slug }, props: { tool, ToolPage } };
+  });
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { tool, ToolPage } = Astro.props;
+const breadcrumb = [
+  { name: product.name, path: '/' },
+  { name: 'Tools', path: '/tools/' },
+  { name: tool.name, path: `/tools/${tool.slug}/` },
+];
+---
+<Page title={tool.name} description={tool.description} breadcrumb={breadcrumb}>
+  <h1>{tool.name}</h1>
+  <p>{tool.description}</p>
+  <ToolPage />
+</Page>
