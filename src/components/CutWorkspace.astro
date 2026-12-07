@@ -1,7 +1,8 @@
 <section aria-label="Linear material planning workspace">
  <p>Plan one material and profile at a time. This is a material estimate, not a machine program or safe cutting sequence. Each finished part consumes its length plus one full kerf allowance; end trims are total additional length allowances. The model is intentionally conservative for exact end fits.</p>
+ <noscript><p>Enable JavaScript to use this tool. Processing takes place in your browser.</p></noscript>
  <div class="estimate-grid">
-  <div class="panel"><h2>Inputs</h2>
+  <fieldset class="panel" id="plan-inputs" aria-labelledby="plan-inputs-heading" disabled><h2 id="plan-inputs-heading">Inputs</h2>
    <label for="unit">Length unit</label><select id="unit"><option value="mm">Millimetres</option><option value="in">Decimal inches</option></select>
    <label for="objective">Objective</label><select id="objective"><option value="purchase">Minimize additional purchase cost</option><option value="material">Minimize total stock length used</option></select>
    <div class="number-grid">{[['kerf','Kerf per finished part',3],['trimStart','Start trim allowance',0],['trimEnd','End trim allowance',0],['minRemnant','Reusable remainder threshold',150]].map(([id,label,value])=><div><label for={String(id)}>{label}</label><input id={String(id)} type="text" inputmode="decimal" value={value} maxlength="12"/></div>)}</div>
@@ -9,8 +10,8 @@
    <small>Tab-separated. Use onhand with price 0, or buy with unit price. Both quantities are finite. Price uses your own currency.</small>
    <label for="parts">Required parts (part, length, qty)</label><textarea id="parts" rows="6" maxlength="60000" spellcheck="false">part&#9;length&#9;qty&#10;Rail&#9;900&#9;2&#10;Support&#9;450&#9;4</textarea>
    <div class="actions"><button id="sample" type="button">Load metric example</button><button id="run" type="button">Plan material</button><button id="cancel" type="button" disabled>Cancel</button></div>
-  </div>
-  <div class="panel"><h2>Results</h2><p id="status" role="status" aria-live="polite">Ready to plan.</p><div id="results"></div><div class="actions"><button id="json" type="button" disabled>Download plan JSON</button><button id="csv" type="button" disabled>Download protected CSV</button></div></div>
+  </fieldset>
+  <div class="panel"><h2>Results</h2><p id="status" role="status" aria-live="polite">Loading the cut planner…</p><div id="results"></div><div class="actions"><button id="json" type="button" disabled>Download plan JSON</button><button id="csv" type="button" disabled>Download protected CSV</button></div></div>
  </div>
  <h2>Interpret the result</h2><p>Four deterministic packing strategies compete. The tool prefers a complete assignment, then fewer missing parts, then the selected objective. A partial plan does not prove that no complete arrangement exists. For identical stock, the result can prove a minimum bar count using a mathematical lower bound or bounded exhaustive search for small jobs. For mixed stock, the result is heuristic, not a guaranteed global optimum.</p>
  <p>Maximum 500 stock lengths and 500 required parts, one unit and one material per run. Check dimensions, defects, machining tolerances and safe workshop procedures separately. <a href="/guide/">Read the planning guide.</a></p>
@@ -56,4 +57,9 @@ cancel.addEventListener('click',()=>invalidate('Planning cancelled.'));
 function download(value:string,name:string,type:string){const url=URL.createObjectURL(new Blob([value],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 json.addEventListener('click',()=>{if(plan)download(JSON.stringify({version:1,lengthEncoding:plan.settings.unit==='mm'?'tenths of mm':'thousandths of inch',costEncoding:'hundredths of selected currency',plan},null,2),'cut-plan.json','application/json');});
 csv.addEventListener('click',()=>{if(csvText)download(csvText,'cut-plan.csv','text/csv;charset=utf-8');});
+status.textContent = 'Ready to plan.';
+get<HTMLFieldSetElement>('plan-inputs').disabled = false;
 </script>
+<style>
+  fieldset { margin: 0; }
+</style>
