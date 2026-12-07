@@ -1,0 +1,11 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {HEADER,SAMPLE,parseProfiles,geometry,qualitySteps,sourcePath,checkFiles,inspectHeader} from '../src/lib/variants.ts';
+const [p,q]=parseProfiles(SAMPLE,1);
+test('contain preserves proportions and pads',()=>assert.deepEqual(geometry(1600,800,p),{width:800,height:400,x:0,y:200,scale:.5,cropped:false}));
+test('cover crops centered',()=>{const r=geometry(1600,800,{...p,fit:'cover',upscale:true});assert.deepEqual([r.width,r.height,r.x,r.y,r.cropped],[1600,800,-400,0,true]);});
+test('no upscale respected',()=>{assert.equal(geometry(100,50,p).scale,1);assert.throws(()=>geometry(100,50,{...p,fit:'cover'}),/upscaling/);});
+test('quality ladder bounded',()=>{assert.deepEqual(qualitySteps(p),[.85,.75,.65,.55,.45,.35,.3]);assert.deepEqual(qualitySteps({...p,format:'png'}),[null]);assert.deepEqual(qualitySteps({...p,maxKiB:0}),[.85]);});
+test('profile validation and aggregate bounds',()=>{for(const r of ['x\t0\t100\tcontain\tjpeg\t85\t0\t#ffffff\tno','x\t100\t100\tcontain\tjpeg\t85\t0\ttransparent\tno','x\t100\t100\tstretch\tjpeg\t85\t0\t#ffffff\tno'])assert.throws(()=>parseProfiles(HEADER+'\n'+r,1));assert.throws(()=>parseProfiles(SAMPLE+'\nsquare\t100\t100\tcontain\tjpeg\t85\t0\t#ffffff\tno',1));assert.throws(()=>parseProfiles(HEADER+'\nx\t2048\t2048\tcontain\tjpeg\t85\t0\t#ffffff\tno',12),/48 million/);});
+test('indexed safe filenames and format extension',()=>{assert.equal(sourcePath('../../weird name.png',1,p),'square/02-weird-name.jpg');assert.equal(sourcePath('x.jpg',0,q),'wide/01-x.webp');});
+test('input limits',()=>{assert.throws(()=>checkFiles([]));assert.throws(()=>checkFiles([{size:9*1024*1024}]));assert.throws(()=>checkFiles(Array(4).fill({size:7*1024*1024})));});
+test('reject nonimages and oversized PNG header before decoding',()=>{assert.throws(()=>inspectHeader(new Uint8Array(64)));const b=new Uint8Array(33);b.set([137,80,78,71,13,10,26,10]);const v=new DataView(b.buffer);v.setUint32(8,13);b.set([73,72,68,82],12);v.setUint32(16,10000);v.setUint32(20,10000);assert.throws(()=>inspectHeader(b),/16 million/);});
+test('JPEG frame dimensions parsed',()=>{const b=new Uint8Array([255,216,255,192,0,8,8,0,100,0,200,1]);assert.deepEqual(inspectHeader(b),{width:200,height:100,format:'jpeg'});});
