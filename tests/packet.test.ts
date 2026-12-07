@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {pageRange,parsePlan,checkFiles,appendPlanRow,HEADER} from '../src/lib/packet.ts';import {PDFDocument,PDFName,PDFString,degrees} from 'pdf-lib';import {inspectFiles,buildPacket} from '../src/lib/pdf-engine.ts';
+import test from 'node:test';import assert from 'node:assert/strict';import {pageRange,parsePlan,checkFiles,appendPlanRow,HEADER} from '../src/lib/packet.ts';import {PDFDocument,PDFName,PDFString,degrees} from 'pdf-lib';import {inspectFiles,buildPacket,sha256} from '../src/lib/pdf-engine.ts';
 const sources=[{name:'a.pdf',pages:3},{name:'b.pdf',pages:2}];
 test('page range preserves reverse order and repeated pages',()=>assert.deepEqual(pageRange('3-1,2,2',3),[3,2,1,2,2]));
 test('all pages and invalid ranges',()=>{assert.deepEqual(pageRange('all',3),[1,2,3]);for(const x of ['0','4','1,,2','-1','1.2','all,1'])assert.throws(()=>pageRange(x,3));});
@@ -11,3 +11,5 @@ test('recognized interactive actions rejected',async()=>{const d=await PDFDocume
 test('non-PDF bytes rejected',async()=>{const b=new TextEncoder().encode('not a PDF');await assert.rejects(inspectFiles([{name:'x.pdf',size:b.length,arrayBuffer:async()=>new Uint8Array(b).buffer}]),/PDF header/);});
 
 test('row builder validates before appending and preserves original text',()=>{const p=appendPlanRow(HEADER,{name:'report',source:1,pages:'3-1',rotation:90},sources);assert.deepEqual(parsePlan(p,sources)[0].pages.map(r=>r.page),[3,2,1]);assert.throws(()=>appendPlanRow(p,{name:'report',source:2,pages:'99',rotation:0},sources));assert.equal(parsePlan(p,sources)[0].pages.length,3);});
+
+test('SHA-256 matches known independent digest',async()=>assert.equal(await sha256(new TextEncoder().encode('abc')),'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'));

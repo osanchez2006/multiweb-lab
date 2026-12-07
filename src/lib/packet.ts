@@ -1,6 +1,7 @@
 export const MAX_FILES=8,MAX_FILE_BYTES=12*1024*1024,MAX_TOTAL_BYTES=24*1024*1024,MAX_SOURCE_PAGES=500,MAX_PACKET_PAGES=300,MAX_PLAN_PAGES=600,MAX_PACKETS=10;
 export const HEADER='packet\tsource\tpages\trotation';
 export type Source={name:string;pages:number};
+export type InspectedSource=Source&{bytes:number;sha256:string};
 export type PageRef={source:number;page:number;rotation:0|90|180|270};
 export type Packet={name:string;pages:PageRef[]};
 export function checkFiles(files:{size:number;name:string}[]){

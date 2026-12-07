@@ -1,5 +1,5 @@
 import {PDFDocument,PDFDict,PDFArray,PDFStream,PDFName,degrees,type PDFObject} from 'pdf-lib';
-import {checkFiles,checkSources,parsePlan,MAX_FILE_BYTES,MAX_TOTAL_BYTES,type Source} from './packet.ts';
+import {checkFiles,checkSources,parsePlan,MAX_FILE_BYTES,MAX_TOTAL_BYTES,type InspectedSource} from './packet.ts';
 const blocked=new Set(['/AcroForm','/XFA','/AA','/OpenAction','/JavaScript','/JS','/Launch','/EmbeddedFiles','/RichMedia','/Annots','/Collection','/AF','/Perms','/Sig','/Movie','/Sound','/GoToR','/SubmitForm','/ImportData']);
 /** Conservative feature gate, not a sanitizer or a proof that a document is safe. */
 export function rejectInteractive(doc:PDFDocument){
@@ -16,15 +16,16 @@ export function rejectInteractive(doc:PDFDocument){
  };
  for(const [,o] of doc.context.enumerateIndirectObjects())walk(o,0);
 }
+export async function sha256(bytes:Uint8Array<ArrayBuffer>){const digest=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,'0')).join('');}
 export type InputFile={name:string;size:number;arrayBuffer():Promise<ArrayBuffer>};
 export async function inspectFiles(files:InputFile[]){
- checkFiles(files);const docs:PDFDocument[]=[],sources:Source[]=[];
+ checkFiles(files);const docs:PDFDocument[]=[],sources:InspectedSource[]=[];
  for(const [i,file] of files.entries()){
   try{
    const bytes=new Uint8Array(await file.arrayBuffer());if(bytes.length!==file.size||bytes.length>MAX_FILE_BYTES)throw Error('Unexpected input size.');
    if(new TextDecoder().decode(bytes.subarray(0,5))!=='%PDF-')throw Error('File does not start with a PDF header.');
    const d=await PDFDocument.load(bytes,{ignoreEncryption:false,throwOnInvalidObject:true,updateMetadata:false});rejectInteractive(d);
-   const count=d.getPageCount();sources.push({name:file.name,pages:count});checkSources(sources);docs.push(d);
+   const count=d.getPageCount();sources.push({name:file.name,pages:count,bytes:bytes.length,sha256:await sha256(bytes)});checkSources(sources);docs.push(d);
   }catch(e){throw Error('Source '+(i+1)+': '+(e instanceof Error?e.message:'Unable to read PDF.'));}
  }
  return {docs,sources};
@@ -41,5 +42,5 @@ export async function buildPacket(files:InputFile[],plan:string,packetName:strin
  if(bytes.byteLength>MAX_TOTAL_BYTES)throw Error('Output exceeds 24 MiB; use smaller packets.');
  const reread=await PDFDocument.load(bytes,{throwOnInvalidObject:true,updateMetadata:false});
  if(reread.getPageCount()!==packet.pages.length)throw Error('Output page count did not match the reviewed plan.');
- return {bytes,packet,sources};
+ return {bytes,packet,sources,sha256:await sha256(new Uint8Array(bytes))};
 }
