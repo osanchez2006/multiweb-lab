@@ -20,3 +20,46 @@ test('CSV import with quoted titles',async({page})=>{await page.goto('/tools/lab
 test('printed PDF has exact paper size, two sheets and twenty labels',async({page},info)=>{await page.goto('/tools/label-sheets/');await page.getByLabel('Already used positions').fill('3');await page.getByLabel('Batch (code, title, qty)').fill('code\ttitle\tqty\nTAG-001\tInventory\t20');await page.getByRole('button',{name:'Prepare sheets'}).click();await expect(page.getByRole('status')).toContainText('2 sheets');await page.evaluate(()=>{window.print=()=>{};});await page.getByRole('button',{name:'Print all sheets'}).click();await expect(page.locator('#print-output > svg')).toHaveCount(2);const path=info.outputPath('label-print.pdf');await mkdir(info.outputDir,{recursive:true});await page.pdf({path,preferCSSPageSize:true,printBackground:true});execFileSync('python',['tests/verify_print.py',path],{stdio:'inherit'});});
 
 test('Code 128 width error blocks every export',async({page})=>{await page.goto('/tools/label-sheets/');await page.getByLabel('Label type').selectOption('code128');await page.getByLabel('Label width (mm)').fill('42');await page.getByLabel('Batch (code, title, qty)').fill('code\ttitle\tqty\nABCDEFGHIJKLMNOPQRSTUVWX\tExample\t1');await page.getByRole('button',{name:'Prepare sheets'}).click();await expect(page.getByRole('status')).toContainText('Required label width');await expect(page.getByRole('button',{name:'Print all sheets'})).toBeDisabled();});
+
+test('controls wait for the sheet planner to load', async ({ page }) => {
+  const script = Promise.withResolvers<void>();
+  const requested = Promise.withResolvers<void>();
+  await page.route('**/_astro/LabelSheets*.js', async (route) => {
+    requested.resolve();
+    await script.promise;
+    await route.continue();
+  });
+  const action = page.getByRole('button', { name: 'Prepare sheets', exact: true });
+  try {
+    await page.goto('/tools/label-sheets/', { waitUntil: 'commit' });
+    await requested.promise;
+    await expect(action).toBeDisabled();
+    await expect(page.getByLabel('Import UTF-8 TSV or CSV')).toBeDisabled();
+  } finally {
+    script.resolve();
+  }
+  await expect(action).toBeEnabled();
+  await action.click();
+  await expect(page.getByRole('status')).toContainText('10 labels');
+});
+
+test('controls wait for the GTIN checker to load', async ({ page }) => {
+  const script = Promise.withResolvers<void>();
+  const requested = Promise.withResolvers<void>();
+  await page.route('**/_astro/GtinCheck*.js', async (route) => {
+    requested.resolve();
+    await script.promise;
+    await route.continue();
+  });
+  const action = page.getByRole('button', { name: 'Check identifier', exact: true });
+  try {
+    await page.goto('/tools/gtin-check/', { waitUntil: 'commit' });
+    await requested.promise;
+    await expect(action).toBeDisabled();
+  } finally {
+    script.resolve();
+  }
+  await expect(action).toBeEnabled();
+  await action.click();
+  await expect(page.getByRole('status')).toContainText('Check digit is correct');
+});
