@@ -35,7 +35,7 @@ test('rejects an incompatible backup without losing the current result', async (
   await page.goto('/tools/waste-estimator/');
   await page.getByRole('button', { name: 'Calculate' }).click();
   await page.getByLabel('Restore a JSON backup').setInputFiles({ name: 'invalid.json', mimeType: 'application/json', buffer: Buffer.from('{"namespace":"another-toolkit","version":1,"data":{}}') });
-  await expect(page.getByRole('status')).toContainText('different tool or version');
+  await expect(page.locator('[data-status]')).toContainText('different tool or version');
   await expect(page.getByText('9 packages for 22')).toBeVisible();
 });
 

@@ -240,17 +240,20 @@
         "domain": null
       },
       "evidence": {
-        "technical": null,
+        "technical": {
+          "date": "2026-12-07",
+          "summary": "V0.1: 14/14 unitarias, 10/10 Chromium, 6 HTML, tipos, compilación, audit sin vulnerabilidades reportadas, dry-run y paquete noindex. Comparador nominal combustible/EV/PHEV, sensibilidad y cruce de kilometraje, exportación JSON y regresión de carga lenta.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47819663549"
+        },
         "deployment": null,
         "users": null,
         "monetization": null,
         "profit": null
       },
       "next": [
-        "Verificar CI del comparador",
-        "Contrastar casos de referencia y usabilidad",
-        "Desplegar preview aislada autorizada, validar públicamente",
-        "Evaluar unidades imperiales, escenarios y utilidad externa"
+        "Ampliar comparación con unidades imperiales y coste de viaje si procede",
+        "Desplegar preview aislada con acceso autorizado",
+        "Validar públicamente y con usuarios externos"
       ]
     }
   ]

@@ -14,3 +14,5 @@ Ensayo de seis raíces `review/multiweb-layout-six` fc31521b854264a902fcb4e38afe
 
 ## Continuidad 07/12/2026
 Los seis despliegues anteriores ya completados por Codex, ver PREVIEW-VERIFICATION-2026-12-07.md. No repetirlos. Auto Toolkit PR #8, rama develop/auto-toolkit: consultar registro y CI más recientes antes de desplegar; solo paquete con checks superados y Worker aislado. Usar AUTO_TOOLKIT_PREVIEW_URL para suite remota y verificar manifest, noindex, ausencia de anuncios y rutas. No modificar main, contratar o indexar. Pendiente V0.1, no dar por publicado.
+
+Auto V0.1 comprobada: commit 866c6dead3734f281b15438ec079a6bdbcd8793b, [CI](https://github.com/osanchez2006/multiweb-lab/actions/runs/47819663549), [paquete](https://github.com/osanchez2006/multiweb-lab/actions/runs/47819663549/artifacts/16058518121). Regenerar si caduca. Extraer auto-preview.zip en dist, verificar SOURCE-COMMIT y SHA256SUMS desde dist, comprobar wrangler.preview.json (nombre dedicado), dry-run y despliegue autorizado. Comprobar release-info.json, cinco rutas, noindex, ausencia de ads y 404, suite AUTO_TOOLKIT_PREVIEW_URL. Consultar head más reciente antes de usar este paquete.
