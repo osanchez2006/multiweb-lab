@@ -232,8 +232,8 @@
       "targetVersion": "V1",
       "branch": "develop/auto-toolkit",
       "delivery": {
-        "version": "V0.1 experimental",
-        "commit": "866c6dead3734f281b15438ec079a6bdbcd8793b",
+        "version": "V0.3 candidate",
+        "commit": "d877ad28c72282889e09724fba091841bd1a2eb1",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/8",
         "preview": null,
         "previewCommit": null,
@@ -242,8 +242,8 @@
       "evidence": {
         "technical": {
           "date": "2026-12-07",
-          "summary": "V0.1: 14/14 unitarias, 10/10 Chromium, 6 HTML, tipos, compilación, audit sin vulnerabilidades reportadas, dry-run y paquete noindex. Comparador nominal combustible/EV/PHEV, sensibilidad y cruce de kilometraje, exportación JSON y regresión de carga lenta.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47819663549"
+          "summary": "V0.3: 23/23 unitarias, 16/16 Chromium, siete HTML, tipos, build, npm audit sin vulnerabilidades reportadas, Wrangler dry-run y paquete noindex. Propiedad y viajes en unidades métricas, US y UK; sensibilidad, gastos por pasajero, recurrencia y exportaciones originales/normalizadas.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47824634075"
         },
         "deployment": null,
         "users": null,
@@ -251,9 +251,40 @@
         "profit": null
       },
       "next": [
-        "Ampliar comparación con unidades imperiales y coste de viaje si procede",
-        "Desplegar preview aislada con acceso autorizado",
-        "Validar públicamente y con usuarios externos"
+        "Desplegar preview aislada autorizada desde paquete V0.3",
+        "Verificar manifiesto, seis rutas y suite remota",
+        "Revisar visualmente y validar con usuarios externos"
+      ]
+    },
+    {
+      "slug": "energy-toolkit",
+      "name": "Energy Toolkit",
+      "targetVersion": "V1",
+      "branch": "develop/energy-toolkit",
+      "delivery": {
+        "version": "V0.2.1 candidate",
+        "commit": "2831b5e344be01e80c1c31ed5b0849b6569b0d38",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/9",
+        "preview": null,
+        "previewCommit": null,
+        "domain": null
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-07",
+          "summary": "V0.2.1: 14/14 unitarias, 14/14 Chromium, siete HTML, tipos/build/audit (0 vulnerabilidades reportadas)/dry-run y paquete noindex. Inventario local 100 aparatos, activo/reposo, editor aplicar/descartar, tres bandas comunes, cuotas fijas y únicas, desplazamiento de energía acotado y exportación JSON; precisión de importación comprobada.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47825164589"
+        },
+        "deployment": null,
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Desplegar preview aislada autorizada",
+        "Verificar manifiesto, seis rutas, Chromium y revisión visual",
+        "Validar hipótesis con consumos y ofertas reales de usuarios sin datos privados",
+        "No afirmar cálculo fiscal oficial ni recomendar tarifas"
       ]
     }
   ]

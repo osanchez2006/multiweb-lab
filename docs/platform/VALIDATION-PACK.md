@@ -53,3 +53,9 @@ Una sola familia de material ficticio, mm, kerf 3 por pieza, trims 0, umbral res
 
 ## Auto — tarea futura (preview aún pendiente)
 Caso ficticio predeterminado: 5 años, 15.000 km/año, EUR; calcular total de ambas opciones (28.050 y 27.700), identificar diferencia 350, comprobar gasto energético y coste mensual, cambiar distancia y comprobar sensibilidad, exportar JSON. Probar distancia cero (coste/km no aplicable), pérdida de recarga y PHEV. Explicar que reventa y precios son supuestos y no ofertas. Registrar si se entienden las diferencias entre coste económico, pago mensual y coste inicial. No introducir datos financieros privados. Validación con usuarios no realizada.
+
+## Auto V0.3 — tarea adicional
+Viaje ficticio 300 millas, 30 US MPG, 3,50/galón, 2 personas, otros gastos 20, 12 viajes/año: 10 galones, 35 combustible, 55 total, 27,50 por persona, 660 anual. Cambiar a UK y comprobar que limpia entradas y usa imperial MPG con precio por litro. Comparar propiedad con unidades equivalentes; informe JSON incluye unidades originales y métricas. No introducir datos financieros privados.
+
+## Energy V0.2.1 — tarea futura (preview pendiente)
+Caso de consumo medido 1000/1000/1500 kWh, tarifas ficticias predeterminadas. Desplazar 200 kWh y confirmar 3500 kWh conservados, A 1196, B 918,25 primer año, ahorro por shift B 46. Crear aparato ficticio, modificarlo, intentar cálculo sin aplicar, descartar y eliminar; confirmar reporte. Laptop 60 W × 6 h × 250 días, standby 2 W conectado 365 días: 90+14,52=104,52 kWh. Probar horas inválidas, cuotas y tarifas equivalentes. Validar comprensión de supuestos, no solicitar facturas privadas ni simular usuarios.

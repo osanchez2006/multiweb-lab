@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile,appendFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
-const slugs=['data-toolkit','label-print-kit','cut-toolkit','auto-toolkit'];
+const slugs=['data-toolkit','label-print-kit','cut-toolkit','auto-toolkit','energy-toolkit'];
 export function previewMatrix(registry){
  const include=[];
  for(const slug of slugs){
