@@ -13,3 +13,7 @@ alpha.save(out/"alpha.png")
 alpha.save(out/"animated.png",save_all=True,append_images=[Image.new("RGBA",(100,100),(0,0,255,255))],duration=100,loop=0)
 r=random.Random(23)
 Image.frombytes("RGB",(256,256),r.randbytes(256*256*3)).save(out/"noise.png")
+
+exif=Image.Exif()
+exif[274]=6
+im.save(out/"oriented.jpg",quality=95,exif=exif)
