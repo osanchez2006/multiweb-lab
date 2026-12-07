@@ -59,3 +59,6 @@ Viaje ficticio 300 millas, 30 US MPG, 3,50/galón, 2 personas, otros gastos 20, 
 
 ## Energy V0.2.1 — tarea futura (preview pendiente)
 Caso de consumo medido 1000/1000/1500 kWh, tarifas ficticias predeterminadas. Desplazar 200 kWh y confirmar 3500 kWh conservados, A 1196, B 918,25 primer año, ahorro por shift B 46. Crear aparato ficticio, modificarlo, intentar cálculo sin aplicar, descartar y eliminar; confirmar reporte. Laptop 60 W × 6 h × 250 días, standby 2 W conectado 365 días: 90+14,52=104,52 kWh. Probar horas inválidas, cuotas y tarifas equivalentes. Validar comprensión de supuestos, no solicitar facturas privadas ni simular usuarios.
+
+## PDF — tarea futura (preview aún pendiente)
+Preparar dos PDFs estáticos sintéticos con páginas numeradas, uno de tres y otro de dos. Revisar mapeo de fuentes, crear dossier con 3-1 de fuente 1 a 90 grados y 1 de fuente 2 a 0; appendix con 2 de fuente 2. Esperado 4 y 1 páginas, orden exacto, rotación relativa, manifiesto versión 2 con SHA-256 de fuentes y salida seleccionada. Probar página inexistente, nueva selección invalida plan, cifrado rechazado. Verificar cada página en visor confiable. No solicitar documentos confidenciales ni presentar hash como firma/autoría, sanitización o prueba forense. Registrar si se entiende el mapeo, orden y límites.

@@ -286,6 +286,37 @@
         "Validar hipótesis con consumos y ofertas reales de usuarios sin datos privados",
         "No afirmar cálculo fiscal oficial ni recomendar tarifas"
       ]
+    },
+    {
+      "slug": "pdf-toolkit",
+      "name": "PDF Toolkit",
+      "targetVersion": "V1",
+      "branch": "develop/pdf-toolkit",
+      "delivery": {
+        "version": "V0.3 candidate",
+        "commit": "5765c3f79f4863a1d2697571595c86145aba1d66",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/10",
+        "preview": null,
+        "previewCommit": null,
+        "domain": null
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-07",
+          "summary": "V0.3: 10/10 unitarias, 16/16 Chromium, seis HTML auditados, tipos/build/npm audit (0 vulnerabilidades reportadas)/dry-run y paquete noindex. Constructor local de paquetes PDF, 8 archivos/24 MiB/500 páginas fuente, rangos, rotación, duplicados, revisión, editor de selecciones, hashes SHA-256, pruebas independientes pypdf de dimensiones/rotación/orden/texto y rechazo de cifrado/anotaciones. No sanitización ni garantía de seguridad o fidelidad.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47829684773"
+        },
+        "deployment": null,
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Desplegar preview aislada autorizada junto a Auto y Energy",
+        "Verificar manifiesto, 5 rutas y suite remota con pypdf",
+        "Revisión visual y contraste de PDFs estáticos reales de productores diversos; memoria y rendimiento físico",
+        "Validación externa; no afirmar seguridad, redacción o preservación de firmas"
+      ]
     }
   ]
 }
