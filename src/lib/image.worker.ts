@@ -29,6 +29,6 @@ self.addEventListener('message',async(event:MessageEvent<Job>)=>{
    }catch(e){report.sources.push({index:index+1,name:file.name,error:e instanceof Error?e.message:'Source failed.'});for(const p of profiles){report.outputs.push({source:index+1,profile:p.name,status:'failed',error:'Source could not be decoded.'});report.failed++;}self.postMessage({kind:'progress',done:report.passed+report.failed,total:files.length*profiles.length});}
    finally{bitmap?.close();}
   }
-  entries['manifest.json']=strToU8(JSON.stringify(report,null,2));const zip=zipSync(entries,{level:0});self.postMessage({kind:'complete',report,zip},[zip.buffer]);
+  entries['manifest.json']=strToU8(JSON.stringify(report,null,2));const zip=zipSync(entries,{level:0});(self as unknown as {postMessage(message:unknown,transfer:Transferable[]):void}).postMessage({kind:'complete',report,zip},[zip.buffer]);
  }catch(e){self.postMessage({kind:'error',error:e instanceof Error?e.message:'Batch failed.'});}
 });
