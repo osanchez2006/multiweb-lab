@@ -1,7 +1,7 @@
 {
-  "name": "multiweb-lab",
+  "name": "multiweb-template",
   "compatibility_date": "2026-12-01",
-  "assets": {
-    "directory": "./public/"
-  }
+  "workers_dev": false,
+  "previews": {},
+  "assets": { "directory": "./dist/", "not_found_handling": "404-page" }
 }
