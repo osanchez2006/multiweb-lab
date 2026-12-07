@@ -16,3 +16,5 @@ test('zero usage still has fees',()=>near(tariffCost({peak:0,shoulder:0,offpeak:
 test('invalid tariff and negative usage rejected',()=>{assert.throws(()=>tariffCost({peak:-1,shoulder:0,offpeak:0},a));assert.throws(()=>tariffCost({peak:0,shoulder:0,offpeak:0},{...a,dailyFee:-1}));});
 
 test('editor serialization roundtrip and row limits',()=>{assert.deepEqual(parseDevices(serializeDevices([d,{...d,name:'Desk & lamp',quantity:2}])),[d,{...d,name:'Desk & lamp',quantity:2}]);assert.equal(serializeDevices([]),HEADER);assert.throws(()=>serializeDevices(Array(101).fill(d)));assert.throws(()=>serializeDevices([{...d,name:'a\tb'}]));});
+
+test('editor cannot generate a row that fails the import format',()=>{assert.throws(()=>serializeDevices([{...d,activeW:0.0000001}]),/six decimal places/);assert.throws(()=>serializeDevices([{...d,activeW:60.1234567}]),/six decimal places/);assert.deepEqual(parseDevices(serializeDevices([{...d,activeW:.000001}])),[{...d,activeW:.000001}]);});
