@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {travel,normalizeUsage,normalizeElectric,KM_PER_MILE,UK_GALLON_L,type TravelInput} from '../src/lib/travel.ts';
+const input:TravelInput={units:'metric',distance:300,returnTrip:false,trips:12,people:2,fuelEfficiency:6.5,fuelPrice:1.6,electricEfficiency:18,homeRate:.2,publicRate:.5,publicShare:20,loss:10,extras:20,currency:'EUR'};
+const near=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-8,a+' != '+b);
+test('metric trip, return, split and annual costs',()=>{const r=travel({...input,returnTrip:true});near(r.litres,39);near(r.kwh,120);near(r.fuel.energy,62.4);near(r.electric.energy,31.2);near(r.fuel.perPerson,41.2);near(r.fuel.annual,988.8);});
+test('US 300 miles at 30 mpg and 3.50 per gallon',()=>{const r=travel({...input,units:'us',fuelEfficiency:30,fuelPrice:3.5,electricEfficiency:3});near(r.gallons!,10);near(r.fuel.energy,35);near(r.kwh,100/.9);});
+test('UK imperial mpg with price per litre',()=>{const r=travel({...input,units:'uk',distance:200,fuelEfficiency:40,fuelPrice:1.5,electricEfficiency:4});near(r.gallons!,5);near(r.litres,5*UK_GALLON_L);near(r.fuel.energy,5*UK_GALLON_L*1.5);});
+test('equivalent metric and imperial inputs give equal costs',()=>{const u=normalizeUsage('us',30,3.5);const a=travel({...input,units:'us',fuelEfficiency:30,fuelPrice:3.5,electricEfficiency:3});const b=travel({...input,distance:input.distance*KM_PER_MILE,fuelEfficiency:u.fuelUse,fuelPrice:u.fuelPrice,electricEfficiency:normalizeElectric('us',3)});near(a.fuel.energy,b.fuel.energy);near(a.electric.energy,b.electric.energy);});
+test('zero distance keeps extras only',()=>near(travel({...input,distance:0}).electric.total,20));
+test('invalid inputs reject',()=>{for(const update of [{people:0},{trips:1.5},{loss:100},{fuelEfficiency:0},{electricEfficiency:0},{publicShare:101},{extras:-1},{distance:NaN}])assert.throws(()=>travel({...input,...update}));});

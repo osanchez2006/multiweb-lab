@@ -1,12 +1,13 @@
 ---
 import Page from '../../components/Page.astro';
 import OwnershipCost from '../../components/OwnershipCost.astro';
+import TravelCost from '../../components/TravelCost.astro';
 import { product } from '../../config';
 import type { InferGetStaticPropsType } from 'astro';
 
 export function getStaticPaths() {
   // Register each implemented tool before adding its page to toolkit.config.json.
-  const toolPages = new Map([['ownership-cost', OwnershipCost]]);
+  const toolPages = new Map([['ownership-cost', OwnershipCost], ['trip-cost', TravelCost]]);
   return product.tools.map((tool) => {
     const ToolPage = toolPages.get(tool.slug);
     if (!ToolPage) throw new Error(`Register an implemented tool component for ${tool.slug}.`);

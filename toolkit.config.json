@@ -22,6 +22,12 @@
       "category": "cost",
       "name": "Vehicle ownership cost comparator",
       "description": "Compare fuel, electric and plug-in hybrid ownership costs and mileage sensitivity over a shared time horizon."
+    },
+    {
+      "slug": "trip-cost",
+      "category": "cost",
+      "name": "Trip and recurring travel cost calculator",
+      "description": "Compare fuel and electric trip costs, split extras between passengers and estimate recurring travel in metric, US or UK units."
     }
   ],
   "adsense": {
