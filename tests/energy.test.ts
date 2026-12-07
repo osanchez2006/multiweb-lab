@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {deviceEnergy,parseDevices,inventory,tariffCost,compare,HEADER,total,type Device,type Tariff} from '../src/lib/energy.ts';
+import test from 'node:test';import assert from 'node:assert/strict';import {deviceEnergy,parseDevices,inventory,serializeDevices,tariffCost,compare,HEADER,total,type Device,type Tariff} from '../src/lib/energy.ts';
 const d:Device={name:'Laptop',quantity:1,activeW:60,hours:6,useDays:250,standbyW:2,connectedDays:365,activePeak:60,activeShoulder:20,standbyPeak:40,standbyShoulder:30};
 const a:Tariff={peakRate:.3,shoulderRate:.3,offpeakRate:.3,dailyFee:.4,monthlyFee:0,oneOff:0},b:Tariff={peakRate:.35,shoulderRate:.25,offpeakRate:.12,dailyFee:.45,monthlyFee:0,oneOff:20};
 const near=(x:number,y:number)=>assert.ok(Math.abs(x-y)<1e-8,x+' != '+y);
@@ -14,3 +14,5 @@ test('shift cannot exceed available or active peak',()=>{assert.throws(()=>compa
 test('higher off-peak rate means negative savings',()=>near(compare({peak:100,shoulder:0,offpeak:0},a,{...b,offpeakRate:.5},100).shiftSavingB,-15));
 test('zero usage still has fees',()=>near(tariffCost({peak:0,shoulder:0,offpeak:0},{...a,monthlyFee:10}).recurring,266));
 test('invalid tariff and negative usage rejected',()=>{assert.throws(()=>tariffCost({peak:-1,shoulder:0,offpeak:0},a));assert.throws(()=>tariffCost({peak:0,shoulder:0,offpeak:0},{...a,dailyFee:-1}));});
+
+test('editor serialization roundtrip and row limits',()=>{assert.deepEqual(parseDevices(serializeDevices([d,{...d,name:'Desk & lamp',quantity:2}])),[d,{...d,name:'Desk & lamp',quantity:2}]);assert.equal(serializeDevices([]),HEADER);assert.throws(()=>serializeDevices(Array(101).fill(d)));assert.throws(()=>serializeDevices([{...d,name:'a\tb'}]));});

@@ -40,3 +40,6 @@ export function compare(b:Bands,a:Tariff,c:Tariff,shift:number,maxShift=b.peak){
  const before={a:tariffCost(b,a),b:tariffCost(b,c)},after={a:tariffCost(shifted,a),b:tariffCost(shifted,c)};
  return {bands:b,shifted,annualKwh:total(b),before,after,shiftSavingA:before.a.recurring-after.a.recurring,shiftSavingB:before.b.recurring-after.b.recurring,firstYearDifference:after.a.firstYear-after.b.firstYear,recurringDifference:after.a.recurring-after.b.recurring};
 }
+
+export const DEVICE_KEYS=['quantity','activeW','hours','useDays','standbyW','connectedDays','activePeak','activeShoulder','standbyPeak','standbyShoulder'] as const;
+export function serializeDevices(devices:Device[]){if(devices.length>100)throw Error('At most 100 appliance rows.');for(const d of devices)deviceEnergy(d);return [HEADER,...devices.map(d=>[d.name,...DEVICE_KEYS.map(k=>d[k])].join('\t'))].join('\n');}
