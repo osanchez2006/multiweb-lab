@@ -1,12 +1,12 @@
 ---
 import Page from '../../components/Page.astro';
-import WasteEstimator from '../../components/WasteEstimator.astro';
+import PacketBuilder from '../../components/PacketBuilder.astro';
 import { product } from '../../config';
 import type { InferGetStaticPropsType } from 'astro';
 
 export function getStaticPaths() {
   // Register each implemented tool before adding its page to toolkit.config.json.
-  const toolPages = new Map([['waste-estimator', WasteEstimator]]);
+  const toolPages = new Map([['packet-builder', PacketBuilder]]);
   return product.tools.map((tool) => {
     const ToolPage = toolPages.get(tool.slug);
     if (!ToolPage) throw new Error(`Register an implemented tool component for ${tool.slug}.`);

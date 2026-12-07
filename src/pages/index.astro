@@ -1,9 +1,5 @@
 ---
 import Page from '../components/Page.astro';
-import { product } from '../config';
+import {product} from '../config';
 ---
-<Page title={product.name} description={product.description}>
-  <h1>{product.name}</h1>
-  <p>{product.description}</p>
-  <a class="call" href="/tools/">Browse tools</a>
-</Page>
+<Page title={product.name} description={product.description}><p class="eyebrow">LOCAL DOCUMENT WORKSPACE</p><h1>Build the document packet you actually need.</h1><p>Choose several static PDF files, review their page counts, prepare named packets and export selected pages in the order you specify.</p><a class="call" href="/tools/packet-builder/">Build PDF packets</a><h2>Review before assembly</h2><p>Plan by source number and page range, keep a separate JSON manifest, and generate each named document independently. No account or intentional upload of your files.</p><p>Experimental static-PDF workflow, not a general PDF editor or security tool. <a href="/guide/">Read supported features and limits.</a></p></Page>

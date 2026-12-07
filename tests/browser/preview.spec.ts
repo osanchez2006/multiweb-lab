@@ -1,49 +1,7 @@
-import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
-
-test('runs a local estimate, persists it and downloads a CSV', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('link', { name: 'Browse tools' }).click();
-  await page.getByRole('link', { name: 'Package and waste estimator' }).click();
-  await page.getByLabel('Measured area').fill('40');
-  await page.getByRole('button', { name: 'Calculate' }).click();
-  await expect(page.getByText('18 packages for 44')).toBeVisible();
-  await page.reload();
-  await expect(page.getByLabel('Measured area')).toHaveValue('40');
-  const downloading = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download CSV' }).click();
-  const download = await downloading;
-  expect(download.suggestedFilename()).toBe('estimate.csv');
-  expect(await readFile(await download.path(), 'utf8')).toContain('40,"m2",10,2.5,44,18');
-});
-
-test('publishes readable noindex and accessible content without external requests', async ({ page }) => {
-  const remote: string[] = [];
-  page.on('request', (request) => { if (!request.url().startsWith('http://127.0.0.1:')) remote.push(request.url()); });
-  await page.goto('/tools/waste-estimator/');
-  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex, nofollow');
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  const results = await new AxeBuilder({ page }).analyze();
-  expect(results.violations).toEqual([]);
-  expect(remote).toEqual([]);
-});
-
-test('rejects an incompatible backup without losing the current result', async ({ page }) => {
-  await page.goto('/tools/waste-estimator/');
-  await page.getByRole('button', { name: 'Calculate' }).click();
-  await page.getByLabel('Restore a JSON backup').setInputFiles({ name: 'invalid.json', mimeType: 'application/json', buffer: Buffer.from('{"namespace":"another-toolkit","version":1,"data":{}}') });
-  await expect(page.locator('[data-status]')).toContainText('different tool or version');
-  await expect(page.getByText('9 packages for 22')).toBeVisible();
-});
-
-
-test('first click is not lost when JavaScript loads slowly', async ({page}) => {
- let release!:()=>void; const gate=new Promise<void>(r=>release=r);
- await page.route('**/_astro/*.js',async route=>{await gate;await route.continue();});
- await page.goto('/tools/waste-estimator/',{waitUntil:'commit'});
- try{await expect(page.getByRole('button',{name:'Calculate'})).toBeDisabled();}finally{release();}
- await page.getByRole('button',{name:'Calculate'}).click();await expect(page.getByText('9 packages for 22')).toBeVisible();
-});
+import {test,expect} from '@playwright/test';import {AxeBuilder} from '@axe-core/playwright';import {PDFDocument,degrees} from 'pdf-lib';import {readFile,mkdir} from 'node:fs/promises';import {execFileSync} from 'node:child_process';
+const header='packet\tsource\tpages\trotation';
+async function fixtures(){const a=await PDFDocument.create(),b=await PDFDocument.create();a.addPage([200,300]).drawText('FIRST SOURCE PAGE ONE',{x:10,y:100,size:10});a.addPage([250,350]).drawText('FIRST SOURCE PAGE TWO',{x:10,y:100,size:10});a.getPages()[1].setRotation(degrees(90));b.addPage([400,500]).drawText('SECOND SOURCE PAGE ONE',{x:10,y:100,size:10});return [{name:'a.pdf',mimeType:'application/pdf',buffer:Buffer.from(await a.save())},{name:'b.pdf',mimeType:'application/pdf',buffer:Buffer.from(await b.save())}];}
+test('assemble actual PDF, independent output validation, manifest and privacy',async({page,baseURL},info)=>{const remote:string[]=[];page.on('request',r=>{if(new URL(r.url()).origin!==new URL(baseURL!).origin)remote.push(r.url())});await page.goto('/');await page.getByRole('link',{name:'Build PDF packets'}).click();await page.getByLabel('Source PDFs (select up to 8 at once)').setInputFiles(await fixtures());await page.getByRole('button',{name:'Inspect files'}).click();await expect(page.locator('#status')).toContainText('Files inspected');await page.getByLabel('Packet plan (tab-separated)').fill(header+'\nreport\t1\t2\t90\nreport\t2\t1\t0\nreport\t1\t2\t0\nappendix\t1\t1\t0');await page.getByRole('button',{name:'Review plan'}).click();await expect(page.locator('#status')).toContainText('2 packets · 4 output pages');await page.getByRole('button',{name:'Assemble selected PDF'}).click();await expect(page.locator('#status')).toContainText('PDF assembled');const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download assembled PDF'}).click()]);expect(d.suggestedFilename()).toBe('report.pdf');await mkdir(info.outputDir,{recursive:true});const path=info.outputPath('report.pdf');await d.saveAs(path);execFileSync('python',['tests/verify_pdf.py',path],{stdio:'inherit'});const [m]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download plan JSON'}).click()]);expect(JSON.parse(await readFile(await m.path(),'utf8')).packets.length).toBe(2);expect(remote).toEqual([]);expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.getByLabel('Packet to assemble').selectOption('appendix');await expect(page.getByRole('button',{name:'Download assembled PDF'})).toBeDisabled();});
+test('invalid plans and files do not expose old output',async({page})=>{await page.goto('/tools/packet-builder/');await page.getByLabel('Source PDFs (select up to 8 at once)').setInputFiles(await fixtures());await page.getByRole('button',{name:'Inspect files'}).click();await expect(page.locator('#status')).toContainText('Files inspected');await page.getByRole('button',{name:'Create starter plan'}).click();await page.getByRole('button',{name:'Review plan'}).click();await expect(page.getByRole('button',{name:'Download plan JSON'})).toBeEnabled();await page.getByLabel('Packet plan (tab-separated)').fill(header+'\nx\t1\t99\t0');await page.getByRole('button',{name:'Review plan'}).click();await expect(page.locator('#status')).toContainText('Page outside');await expect(page.getByRole('button',{name:'Download plan JSON'})).toBeDisabled();await page.getByLabel('Source PDFs (select up to 8 at once)').setInputFiles({name:'invalid.pdf',mimeType:'application/pdf',buffer:Buffer.from('bad')});await page.getByRole('button',{name:'Inspect files'}).click();await expect(page.locator('#status')).toContainText('PDF header');await expect(page.getByRole('button',{name:'Review plan'})).toBeDisabled();});
+test('slow JavaScript and first inspection',async({page})=>{let release!:()=>void;const gate=new Promise<void>(r=>release=r);await page.route('**/_astro/*.js',async route=>{await gate;await route.continue();});await page.goto('/tools/packet-builder/',{waitUntil:'commit'});try{await expect(page.getByLabel('Source PDFs (select up to 8 at once)')).toBeDisabled();}finally{release();}await expect(page.getByLabel('Source PDFs (select up to 8 at once)')).toBeEnabled();await page.getByLabel('Source PDFs (select up to 8 at once)').setInputFiles(await fixtures());await page.getByRole('button',{name:'Inspect files'}).click();await expect(page.locator('#status')).toContainText('Files inspected');});
+test('guide and release manifest',async({page,request})=>{await page.goto('/guide/');await expect(page.getByRole('heading',{name:'Assemble document packets with an explicit page plan'})).toBeVisible();expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);const r=await request.get('/release-info.json');expect(r.ok()).toBe(true);const info=await r.json();expect(info.product).toBe('pdf-toolkit');expect(info.stage).toBe('preview');if(process.env.GITHUB_SHA&&!process.env.PDF_TOOLKIT_PREVIEW_URL)expect(info.commit).toBe(process.env.GITHUB_SHA);});

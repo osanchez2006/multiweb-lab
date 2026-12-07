@@ -1,0 +1,34 @@
+{
+  "slug": "pdf-toolkit",
+  "workerName": "multiweb-pdf-toolkit",
+  "name": "PDF Toolkit",
+  "language": "en",
+  "accent": "#65547e",
+  "content": "demo",
+  "description": "Plan and assemble named PDF packets from selected pages of multiple local files, with explicit page order and rotation.",
+  "origin": null,
+  "operator": null,
+  "contactEmail": null,
+  "storageSuffix": "pdf-toolkit",
+  "categories": [
+    {
+      "id": "pdf",
+      "title": "Document packets"
+    }
+  ],
+  "tools": [
+    {
+      "slug": "packet-builder",
+      "category": "pdf",
+      "name": "PDF packet builder",
+      "description": "Review source page counts, prepare named output packets and assemble each PDF locally using an explicit page plan."
+    }
+  ],
+  "adsense": {
+    "publisher": null,
+    "sellerVerification": false
+  },
+  "consent": {
+    "mode": "off"
+  }
+}

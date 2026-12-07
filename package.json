@@ -1,9 +1,11 @@
 {
-  "name": "multiweb-template",
+  "name": "pdf-toolkit",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24.0.0 <25" },
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -14,7 +16,10 @@
     "audit:site": "node scripts/audit-site.mjs",
     "verify": "npm run check && npm test && npm run build && npm run audit:site"
   },
-  "dependencies": { "astro": "7.4.14" },
+  "dependencies": {
+    "astro": "7.4.14",
+    "pdf-lib": "1.17.1"
+  },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",

@@ -1,11 +1,4 @@
 ---
 import Page from '../components/Page.astro';
-import { product } from '../config';
 ---
-<Page title="Privacy" description={`Understand where ${product.name} stores calculator data and how to keep or remove a backup.`}>
-  <h1>Privacy</h1>
-  <p>The calculators run in your browser. This site stores the most recent estimate in your local browser storage and does not upload calculator inputs to the application. Browser settings can clear that storage.</p>
-  <p>Downloads are files on your device. Moving an estimate to a different browser or site address requires a downloaded backup. Check its contents before sharing it.</p>
-  <p>The current build contains no analytics or ads. The network provider may process requests needed to deliver the pages.</p>
-  {Astro.site && product.operator && <p>Site operator: {product.operator}. {product.contactEmail && <a href={`mailto:${product.contactEmail}`}>Contact the operator</a>}</p>}
-</Page>
+<Page title="Privacy" description="Understand local PDF processing, workspace state and downloadable packet manifests."><h1>Privacy</h1><p>Selected PDF files are processed in a dedicated browser worker. The workspace does not intentionally send document contents to the application or persist them between visits. Clear the workspace or reload to release working references; this does not securely erase memory, source files or downloads.</p><p>PDF exports contain copied source content. JSON manifests contain file names and page mappings. Review both before sharing. This preview has no ads or analytics; hosting and network providers may process connection data for delivery.</p></Page>
