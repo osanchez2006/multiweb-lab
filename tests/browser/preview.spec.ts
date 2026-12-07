@@ -110,3 +110,26 @@ test('guide and release identification',async({page,request})=>{
  const r=await request.get('/release-info.json');expect(r.ok()).toBe(true);const info=await r.json();expect(info.product).toBe('data-toolkit');expect(info.stage).toBe('preview');
  if(process.env.GITHUB_SHA&&!process.env.DATA_TOOLKIT_PREVIEW_URL)expect(info.commit).toBe(process.env.GITHUB_SHA);
 });
+
+test('controls wait for the data workspace to load', async ({ page }) => {
+  const script = Promise.withResolvers<void>();
+  const requested = Promise.withResolvers<void>();
+  await page.route('**/_astro/CsvWorkspace*.js', async (route) => {
+    requested.resolve();
+    await script.promise;
+    await route.continue();
+  });
+  const action = page.getByRole('button', { name: 'Compare files', exact: true });
+  try {
+    await page.goto('/tools/csv-compare/', { waitUntil: 'commit' });
+    await requested.promise;
+    await expect(action).toBeDisabled();
+    await expect(page.getByLabel('Original CSV or Excel file')).toBeDisabled();
+  } finally {
+    script.resolve();
+  }
+  await expect(action).toBeEnabled();
+  await page.getByRole('button', { name: 'Load example' }).click();
+  await action.click();
+  await expect(page.getByRole('status')).toContainText('Comparison complete');
+});
