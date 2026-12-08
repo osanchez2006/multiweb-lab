@@ -1,0 +1,75 @@
+---
+import Base from '../../layouts/Base.astro';
+import ClockFields from '../../components/ClockFields.astro';
+import { tools } from '../../lib/content';
+import { MIN_DATE, MAX_DATE } from '../../lib/time';
+import { CURRENCIES } from '../../lib/workspace';
+
+export function getStaticPaths() {
+  return tools.map(tool => ({ params: { slug: tool.slug }, props: { tool } }));
+}
+const { tool } = Astro.props;
+const related = tools.find(candidate => candidate.slug === tool.related)!;
+const periodTool = tool.kind === 'duration' || tool.kind === 'work';
+---
+<Base title={tool.title} description={tool.description} active="tools" type="WebApplication">
+  <section class="hero compact">
+    <div class="shell">
+      <nav aria-label="Breadcrumb"><ol class="crumbs"><li><a href="/">Home</a></li><li aria-hidden="true">/</li><li><a href="/tools/">Tools</a></li><li aria-hidden="true">/</li><li aria-current="page">{tool.title}</li></ol></nav>
+      <h1>{tool.title}</h1><p>{tool.intro}</p>
+    </div>
+  </section>
+  <div class="shell section split">
+    <section class="card group-lg" aria-labelledby="calc-heading">
+      <h2 id="calc-heading">Calculate</h2>
+      <noscript><p>This calculator uses JavaScript to calculate on your device.</p></noscript>
+      <form data-calculator={tool.kind}>
+        <fieldset class="local-fields" data-local-fields disabled>
+        {periodTool && <>
+          <div class="form-grid">
+            <label>Start time<input type="time" name="start" value={tool.kind === 'duration' ? '22:45' : '07:00'} required /></label>
+            <label>End time<input type="time" name="end" value={tool.kind === 'duration' ? '06:15' : '15:30'} required /></label>
+          </div>
+          {tool.kind === 'work' && <label>Unpaid breaks in minutes<input name="breaks" value="30, 10" maxlength="80" /><small>Separate multiple whole-minute breaks with commas.</small></label>}
+          <div class="form-grid">
+            <label>Start date<input type="date" name="startDate" min={MIN_DATE} max={MAX_DATE} /><small>Optional for a simple clock span.</small></label>
+            <label>End date<input type="date" name="endDate" min={MIN_DATE} max={MAX_DATE} /><small>Leave blank to infer overnight.</small></label>
+          </div>
+          <label>Time calculation
+            <select name="mode"><option value="wall">Displayed clock time</option><option value="elapsed">Elapsed time in a time zone</option></select>
+          </label>
+          <ClockFields />
+        </>}
+        {tool.kind === 'decimal' && <>
+          <label>Conversion
+            <select name="direction"><option value="to-decimal">Hours and minutes to decimal</option><option value="to-duration">Decimal to hours and minutes</option></select>
+          </label>
+          <label><span data-duration-label>Duration (hours:minutes)</span><input name="duration" value="7:45" maxlength="11" required /></label>
+        </>}
+        {tool.kind === 'overtime' && <div class="form-grid">
+          <label>Total hours<input name="hours" type="number" step="any" min="0" max="9999" value="46.5" required /></label>
+          <label>Overtime after (hours)<input name="threshold" type="number" step="any" min="0" max="9999" value="40" required /></label>
+          <label>Hourly rate<input name="rate" type="number" step=".01" min="0" max="100000" value="20" required /></label>
+          <label>Overtime multiplier<input name="multiplier" type="number" step="any" min="0" max="10" value="1.5" required /></label>
+          <label>Currency<select name="currency">{CURRENCIES.map(currency => <option value={currency}>{currency}</option>)}</select></label>
+        </div>}
+        <div class="actions"><button type="submit">Calculate {tool.kind === 'decimal' ? 'conversion' : tool.kind === 'overtime' ? 'overtime' : 'time'}</button></div>
+        <p data-error class="form-error" role="alert"></p>
+        <p data-result class="form-result" role="status"></p>
+        </fieldset>
+      </form>
+    </section>
+    <aside class="card article group" aria-label="How this calculator works">
+      <h2>Formula</h2><p>{tool.formula}</p>
+      <h2>Worked example</h2><p>{tool.example}</p>
+      <h2>How to use it</h2><p>{tool.practical}</p>
+      {periodTool && <p>Wall-clock mode treats every day as 24 hours. Elapsed mode requires a start date and a time zone. Clock times skipped during a change are reported as errors. When a time occurs twice, choose which occurrence to use.</p>}
+      <p><a href={'/tools/' + related.slug + '/'}>{related.title}</a></p>
+      <p><a href="/planner/">Open the shift planner</a></p>
+    </aside>
+  </div>
+</Base>
+
+<script>
+  import '../../client/calculator';
+</script>
