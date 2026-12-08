@@ -74,7 +74,7 @@ get<HTMLFieldSetElement>('plan-inputs').disabled = false;
 </script>
 <style>
   fieldset { margin: 0; }
-  .stock-summary-wrap { overflow-x: auto; max-width: 100%; margin-bottom: 1rem; }
-  .stock-summary-wrap table { width: 100%; border-collapse: collapse; }
-  .stock-summary-wrap th, .stock-summary-wrap td { padding: .5rem; border-bottom: 1px solid currentColor; text-align: left; white-space: nowrap; }
+  :global(.stock-summary-wrap) { overflow-x: auto; max-width: 100%; margin-bottom: 1rem; }
+  :global(.stock-summary-wrap table) { width: 100%; border-collapse: collapse; }
+  :global(.stock-summary-wrap th), :global(.stock-summary-wrap td) { padding: .5rem; border-bottom: 1px solid currentColor; text-align: left; white-space: nowrap; }
 </style>
