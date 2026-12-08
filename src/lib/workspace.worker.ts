@@ -1,10 +1,10 @@
 import { parseCsv, inspect, compare, profile, deduplicate, spreadsheetCsv } from './csv';
 import {presentation,compareRows,optionalReportCsv,type Presentation} from './report';
-type Request={mode:'inspect'|'compare'|'profile'|'deduplicate';before:string;after:string;key:string;separator:string;beforeExcel:boolean;afterExcel:boolean;keep:'first'|'last'};
+type Request={mode:'inspect'|'compare'|'profile'|'deduplicate';before:string;after:string;key:string;separator:string;afterSeparator:string;beforeExcel:boolean;afterExcel:boolean;keep:'first'|'last'};
 const MAX_REPORT=32_000_000;
 self.addEventListener('message',(event:MessageEvent<Request>)=>{
  try{
-  const {mode,before,after,key,separator,beforeExcel,afterExcel,keep}=event.data;
+  const {mode,before,after,key,separator,afterSeparator,beforeExcel,afterExcel,keep}=event.data;
   const a=parseCsv(before,beforeExcel?',':separator);
   let output:unknown,csv:string|undefined,summary:string,view:Presentation;
   if(mode==='inspect'){
@@ -12,7 +12,7 @@ self.addEventListener('message',(event:MessageEvent<Request>)=>{
    const table={columns:['Identifier','Data record numbers'],rows:[...o.duplicates.map(d=>[d.key,d.rows.join(', ')]),...(o.blank.length?[['(Blank identifier)',o.blank.join(', ')]]:[])]};
    view=presentation([{label:'Records',value:o.rows},{label:'Duplicate groups',value:o.duplicates.length},{label:'Blank identifiers',value:o.blank.length}],table);
   }else if(mode==='compare'){
-   const o=compare(a,parseCsv(after,afterExcel?',':separator),key);output=o;summary='Comparison complete.';
+   const o=compare(a,parseCsv(after,afterExcel?',':afterSeparator),key);output=o;summary='Comparison complete.';
    const table=compareRows(o);
    view=presentation([{label:'Added',value:o.added.length},{label:'Removed',value:o.removed.length},{label:'Changed records',value:o.changed.length},{label:'Unchanged',value:o.unchanged}],table);
    const safe=optionalReportCsv(table);
