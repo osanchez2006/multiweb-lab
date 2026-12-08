@@ -6,3 +6,22 @@ for(const slug of ['appliance-budget','tariff-comparison'])test('slow loading '+
 test('guide and release manifest',async({page,request})=>{await page.goto('/guide/');await expect(page.getByRole('heading',{name:'Estimate electricity costs with clear assumptions'})).toBeVisible();expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);const r=await request.get('/release-info.json');expect(r.ok()).toBe(true);const info=await r.json();expect(info.product).toBe('energy-toolkit');expect(info.stage).toBe('preview');if(process.env.GITHUB_SHA&&!process.env.ENERGY_TOOLKIT_PREVIEW_URL)expect(info.commit).toBe(process.env.GITHUB_SHA);});
 
 test('appliance editor add, edit, discard and remove',async({page})=>{await page.goto('/tools/appliance-budget/');await page.getByLabel('Appliance name',{exact:true}).fill('Desk lamp');await page.getByLabel('Average active watts',{exact:true}).fill('10');await page.getByRole('button',{name:'Compare annual costs'}).click();await expect(page.locator('#energy-status')).toContainText('Apply or discard');await page.getByRole('button',{name:'Apply appliance changes'}).click();await expect(page.locator('#editor-status')).toContainText('applied');await page.getByRole('button',{name:'Compare annual costs'}).click();await expect(page.getByRole('table',{name:'Appliance energy'})).toContainText('Desk lamp');await page.getByLabel('Appliance to edit').selectOption('2');await page.getByRole('button',{name:'Load selected appliance'}).click();await expect(page.getByLabel('Appliance name',{exact:true})).toHaveValue('Desk lamp');await page.getByLabel('Appliance name',{exact:true}).fill('Edited lamp');await page.getByRole('button',{name:'Apply appliance changes'}).click();await expect(page.getByLabel('Device table')).toHaveValue(/Edited lamp/);await page.getByLabel('Appliance name',{exact:true}).fill('Discard me');await page.getByRole('button',{name:'Discard draft'}).click();await expect(page.getByLabel('Device table')).not.toHaveValue(/Discard me/);await page.getByLabel('Appliance to edit').selectOption('2');await page.getByRole('button',{name:'Remove selected appliance'}).click();await expect(page.getByLabel('Device table')).not.toHaveValue(/Edited lamp/);await page.getByRole('button',{name:'Compare annual costs'}).click();await expect(page.getByRole('table',{name:'Appliance energy'})).not.toContainText('Edited lamp');expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);});
+
+test('money stays whole on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto('/tools/tariff-comparison/');
+  await page.getByRole('button', { name: 'Compare annual costs', exact: true }).click();
+  const region = page.getByRole('region', { name: 'Annual tariff costs scroll area' });
+  const result = region.getByRole('table', { name: 'Annual tariff costs', exact: true });
+  await expect(result).toBeVisible();
+  await region.focus();
+  await expect(region).toBeFocused();
+  const cells = result.getByRole('cell');
+  expect(await cells.count()).toBeGreaterThan(0);
+  expect(await cells.evaluateAll((elements) => elements.every((cell) => {
+    const range = document.createRange();
+    range.selectNodeContents(cell);
+    return range.getClientRects().length === 1;
+  }))).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
