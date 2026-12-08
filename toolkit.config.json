@@ -1,0 +1,40 @@
+{
+  "slug": "energy-toolkit",
+  "workerName": "multiweb-energy-toolkit",
+  "name": "Energy Toolkit",
+  "language": "en",
+  "accent": "#38644e",
+  "content": "demo",
+  "description": "Estimate appliance electricity use, compare annual tariff costs and explore shifting flexible consumption using your own assumptions.",
+  "origin": null,
+  "operator": null,
+  "contactEmail": null,
+  "storageSuffix": "energy-toolkit",
+  "categories": [
+    {
+      "id": "energy",
+      "title": "Electricity costs"
+    }
+  ],
+  "tools": [
+    {
+      "slug": "appliance-budget",
+      "category": "energy",
+      "name": "Appliance electricity budget",
+      "description": "Build a local inventory of active and standby loads and compare two tariffs with a flexible energy shift."
+    },
+    {
+      "slug": "tariff-comparison",
+      "category": "energy",
+      "name": "Electricity tariff comparison",
+      "description": "Compare two electricity offers using measured annual peak, shoulder and off-peak consumption, fixed fees and switching costs."
+    }
+  ],
+  "adsense": {
+    "publisher": null,
+    "sellerVerification": false
+  },
+  "consent": {
+    "mode": "off"
+  }
+}
