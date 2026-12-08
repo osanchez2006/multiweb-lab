@@ -1,0 +1,18 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {cost,compare,tripCost,type Vehicle} from '../src/lib/ownership.ts';
+const fuel:Vehicle={power:'fuel',purchase:20000,resale:8000,upfront:0,finance:0,annualFixed:1200,maintenancePer100:3,fuelUse:6.5,fuelPrice:1.6,electricUse:18,homeRate:.2,publicRate:.5,publicShare:20,chargingLoss:10,electricShare:50};
+const ev:Vehicle={...fuel,power:'electric',purchase:28000,resale:12000,upfront:800,annualFixed:1100,maintenancePer100:2};
+const near=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-7,a+' != '+b);
+test('fuel components',()=>{const r=cost(fuel,5,15000);near(r.fuel,7800);near(r.total,28050);near(r.perKm!,.374);});
+test('electric losses and mixed rates',()=>{const r=cost(ev,5,15000);near(r.electricityKwh,15000);near(r.electricity,3900);near(r.total,27700);});
+test('hybrid distance split',()=>{const r=cost({...fuel,power:'hybrid'},1,10000);near(r.fuel,520);near(r.electricity,260);});
+test('zero distance keeps fixed costs and no per-km',()=>{const r=cost(fuel,5,0);assert.equal(r.perKm,null);near(r.total,18000);});
+test('finance principal not repeated',()=>near(cost({...fuel,finance:1000},5,15000).total,29050));
+test('resale, negative costs, missing and out-of-range values reject',()=>{for(const change of [{resale:21000},{purchase:NaN},{finance:-1},{fuelUse:0},{fuelPrice:101}])assert.throws(()=>cost({...fuel,...change},5,15000));});
+test('electric rejects invalid losses and shares',()=>{for(const change of [{chargingLoss:100},{publicShare:-1},{electricUse:0}])assert.throws(()=>cost({...ev,...change},5,15000));});
+test('invalid years and distance reject',()=>{for(const [y,k] of [[0,100],[1.5,100],[21,100],[1,-1],[1,300001]])assert.throws(()=>cost(fuel,y,k));});
+test('unused energy inputs ignored',()=>near(cost({...fuel,electricUse:NaN,chargingLoss:100},5,15000).total,28050));
+test('comparison crossing verifies equality',()=>{const s={years:5,km:15000,currency:'EUR' as const,a:fuel,b:ev},r=compare(s);near(r.difference,350);assert.ok(r.equalAnnualKm!==null);near(cost(fuel,5,r.equalAnnualKm!).total,cost(ev,5,r.equalAnnualKm!).total);assert.deepEqual(r.sensitivity.map(x=>x.km),[12000,15000,18000]);});
+test('identical costs have no unique crossing',()=>assert.equal(compare({years:5,km:15000,currency:'EUR',a:fuel,b:fuel}).equalAnnualKm,null));
+test('trip isolates energy only',()=>near(tripCost(100,fuel).total,10.4));
+test('sensitivity respects maximum distance',()=>assert.equal(compare({years:1,km:300000,currency:'EUR',a:fuel,b:ev}).sensitivity[2].km,300000));
+test('currency validation',()=>assert.throws(()=>compare({years:5,km:15000,currency:'XYZ' as 'EUR',a:fuel,b:ev})));

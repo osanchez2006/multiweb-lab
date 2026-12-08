@@ -1,0 +1,40 @@
+{
+  "slug": "auto-toolkit",
+  "workerName": "multiweb-auto-toolkit",
+  "name": "Auto Toolkit",
+  "language": "en",
+  "accent": "#285975",
+  "content": "demo",
+  "description": "Compare the ownership and running costs of two vehicles using your own fuel, charging, resale and mileage assumptions.",
+  "origin": null,
+  "operator": null,
+  "contactEmail": null,
+  "storageSuffix": "auto-toolkit",
+  "categories": [
+    {
+      "id": "cost",
+      "title": "Vehicle costs"
+    }
+  ],
+  "tools": [
+    {
+      "slug": "ownership-cost",
+      "category": "cost",
+      "name": "Vehicle ownership cost comparator",
+      "description": "Compare fuel, electric and plug-in hybrid ownership costs and mileage sensitivity over a shared time horizon."
+    },
+    {
+      "slug": "trip-cost",
+      "category": "cost",
+      "name": "Trip and recurring travel cost calculator",
+      "description": "Compare fuel and electric trip costs, split extras between passengers and estimate recurring travel in metric, US or UK units."
+    }
+  ],
+  "adsense": {
+    "publisher": null,
+    "sellerVerification": false
+  },
+  "consent": {
+    "mode": "off"
+  }
+}
