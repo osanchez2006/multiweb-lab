@@ -1,7 +1,7 @@
 import { breakValues, dateValue, hhmm, MAX_DATE, measure, MIN_DATE, validateShift,
   type ClockSettings, type Shift } from '../lib/time';
 import { defaultWorkspace, MAX_IMPORT_BYTES, MAX_RECORDS, monthDates, normalizePattern, readWorkspace,
-  rowFor, STORAGE_KEY, summary, exportDates, weekKey, weekday, type Currency, type Settings, type Workspace } from '../lib/workspace';
+  rowFor, STORAGE_KEY, summary, exportDates, setShiftException, typeAt, type PatternCode, weekKey, weekday, type Currency, type Settings, type Workspace } from '../lib/workspace';
 import { calendarIcs, timesheetCsv } from '../lib/transfers';
 import { input, money, value } from './form';
 
@@ -176,12 +176,12 @@ function renderCalendar(month: string, dates: string[], focusedDate: string | nu
     button.dataset.date = day;
     button.setAttribute('aria-pressed', String(day === selected));
     button.setAttribute('aria-label', dateFormat.format(dateValue(day)) + ', ' + code
-      + (row.actual ? ', actual logged' : '') + (row.problem ? ', check shift' : ''));
+      + (workspace.exceptions?.[day] ? ', planned exception' : '') + (row.actual ? ', actual logged' : '') + (row.problem ? ', check shift' : ''));
     button.append(String(Number(day.slice(8))));
-    if (row.actual || row.problem) {
+    if (row.actual || row.problem || workspace.exceptions?.[day]) {
       const note = document.createElement('span');
       note.className = 'logged';
-      note.textContent = row.problem ? 'Check' : 'Logged';
+      note.textContent = row.problem ? 'Check' : row.actual ? 'Logged' : 'Changed';
       button.append(note);
     }
     calendar.append(button);
@@ -234,6 +234,10 @@ function render(focusedDate: string | null = null) {
       + (row.plannedMinutes === null ? '' : ' · ' + hhmm(row.plannedMinutes) + ' net')
     : 'No planned shift.';
   find('selected-problem').textContent = row.problem ?? '';
+  const exception = workspace.exceptions?.[selected];
+  find<HTMLSelectElement>('shift-exception').value = exception ?? 'rotation';
+  find('exception-note').textContent = 'Rotation: ' + ({D:'Day shift',N:'Night shift',O:'Off'}[typeAt(selected,workspace.settings.anchor,workspace.settings.pattern)]) + (exception ? ' · Exception saved' : '');
+  find('exception-error').textContent = '';
   copyPlan.disabled = !row.planned || row.plannedMinutes === null;
   removeActual.hidden = !row.actual;
   setActualForm(row.actual);
@@ -303,6 +307,20 @@ actualForm.addEventListener('submit', event => {
   } catch (issue) {
     actualError.textContent = (issue as Error).message;
   }
+});
+find('save-exception').addEventListener('click', () => {
+  try {
+    const code = find<HTMLSelectElement>('shift-exception').value;
+    if (code !== 'rotation' && code !== 'D' && code !== 'N' && code !== 'O') throw new Error('Choose a valid planned shift.');
+    // Rendering resets actual fields; protect an unsaved actual shift draft.
+    const actual = workspace.actuals[selected];
+    const draft = [value(actualForm,'start'),value(actualForm,'end'),value(actualForm,'breaks')];
+    const saved = [actual?.start ?? '',actual?.end ?? '',actual?.breaks.join(', ') ?? ''];
+    if (draft.some((v,i)=>v!==saved[i]) && !window.confirm('Discard unsaved actual shift fields before changing the planned shift?')) return;
+    persist(setShiftException(workspace,selected,code==='rotation'?null:code as PatternCode));
+    render();
+    status.textContent = (code==='rotation'?'Rotation restored for ':'Planned exception saved for ')+selected+'.';
+  } catch (issue) { find('exception-error').textContent = (issue as Error).message; }
 });
 copyPlan.addEventListener('click', () => {
   setActualForm(rowFor(selected, workspace).planned);
@@ -389,3 +407,4 @@ renderSettings();
 render();
 actualForm.querySelector<HTMLFieldSetElement>('[data-local-fields]')!.disabled = false;
 rotationForm.querySelector<HTMLFieldSetElement>('[data-local-fields]')!.disabled = false;
+find<HTMLFieldSetElement>('exception-fields').disabled = false;

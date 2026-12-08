@@ -44,6 +44,7 @@ import { MIN_DATE, MAX_DATE } from '../lib/time';
           <p><strong id="selected-date"></strong></p>
           <p class="subtle" id="selected-plan"></p>
           <p class="form-error" id="selected-problem"></p>
+          <fieldset id="exception-fields" disabled><legend>Planned shift exception</legend><p class="subtle">Change only this date, not the rotation or actual hours. Use rotation to remove the exception.</p><label for="shift-exception">Planned shift for this date<select id="shift-exception"><option value="rotation">Use rotation</option><option value="D">Day shift</option><option value="N">Night shift</option><option value="O">Off</option></select></label><p class="subtle" id="exception-note"></p><button type="button" class="secondary" id="save-exception">Save planned exception</button><p class="form-error" role="alert" id="exception-error"></p></fieldset>
           <form id="actual-form" aria-label="Actual shift">
             <fieldset class="local-fields" data-local-fields disabled>
             <div class="form-grid">
@@ -94,7 +95,7 @@ import { MIN_DATE, MAX_DATE } from '../lib/time';
         </details>
         <section class="card group no-print" aria-labelledby="export-title">
           <h2 id="export-title">Export and backup</h2>
-          <p class="subtle">CSV and ICS start at the first day of the displayed month and cover the selected number of complete months. JSON backs up all saved actual shifts and settings. The calendar export contains planned shifts, not actual hours.</p>
+          <p class="subtle">CSV and ICS start at the first day of the displayed month and cover the selected number of complete months. JSON backs up all saved actual shifts, settings and planned exceptions. Backups with exceptions use version 2; older versions of the planner cannot open them. The calendar export contains planned shifts, not actual hours. Re-importing an ICS does not necessarily remove previously exported events; review your calendar when a shift is changed to off.</p>
           <label for="export-months">Export period<select id="export-months"><option value="1">Displayed month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></label>
           <label for="calendar-identifier">Calendar identifier (optional)<input id="calendar-identifier" type="text" maxlength="20" placeholder="e.g. rota-a" autocomplete="off" /></label>
           <p class="subtle">For separate schedules, choose a different identifier. Reuse the same identifier on later exports of that schedule. Leave blank for compatibility with earlier calendar exports. Changing the identifier can create duplicate events in calendar apps.</p>

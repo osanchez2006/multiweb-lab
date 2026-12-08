@@ -11,7 +11,7 @@ export type Currency = typeof CURRENCIES[number];
 export type PatternCode = 'D' | 'N' | 'O';
 export type PaySettings = { threshold: number; rate: number; multiplier: number; currency: Currency };
 export type Settings = { anchor: string; pattern: string; day: Shift; night: Shift; clock: ClockSettings; pay: PaySettings };
-export type Workspace = { version: 1; settings: Settings; actuals: Record<string, Shift> };
+export type Workspace = { version: 1 | 2; settings: Settings; actuals: Record<string, Shift>; exceptions?: Record<string, PatternCode> };
 export type PlannerRow = {
   date: string;
   type: PatternCode;
@@ -84,7 +84,7 @@ export function validateSettings(settings: Settings): void {
 
 export function readWorkspace(raw: unknown): Workspace {
   const root = object(raw);
-  if (root.version !== 1) throw new Error('This backup version is unsupported.');
+  if (root.version !== 1 && root.version !== 2) throw new Error('This backup version is unsupported.');
   const data = object(root.settings);
   const clock = object(data.clock);
   const pay = object(data.pay);
@@ -104,13 +104,34 @@ export function readWorkspace(raw: unknown): Workspace {
     measure(date, shift, settings.clock);
     return [date, shift];
   }));
-  return { version: 1, settings, actuals };
+  if (root.version === 1) {
+    if (root.exceptions !== undefined) throw new Error('Shift exceptions require backup version 2.');
+    return { version: 1, settings, actuals };
+  }
+  const overrides = Object.entries(object(root.exceptions));
+  if (overrides.length > MAX_RECORDS) throw new Error('A workspace can contain up to 1,000 shift exceptions.');
+  const exceptions: Record<string, PatternCode> = Object.fromEntries(overrides.map(([date, code]) => {
+    dateValue(date);
+    if (code !== 'D' && code !== 'N' && code !== 'O') throw new Error('Invalid shift exception.');
+    return [date, code];
+  }));
+  return { version: 2, settings, actuals, exceptions };
 }
 
 export function typeAt(date: string, anchor: string, pattern: string): PatternCode {
   const codes = normalizePattern(pattern);
   const shift = daysBetween(anchor, date);
   return codes[((shift % codes.length) + codes.length) % codes.length] as PatternCode;
+}
+
+/** Override a single planned date without changing the rotation or the actual shift. */
+export function setShiftException(workspace: Workspace, date: string, code: PatternCode | null): Workspace {
+  dateValue(date);
+  const exceptions = { ...workspace.exceptions };
+  if (code === null) delete exceptions[date];
+  else exceptions[date] = code;
+  // Retain a v2 envelope even when the last override is removed. Older clients must not silently erase overrides.
+  return readWorkspace({ ...workspace, version: 2, exceptions });
 }
 
 export function monthDates(month: string): string[] {
@@ -144,7 +165,8 @@ export function weekKey(date: string): string {
 
 export function rowFor(date: string, workspace: Workspace): PlannerRow {
   const { settings, actuals } = workspace;
-  const type = typeAt(date, settings.anchor, settings.pattern);
+  const baseType = typeAt(date, settings.anchor, settings.pattern);
+  const type = workspace.exceptions?.[date] ?? baseType;
   const planned = type === 'O' ? null : type === 'D' ? settings.day : settings.night;
   const actual = actuals[date] ?? null;
   let plannedMinutes: number | null = planned ? null : 0;

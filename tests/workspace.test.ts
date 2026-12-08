@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { calendarIcs, timesheetCsv } from '../src/lib/transfers.ts';
 import { defaultWorkspace, monthDates, normalizePattern, readWorkspace, rowFor,
-  summary, typeAt, weekKey, exportDates } from '../src/lib/workspace.ts';
+  summary, typeAt, weekKey, exportDates, setShiftException } from '../src/lib/workspace.ts';
 
 test('a 4-on 4-off cycle retains phase through leap day and dates before the anchor', () => {
   const anchor = '2024-02-27';
@@ -57,7 +57,7 @@ test('JSON import round-trips valid data and rejects version, dates and invalid 
   workspace.actuals['2025-01-15'] = { start: '20:00', end: '04:30', breaks: [30, 10] };
   const encoded = JSON.parse(JSON.stringify(workspace));
   assert.deepEqual(readWorkspace({ ...encoded, extra: 'ignored' }), workspace);
-  assert.throws(() => readWorkspace({ ...encoded, version: 2 }), /version is unsupported/);
+  assert.throws(() => readWorkspace({ ...encoded, version: 3 }), /version is unsupported/);
   assert.throws(() => readWorkspace({ ...encoded, actuals: { '2025-02-29': workspace.actuals['2025-01-15'] } }), /real calendar date/);
   assert.throws(() => readWorkspace({ ...encoded, actuals: { '2025-01-15': { start: '07:00', end: '08:00', breaks: [61] } } }), /cannot exceed/);
 });
@@ -87,3 +87,6 @@ test('calendar identifiers distinguish overlapping schedules and preserve legacy
 
 
 test('export ranges cover full civil months, including leap day and year rollover',()=>{const leap=exportDates('2024-02',3);assert.equal(leap.length,90);assert.equal(leap[0],'2024-02-01');assert.equal(leap.at(-1),'2024-04-30');assert.ok(leap.includes('2024-02-29'));const annual=exportDates('2023-12',12);assert.equal(annual.length,366);assert.equal(annual.at(-1),'2024-11-30');assert.equal(new Set(annual).size,366);assert.throws(()=>exportDates('2100-12',3),/1970 and 2100/);assert.throws(()=>exportDates('2024-02',2),/export months/);});
+
+
+test('single-date exceptions preserve rotation and actuals, migrate backups and flow into exports',()=>{const original=defaultWorkspace('2025-01-15');original.actuals['2025-01-15']={start:'07:00',end:'15:00',breaks:[]};const next=setShiftException(original,'2025-01-15','O');assert.equal(next.version,2);assert.equal(rowFor('2025-01-15',next).plannedMinutes,0);assert.equal(rowFor('2025-01-15',next).actualMinutes,480);assert.equal(summary(['2025-01-15'],next).variance,480);assert.equal(rowFor('2025-01-16',next).type,'D');assert.equal(rowFor('2025-01-15',original).type,'D');assert.equal(calendarIcs(['2025-01-15'],next).includes('BEGIN:VEVENT'),false);assert.match(timesheetCsv(['2025-01-15'],next),/"2025-01-15","O"/);const restored=readWorkspace(JSON.parse(JSON.stringify(next)));assert.deepEqual(restored,next);const night=setShiftException(restored,'2025-01-15','N');assert.match(calendarIcs(['2025-01-15'],night),/DTEND:20250116T070000/);assert.equal(rowFor('2025-01-15',setShiftException(night,'2025-01-15',null)).type,'D');assert.throws(()=>readWorkspace({...next,exceptions:{'2025-02-29':'D'}}),/real calendar date/);assert.throws(()=>readWorkspace({...next,exceptions:{'2025-01-15':'X'}}),/Invalid shift exception/);assert.throws(()=>readWorkspace({...next,version:1}),/require backup version 2/);});
