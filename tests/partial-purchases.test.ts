@@ -4,7 +4,7 @@ import {
   addZone, createProject, duplicateZone, parseBackup, projectBackup, recordPurchasedQuantity, saveManualMaterial,
   savePurchaseEdit, setPurchased, storeEstimate,
 } from '../src/lib/projects.ts';
-import { filterShoppingCsv, groupShopping, shoppingLines } from '../src/lib/shopping.ts';
+import { filterShoppingCsv, groupShopping, shoppingLines, shoppingTotals } from '../src/lib/shopping.ts';
 import { defaultValues } from '../src/lib/tools.ts';
 
 const all = { zone: '*', pendingOnly: false };
@@ -71,4 +71,19 @@ test('copies a room with fresh lines and merges only matching effective prices',
   assert.equal(groupShopping(shoppingLines(project), all).length, 4);
   setPurchased(project, [shoppingLines(project)[0]], false);
   assert.equal(shoppingLines(project)[0].purchasedQuantity, 0);
+});
+
+
+test('large project backup preserves 120 estimates, 100 manual materials and separate currency totals',()=>{
+ const project=createProject([], {name:'Large synthetic project',units:'metric',currency:'EUR',notes:''});
+ for(let i=0;i<40;i++){addZone(project,'Room '+(i+1));for(let j=0;j<3;j++)storeEstimate(project,{name:'Floor '+(j+1),zoneId:project.zones[i].id,tool:'flooring',units:'metric',currency:'EUR',values:{...defaultValues('flooring'),length:5,width:4,deduction:0,waste:10,pack:2.2,price:25}});}
+ for(const line of shoppingLines(project))savePurchaseEdit(project,{id:line.id,productCode:'Floor-A',price:25});
+ const floorLines=shoppingLines(project);for(let i=0;i<floorLines.length;i+=3)recordPurchasedQuantity(project,floorLines[i],4);
+ for(let i=0;i<100;i++)saveManualMaterial(project,{name:'Supply '+(i+1),zoneId:null,quantity:3,unit:'roll',currency:'GBP',price:7});
+ const restored=parseBackup(projectBackup(project));assert.equal(restored.zones.length,40);assert.equal(restored.estimates.length,120);assert.equal(restored.manualMaterials.length,100);
+ const lines=shoppingLines(restored);assert.equal(new Set(lines.map(x=>x.id)).size,220);
+ const groups=groupShopping(lines,pending);const floor=groups.find(g=>g.lines[0].kind==='estimated')!;assert.equal(floor.quantity,1040);assert.equal(floor.purchasedQuantity,160);assert.equal(floor.pendingQuantity,1040);
+ assert.deepEqual([...shoppingTotals(groups)],[['EUR',{known:2600000n,missing:0}],['GBP',{known:210000n,missing:0}]]);
+ assert.throws(()=>storeEstimate(restored,{...restored.estimates[0]}),/120 estimates/);
+ assert.throws(()=>saveManualMaterial(restored,{name:'Extra',zoneId:null,quantity:1,unit:'roll',currency:'GBP',price:1}),/100 manual materials/);
 });
