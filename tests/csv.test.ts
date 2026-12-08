@@ -16,3 +16,6 @@ test('profile counts blank and exact distinct nonblank cells',()=>assert.deepEqu
 test('cleanup retains selected occurrence in original order',()=>{const a=parseCsv('id,x\na,1\nb,2\na,3');assert.deepEqual(deduplicate(a,'id','first').table.rows,[['a','1'],['b','2']]);assert.deepEqual(deduplicate(a,'id','last').table.rows,[['b','2'],['a','3']]);assert.equal(a.rows.length,3);});
 test('blank identifiers block cleanup',()=>assert.throws(()=>deduplicate(parseCsv('id,x\n ,a'),'id','first'),/blank/));
 test('protected CSV quotes fields and neutralizes formula-like values',()=>{const x=spreadsheetCsv({columns:['id','x'],rows:[['001','=1+1'],['2','  ＠x'],['3','a,"b"']]});assert.equal(x.protectedCells,2);assert.deepEqual(parseCsv(x.text).rows,[['001',"'=1+1"],['2',"'  ＠x"],['3','a,"b"']]);});
+
+
+test('CSV protects compatibility prefixes without normalizing original values',()=>{const values=['﹦1+1','﹢2','﹣3','﹫name','  ＠x','normal ﹦ text'];const table={columns:['id'],rows:values.map(v=>[v])};const out=spreadsheetCsv(table);assert.equal(out.protectedCells,5);assert.deepEqual(parseCsv(out.text).rows,values.map((v,i)=>[i<5?"'"+v:v]));assert.deepEqual(table.rows,values.map(v=>[v]));});

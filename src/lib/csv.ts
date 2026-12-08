@@ -72,8 +72,8 @@ export function deduplicate(table:Table,key:string,keep:'first'|'last'){
 export function spreadsheetCsv(table:Table){
  let protectedCells=0;
  const quote=(value:string)=>{
-  // Covers ASCII and fullwidth formula initiators, including leading whitespace.
-  if(/^[\s\uFEFF]*[=+\-@＝＋－＠]/u.test(value)||/^[\t\r\n]/.test(value)){value="'"+value;protectedCells++;}
+  // Covers ASCII and compatibility-normalized formula initiators, including leading whitespace.
+  if(/^[\s\uFEFF]*[=+\-@]/u.test(value.normalize('NFKC'))||/^[\t\r\n]/.test(value)){value="'"+value;protectedCells++;}
   return '"'+value.replaceAll('"','""')+'"';
  };
  const text=[table.columns,...table.rows].map(row=>row.map(quote).join(',')).join('\r\n')+'\r\n';
