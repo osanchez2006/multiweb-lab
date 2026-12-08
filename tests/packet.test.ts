@@ -1,0 +1,15 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {pageRange,parsePlan,checkFiles,appendPlanRow,HEADER} from '../src/lib/packet.ts';import {PDFDocument,PDFName,PDFString,degrees} from 'pdf-lib';import {inspectFiles,buildPacket,sha256} from '../src/lib/pdf-engine.ts';
+const sources=[{name:'a.pdf',pages:3},{name:'b.pdf',pages:2}];
+test('page range preserves reverse order and repeated pages',()=>assert.deepEqual(pageRange('3-1,2,2',3),[3,2,1,2,2]));
+test('all pages and invalid ranges',()=>{assert.deepEqual(pageRange('all',3),[1,2,3]);for(const x of ['0','4','1,,2','-1','1.2','all,1'])assert.throws(()=>pageRange(x,3));});
+test('named packets combine rows in exact order',()=>{const p=parsePlan(HEADER+'\nreport\t1\t3-1\t90\nappendix\t2\t2\t0\nreport\t2\t1\t0',sources);assert.deepEqual(p[0].pages.map(x=>[x.source,x.page,x.rotation]),[[1,3,90],[1,2,90],[1,1,90],[2,1,0]]);assert.equal(p[1].name,'appendix');});
+test('unsafe names, case collision, invalid source and rotation reject',()=>{for(const r of ['../x\t1\t1\t0','CON\t1\t1\t0','x\t3\t1\t0','x\t1\t1\t45','x\t1\t1\t0\nX\t2\t1\t0'])assert.throws(()=>parsePlan(HEADER+'\n'+r,sources));});
+test('bounded source and packet limits',()=>{assert.throws(()=>parsePlan(HEADER+'\nx\t1\tall\t0',[{name:'a',pages:301}]));assert.throws(()=>checkFiles([{name:'x',size:13*1024*1024}]));assert.throws(()=>checkFiles([]));});
+async function file(name:string,d:PDFDocument){const bytes=await d.save();return {name,size:bytes.length,arrayBuffer:async()=>new Uint8Array(bytes).buffer};}
+test('real PDF assembly retains dimensions and adds rotation independently for duplicates',async()=>{const a=await PDFDocument.create(),b=await PDFDocument.create();a.addPage([200,300]);a.addPage([250,350]).setRotation(degrees(90));b.addPage([400,500]);const files=[await file('a.pdf',a),await file('b.pdf',b)];const r=await buildPacket(files,HEADER+'\nreport\t1\t2\t90\nreport\t2\t1\t0\nreport\t1\t2\t0','report');const d=await PDFDocument.load(r.bytes);assert.deepEqual(d.getPages().map(p=>[p.getWidth(),p.getRotation().angle]),[[250,180],[400,0],[250,90]]);});
+test('recognized interactive actions rejected',async()=>{const d=await PDFDocument.create();d.addPage();d.catalog.set(PDFName.of('OpenAction'),PDFString.of('not supported'));await assert.rejects(inspectFiles([await file('a.pdf',d)]),/Interactive/);});
+test('non-PDF bytes rejected',async()=>{const b=new TextEncoder().encode('not a PDF');await assert.rejects(inspectFiles([{name:'x.pdf',size:b.length,arrayBuffer:async()=>new Uint8Array(b).buffer}]),/PDF header/);});
+
+test('row builder validates before appending and preserves original text',()=>{const p=appendPlanRow(HEADER,{name:'report',source:1,pages:'3-1',rotation:90},sources);assert.deepEqual(parsePlan(p,sources)[0].pages.map(r=>r.page),[3,2,1]);assert.throws(()=>appendPlanRow(p,{name:'report',source:2,pages:'99',rotation:0},sources));assert.equal(parsePlan(p,sources)[0].pages.length,3);});
+
+test('SHA-256 matches known independent digest',async()=>assert.equal(await sha256(new TextEncoder().encode('abc')),'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'));
