@@ -233,27 +233,31 @@
       "branch": "develop/auto-toolkit",
       "delivery": {
         "version": "V0.3 candidate",
-        "commit": "d877ad28c72282889e09724fba091841bd1a2eb1",
+        "commit": "403824c35de740024626ed5e6a235337fd41240f",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/8",
-        "preview": null,
-        "previewCommit": null,
+        "preview": "https://multiweb-auto-toolkit-preview-403824c.oscarsnzz2006-0ed.workers.dev/",
+        "previewCommit": "403824c35de740024626ed5e6a235337fd41240f",
         "domain": null
       },
       "evidence": {
         "technical": {
-          "date": "2026-12-07",
-          "summary": "V0.3: 23/23 unitarias, 16/16 Chromium, siete HTML, tipos, build, npm audit sin vulnerabilidades reportadas, Wrangler dry-run y paquete noindex. Propiedad y viajes en unidades métricas, US y UK; sensibilidad, gastos por pasajero, recurrencia y exportaciones originales/normalizadas.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47824634075"
+          "date": "2026-12-08",
+          "summary": "23 unitarias y 18 Chromium en CI, tipos, compilación, auditoría de dependencias y Wrangler dry-run. Comparación de vehículos, equivalencia de unidades, sensibilidad, presupuesto de viaje y exportación. Importes sin saltos de línea y tablas desplazables con teclado a 320 px.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/48099278269"
         },
-        "deployment": null,
+        "deployment": {
+          "date": "2026-12-08",
+          "summary": "6 rutas HTTP verificadas, release-info del SHA exacto y 12/12 archivos públicos idénticos al ZIP. 18/18 Chromium HTTPS. Revisión visual a 1440 y 320 px.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V61-PREVIEW-VERIFICATION-2026-12-08.md",
+          "cloudflareVersion": "256de35b"
+        },
         "users": null,
         "monetization": null,
         "profit": null
       },
       "next": [
-        "Desplegar preview aislada autorizada desde paquete V0.3",
-        "Verificar manifiesto, seis rutas y suite remota",
-        "Revisar visualmente y validar con usuarios externos"
+        "Validar unidades, supuestos y legibilidad con conductores y dispositivos físicos.",
+        "Validación externa antes de decidir identidad y lanzamiento comercial"
       ]
     },
     {
@@ -263,28 +267,31 @@
       "branch": "develop/energy-toolkit",
       "delivery": {
         "version": "V0.2.1 candidate",
-        "commit": "2831b5e344be01e80c1c31ed5b0849b6569b0d38",
+        "commit": "2cd105288c5f5f9b3f826cfc8839f331fb0d6828",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/9",
-        "preview": null,
-        "previewCommit": null,
+        "preview": "https://multiweb-energy-toolkit-preview-2cd1052.oscarsnzz2006-0ed.workers.dev/",
+        "previewCommit": "2cd105288c5f5f9b3f826cfc8839f331fb0d6828",
         "domain": null
       },
       "evidence": {
         "technical": {
-          "date": "2026-12-07",
-          "summary": "V0.2.1: 14/14 unitarias, 14/14 Chromium, siete HTML, tipos/build/audit (0 vulnerabilidades reportadas)/dry-run y paquete noindex. Inventario local 100 aparatos, activo/reposo, editor aplicar/descartar, tres bandas comunes, cuotas fijas y únicas, desplazamiento de energía acotado y exportación JSON; precisión de importación comprobada.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47825164589"
+          "date": "2026-12-08",
+          "summary": "14 unitarias y 16 Chromium en CI, tipos, compilación, auditoría de dependencias y Wrangler dry-run. Editor de aparatos, costes, bandas, cuotas, conservación del consumo y exportación. Importes sin saltos de línea en tablas a 320 px.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/48099278008"
         },
-        "deployment": null,
+        "deployment": {
+          "date": "2026-12-08",
+          "summary": "6 rutas HTTP verificadas, release-info del SHA exacto y 10/10 archivos públicos idénticos al ZIP. 16/16 Chromium HTTPS. Revisión visual a 1440 y 320 px.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V61-PREVIEW-VERIFICATION-2026-12-08.md",
+          "cloudflareVersion": "62083f2f"
+        },
         "users": null,
         "monetization": null,
         "profit": null
       },
       "next": [
-        "Desplegar preview aislada autorizada",
-        "Verificar manifiesto, seis rutas, Chromium y revisión visual",
-        "Validar hipótesis con consumos y ofertas reales de usuarios sin datos privados",
-        "No afirmar cálculo fiscal oficial ni recomendar tarifas"
+        "Contrastar casos de tarifas sintéticas realistas y distinguir gasto estimado de facturación.",
+        "Validación externa antes de decidir identidad y lanzamiento comercial"
       ]
     },
     {
@@ -294,28 +301,31 @@
       "branch": "develop/pdf-toolkit",
       "delivery": {
         "version": "V0.3 candidate",
-        "commit": "5765c3f79f4863a1d2697571595c86145aba1d66",
+        "commit": "d47c053be9b054257dcb727d9ab2288b2a3b8cc8",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/10",
-        "preview": null,
-        "previewCommit": null,
+        "preview": "https://multiweb-pdf-toolkit-preview-d47c053.oscarsnzz2006-0ed.workers.dev/",
+        "previewCommit": "d47c053be9b054257dcb727d9ab2288b2a3b8cc8",
         "domain": null
       },
       "evidence": {
         "technical": {
-          "date": "2026-12-07",
-          "summary": "V0.3: 10/10 unitarias, 16/16 Chromium, seis HTML auditados, tipos/build/npm audit (0 vulnerabilidades reportadas)/dry-run y paquete noindex. Constructor local de paquetes PDF, 8 archivos/24 MiB/500 páginas fuente, rangos, rotación, duplicados, revisión, editor de selecciones, hashes SHA-256, pruebas independientes pypdf de dimensiones/rotación/orden/texto y rechazo de cifrado/anotaciones. No sanitización ni garantía de seguridad o fidelidad.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47829684773"
+          "date": "2026-12-08",
+          "summary": "10 unitarias y 16 Chromium en CI, tipos, compilación, auditoría de dependencias y Wrangler dry-run. Selector nativo en Playwright. Orden, dimensiones, rotaciones, texto y SHA-256 verificados con salidas públicas de prueba.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/48098784498"
         },
-        "deployment": null,
+        "deployment": {
+          "date": "2026-12-08",
+          "summary": "5 rutas HTTP verificadas, release-info del SHA exacto y 10/10 archivos públicos idénticos al ZIP. 16/16 Chromium HTTPS. Revisión visual a 1440 y 320 px.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V61-PREVIEW-VERIFICATION-2026-12-08.md",
+          "cloudflareVersion": "a8e00139"
+        },
         "users": null,
         "monetization": null,
         "profit": null
       },
       "next": [
-        "Desplegar preview aislada autorizada junto a Auto y Energy",
-        "Verificar manifiesto, 5 rutas y suite remota con pypdf",
-        "Revisión visual y contraste de PDFs estáticos reales de productores diversos; memoria y rendimiento físico",
-        "Validación externa; no afirmar seguridad, redacción o preservación de firmas"
+        "Ampliar la muestra de PDFs estáticos de distintos productores y medir memoria en móviles físicos.",
+        "Validación externa antes de decidir identidad y lanzamiento comercial"
       ]
     },
     {
@@ -325,27 +335,31 @@
       "branch": "develop/image-toolkit",
       "delivery": {
         "version": "V0.2 candidate",
-        "commit": "e85403f937e778ef170a60ac486c0d44795fbca3",
+        "commit": "ad40e9e54712745ea8334844ef86f4541754d8d0",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/11",
-        "preview": null,
-        "previewCommit": null,
+        "preview": "https://multiweb-image-toolkit-preview-ad40e9e.oscarsnzz2006-0ed.workers.dev/",
+        "previewCommit": "ad40e9e54712745ea8334844ef86f4541754d8d0",
         "domain": null
       },
       "evidence": {
         "technical": {
-          "date": "2026-12-07",
-          "summary": "V0.2: 9 unitarias, 14 Chromium, 6 HTML, tipos/build, npm audit sin vulnerabilidades reportadas, dry-run y paquete noindex. Variantes locales PNG/JPEG/WebP, perfiles, contain/cover, límite de bytes, ZIP, miniaturas y comprobaciones independientes Pillow.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47866511343"
+          "date": "2026-12-08",
+          "summary": "9 unitarias y 14 Chromium en CI, tipos, compilación, auditoría de dependencias y Wrangler dry-run. Selector nativo en Playwright. Miniaturas y ZIP con PNG, JPEG y WebP, orientación, alfa, dimensiones, límites y resultados parciales verificados.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/48098788469"
         },
-        "deployment": null,
+        "deployment": {
+          "date": "2026-12-08",
+          "summary": "5 rutas HTTP verificadas, release-info del SHA exacto y 10/10 archivos públicos idénticos al ZIP. 14/14 Chromium HTTPS. Revisión visual a 1440 y 320 px.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V61-PREVIEW-VERIFICATION-2026-12-08.md",
+          "cloudflareVersion": "8a89848d"
+        },
         "users": null,
         "monetization": null,
         "profit": null
       },
       "next": [
-        "Desplegar preview aislada autorizada desde paquete V0.2",
-        "Verificar manifiesto, cinco rutas, suite remota con Pillow y resultados visuales",
-        "Validar rendimiento y memoria en dispositivos físicos, formatos de campo y usuarios externos"
+        "Medir memoria y rendimiento en móviles físicos y comprobar perfiles con más tamaños y codificadores.",
+        "Validación externa antes de decidir identidad y lanzamiento comercial"
       ]
     }
   ]

@@ -51,18 +51,30 @@ Datos sintéticos: A4 portrait, 60 × 42 mm, márgenes X/Y 10, gaps 2, offsets 0
 
 Una sola familia de material ficticio, mm, kerf 3 por pieza, trims 0, umbral resto 150. Stock onhand 1000×1 precio 0 y buy 2400×4 precio 12. Partes Rail 900×2 y Support 450×4. Resultado verificable: seis partes, coste adicional 24, 3.600 mm terminados, 18 mm kerf; revisar cada barra y conservación (longitud total = terminadas + kerf + trims + resto reutilizable + scrap). No exigir una combinación concreta si cumple la misma métrica. Caso de prueba de mínimo: dos partes de 1197 mm, kerf 3, stock idéntico 2400, trims cero; una barra, cero resto, prueba por cota. Caso de insuficiencia: stock 1000×1, piezas 700×2, una sin asignar. Descargar informes. No ejecutar cortes ni usar para ingeniería estructural. Registrar si la persona comprende objetivos, supuestos, parcialidad y límites.
 
-## Auto — tarea futura (preview aún pendiente)
+## Auto — tarea principal
+
+[Preview verificada](https://multiweb-auto-toolkit-preview-403824c.oscarsnzz2006-0ed.workers.dev/) · commit `403824c`.
+
 Caso ficticio predeterminado: 5 años, 15.000 km/año, EUR; calcular total de ambas opciones (28.050 y 27.700), identificar diferencia 350, comprobar gasto energético y coste mensual, cambiar distancia y comprobar sensibilidad, exportar JSON. Probar distancia cero (coste/km no aplicable), pérdida de recarga y PHEV. Explicar que reventa y precios son supuestos y no ofertas. Registrar si se entienden las diferencias entre coste económico, pago mensual y coste inicial. No introducir datos financieros privados. Validación con usuarios no realizada.
 
 ## Auto V0.3 — tarea adicional
 Viaje ficticio 300 millas, 30 US MPG, 3,50/galón, 2 personas, otros gastos 20, 12 viajes/año: 10 galones, 35 combustible, 55 total, 27,50 por persona, 660 anual. Cambiar a UK y comprobar que limpia entradas y usa imperial MPG con precio por litro. Comparar propiedad con unidades equivalentes; informe JSON incluye unidades originales y métricas. No introducir datos financieros privados.
 
-## Energy V0.2.1 — tarea futura (preview pendiente)
+## Energy V0.2.1 — tarea principal
+
+[Preview verificada](https://multiweb-energy-toolkit-preview-2cd1052.oscarsnzz2006-0ed.workers.dev/) · commit `2cd1052`.
+
 Caso de consumo medido 1000/1000/1500 kWh, tarifas ficticias predeterminadas. Desplazar 200 kWh y confirmar 3500 kWh conservados, A 1196, B 918,25 primer año, ahorro por shift B 46. Crear aparato ficticio, modificarlo, intentar cálculo sin aplicar, descartar y eliminar; confirmar reporte. Laptop 60 W × 6 h × 250 días, standby 2 W conectado 365 días: 90+14,52=104,52 kWh. Probar horas inválidas, cuotas y tarifas equivalentes. Validar comprensión de supuestos, no solicitar facturas privadas ni simular usuarios.
 
-## PDF — tarea futura (preview aún pendiente)
+## PDF — tarea principal
+
+[Preview verificada](https://multiweb-pdf-toolkit-preview-d47c053.oscarsnzz2006-0ed.workers.dev/) · commit `d47c053`.
+
 Preparar dos PDFs estáticos sintéticos con páginas numeradas, uno de tres y otro de dos. Revisar mapeo de fuentes, crear dossier con 3-1 de fuente 1 a 90 grados y 1 de fuente 2 a 0; appendix con 2 de fuente 2. Esperado 4 y 1 páginas, orden exacto, rotación relativa, manifiesto versión 2 con SHA-256 de fuentes y salida seleccionada. Probar página inexistente, nueva selección invalida plan, cifrado rechazado. Verificar cada página en visor confiable. No solicitar documentos confidenciales ni presentar hash como firma/autoría, sanitización o prueba forense. Registrar si se entiende el mapeo, orden y límites.
 
 
-## Image — tarea futura (preview pendiente)
+## Image — tarea principal
+
+[Preview verificada](https://multiweb-image-toolkit-preview-ad40e9e.oscarsnzz2006-0ed.workers.dev/) · commit `ad40e9e`.
+
 Usar imágenes sintéticas estáticas, una horizontal 1600 × 800 y una PNG transparente. Crear perfil 800 × 800 contain: esperar 800 × 400 centrados con padding; probar cover centrado, JPEG/WebP con presupuesto alcanzable y PNG transparente, y perfil que requiera ampliación con no-upscale. Revisar miniaturas y archivos ZIP: dimensiones y bytes reales, informe con cada éxito o fallo, ningún archivo fallido incluido. Cambiar perfil y comprobar que invalida resultados previos. Probar móvil físico cuando sea posible; no usar fotos privadas, ni afirmar limpieza certificada de metadatos, seguridad o cumplimiento de marketplace.
