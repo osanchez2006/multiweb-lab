@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { calendarIcs, timesheetCsv } from '../src/lib/transfers.ts';
 import { defaultWorkspace, monthDates, normalizePattern, readWorkspace, rowFor,
-  summary, typeAt, weekKey } from '../src/lib/workspace.ts';
+  summary, typeAt, weekKey, exportDates } from '../src/lib/workspace.ts';
 
 test('a 4-on 4-off cycle retains phase through leap day and dates before the anchor', () => {
   const anchor = '2024-02-27';
@@ -84,3 +84,6 @@ test('calendar export timestamps the chosen DST occurrence in UTC', () => {
 
 
 test('calendar identifiers distinguish overlapping schedules and preserve legacy event IDs',()=>{const workspace=defaultWorkspace('2025-01-15');const dates=['2025-01-15'];const time=Date.parse('2025-01-01T00:00:00Z');assert.match(calendarIcs(dates,workspace,time),/UID:2025-01-15@work-toolkit/);const first=calendarIcs(dates,workspace,time,'Rota-A');const second=calendarIcs(dates,workspace,time,'rota-b');assert.match(first,/UID:2025-01-15-rota-a@work-toolkit/);assert.match(second,/UID:2025-01-15-rota-b@work-toolkit/);assert.equal(calendarIcs(dates,workspace,time,'rota-a'),first);assert.throws(()=>calendarIcs(dates,workspace,time,'bad\nname'),/calendar identifier/);});
+
+
+test('export ranges cover full civil months, including leap day and year rollover',()=>{const leap=exportDates('2024-02',3);assert.equal(leap.length,90);assert.equal(leap[0],'2024-02-01');assert.equal(leap.at(-1),'2024-04-30');assert.ok(leap.includes('2024-02-29'));const annual=exportDates('2023-12',12);assert.equal(annual.length,366);assert.equal(annual.at(-1),'2024-11-30');assert.equal(new Set(annual).size,366);assert.throws(()=>exportDates('2100-12',3),/1970 and 2100/);assert.throws(()=>exportDates('2024-02',2),/export months/);});

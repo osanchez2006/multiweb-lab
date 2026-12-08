@@ -120,6 +120,19 @@ export function monthDates(month: string): string[] {
   return Array.from({ length: monthLength }, (_, index) => addDays(first, index));
 }
 
+/** Consecutive complete civil months; reject rather than silently truncate the supported range. */
+export function exportDates(month: string, count: number): string[] {
+  const first = new Date(dateValue(month + '-01'));
+  if (![1, 3, 6, 12].includes(count)) throw new Error('Choose 1, 3, 6 or 12 export months.');
+  const dates: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const next = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + i, 1));
+    const key = next.toISOString().slice(0, 7);
+    dates.push(...monthDates(key));
+  }
+  return dates;
+}
+
 export function weekday(date: string): number {
   return (new Date(dateValue(date)).getUTCDay() + 6) % 7;
 }

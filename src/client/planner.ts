@@ -1,7 +1,7 @@
 import { breakValues, dateValue, hhmm, MAX_DATE, measure, MIN_DATE, validateShift,
   type ClockSettings, type Shift } from '../lib/time';
 import { defaultWorkspace, MAX_IMPORT_BYTES, MAX_RECORDS, monthDates, normalizePattern, readWorkspace,
-  rowFor, STORAGE_KEY, summary, weekKey, weekday, type Currency, type Settings, type Workspace } from '../lib/workspace';
+  rowFor, STORAGE_KEY, summary, exportDates, weekKey, weekday, type Currency, type Settings, type Workspace } from '../lib/workspace';
 import { calendarIcs, timesheetCsv } from '../lib/transfers';
 import { input, money, value } from './form';
 
@@ -340,9 +340,11 @@ function exportMonth(extension: 'csv' | 'ics') {
   exportError.textContent = '';
   try {
     const month = selected.slice(0, 7);
-    const dates = monthDates(month);
-    if (extension === 'csv') download('work-timesheet-' + month + '.csv', 'text/csv;charset=utf-8', timesheetCsv(dates, workspace));
-    else download('work-shifts-' + month + '.ics', 'text/calendar;charset=utf-8', calendarIcs(dates, workspace, Date.now(), find<HTMLInputElement>('calendar-identifier').value));
+    const dates = exportDates(month, Number(find<HTMLSelectElement>('export-months').value));
+    const lastMonth = dates.at(-1)!.slice(0, 7);
+    const range = month === lastMonth ? month : month + '-to-' + lastMonth;
+    if (extension === 'csv') download('work-timesheet-' + range + '.csv', 'text/csv;charset=utf-8', timesheetCsv(dates, workspace));
+    else download('work-shifts-' + range + '.ics', 'text/calendar;charset=utf-8', calendarIcs(dates, workspace, Date.now(), find<HTMLInputElement>('calendar-identifier').value));
     status.textContent = extension.toUpperCase() + ' export prepared.';
   } catch (issue) {
     exportError.textContent = (issue as Error).message;

@@ -94,7 +94,8 @@ import { MIN_DATE, MAX_DATE } from '../lib/time';
         </details>
         <section class="card group no-print" aria-labelledby="export-title">
           <h2 id="export-title">Export and backup</h2>
-          <p class="subtle">CSV and ICS cover the displayed month. JSON backs up all saved actual shifts and settings.</p>
+          <p class="subtle">CSV and ICS start at the first day of the displayed month and cover the selected number of complete months. JSON backs up all saved actual shifts and settings. The calendar export contains planned shifts, not actual hours.</p>
+          <label for="export-months">Export period<select id="export-months"><option value="1">Displayed month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></label>
           <label for="calendar-identifier">Calendar identifier (optional)<input id="calendar-identifier" type="text" maxlength="20" placeholder="e.g. rota-a" autocomplete="off" /></label>
           <p class="subtle">For separate schedules, choose a different identifier. Reuse the same identifier on later exports of that schedule. Leave blank for compatibility with earlier calendar exports. Changing the identifier can create duplicate events in calendar apps.</p>
           <div class="actions">
