@@ -9,6 +9,7 @@
    <label for="stock">Available stock (kind, length, qty, price)</label><textarea id="stock" rows="6" maxlength="60000" spellcheck="false">kind&#9;length&#9;qty&#9;price&#10;onhand&#9;1000&#9;1&#9;0&#10;buy&#9;2400&#9;4&#9;12</textarea>
    <small>Tab-separated. Use onhand with price 0, or buy with unit price. Both quantities are finite. Price uses your own currency.</small>
    <label for="parts">Required parts (part, length, qty)</label><textarea id="parts" rows="6" maxlength="60000" spellcheck="false">part&#9;length&#9;qty&#10;Rail&#9;900&#9;2&#10;Support&#9;450&#9;4</textarea>
+   <details><summary>Save or reopen a project</summary><p>Save a named copy of valid inputs to a JSON file on your device. Reopening restores inputs, not an old calculated result; plan again after loading.</p><label for="project-name">Project name</label><input id="project-name" maxlength="80" value="Cut project" /><div class="actions"><button id="save-project" type="button">Save project JSON</button></div><label for="open-project">Open project JSON</label><input id="open-project" type="file" accept=".json,application/json" /><p id="project-message" aria-live="polite"></p></details>
    <div class="actions"><button id="sample" type="button">Load metric example</button><button id="run" type="button">Plan material</button><button id="cancel" type="button" disabled>Cancel</button></div>
   </fieldset>
   <div class="panel"><h2>Results</h2><p id="status" role="status" aria-live="polite">Loading the cut planner…</p><div id="results"></div><div class="actions"><button id="json" type="button" disabled>Download plan JSON</button><button id="csv" type="button" disabled>Download protected CSV</button></div></div>
@@ -18,12 +19,15 @@
 </section>
 <script>
 import {displayLength,stockSummary,type Plan} from '../lib/cut';
+import {PROJECT_FIELDS,PROJECT_MAX_BYTES,encodeProject,decodeProject,type ProjectInputs} from '../lib/project';
 const get=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
-const inputIds=['unit','objective','kerf','trimStart','trimEnd','minRemnant','stock','parts'] as const;
+const inputIds=PROJECT_FIELDS;
+let revision=0;
+const projectName=get<HTMLInputElement>('project-name'),projectMessage=get<HTMLElement>('project-message');
 const status=get<HTMLElement>('status'),results=get<HTMLElement>('results'),json=get<HTMLButtonElement>('json'),csv=get<HTMLButtonElement>('csv'),cancel=get<HTMLButtonElement>('cancel');
 let worker:Worker|undefined,timer:ReturnType<typeof setTimeout>|undefined,plan:Plan|undefined,csvText:string|undefined;
 function stop(){worker?.terminate();worker=undefined;clearTimeout(timer);cancel.disabled=true;}
-function invalidate(message='Inputs changed. Plan again.'){stop();plan=undefined;csvText=undefined;json.disabled=true;csv.disabled=true;results.replaceChildren();status.textContent=message;}
+function invalidate(message='Inputs changed. Plan again.'){revision++;stop();plan=undefined;csvText=undefined;json.disabled=true;csv.disabled=true;results.replaceChildren();status.textContent=message;}
 function el<K extends keyof HTMLElementTagNameMap>(tag:K,text?:string){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;}
 function render(p:Plan,protectedCells:number){
  const unit=p.settings.unit,len=(x:number)=>displayLength(x,unit).toLocaleString('en-US',{maximumFractionDigits:unit==='mm'?1:3})+' '+unit;
@@ -67,6 +71,9 @@ get('run').addEventListener('click',()=>{invalidate('Planning locally…');try{
  }catch(e){invalidate(e instanceof Error?e.message:'Unable to start planning.');}});
 cancel.addEventListener('click',()=>invalidate('Planning cancelled.'));
 function download(value:string,name:string,type:string){const url=URL.createObjectURL(new Blob([value],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+projectName.addEventListener('input',()=>{revision++;projectMessage.textContent='';});
+get('save-project').addEventListener('click',()=>{try{const inputs=Object.fromEntries(inputIds.map(id=>[id,get<HTMLInputElement>(id).value])) as ProjectInputs;download(encodeProject(projectName.value,inputs),'cut-project.json','application/json');projectMessage.textContent='Project file prepared.';}catch(e){projectMessage.textContent=e instanceof Error?e.message:'Could not save project.';}});
+get<HTMLInputElement>('open-project').addEventListener('change',async()=>{const fileInput=get<HTMLInputElement>('open-project'),file=fileInput.files?.[0];fileInput.value='';if(!file)return;const start=++revision;projectMessage.textContent='Reading project…';try{if(file.size>PROJECT_MAX_BYTES)throw Error('Project exceeds 512 KiB.');const parsed=decodeProject(new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer()));if(start!==revision)throw Error('Inputs changed during import. Select the file again.');if(!window.confirm('Replace current inputs with this project?')){projectMessage.textContent='Project import cancelled.';return;}for(const id of inputIds)get<HTMLInputElement>(id).value=parsed.inputs[id];previousUnit=parsed.inputs.unit;projectName.value=parsed.name;invalidate('Project opened. Plan again.');projectMessage.textContent='Project opened: '+parsed.name;}catch(e){projectMessage.textContent=e instanceof Error?e.message:'Could not open project.';}});
 json.addEventListener('click',()=>{if(plan)download(JSON.stringify({version:1,lengthEncoding:plan.settings.unit==='mm'?'tenths of mm':'thousandths of inch',costEncoding:'hundredths of selected currency',plan},null,2),'cut-plan.json','application/json');});
 csv.addEventListener('click',()=>{if(csvText)download(csvText,'cut-plan.csv','text/csv;charset=utf-8');});
 status.textContent = 'Ready to plan.';
