@@ -5,7 +5,7 @@ import Page from '../components/Page.astro';
   <h1>Compare two versions of a table</h1>
   <p>Use this workflow for inventory snapshots, product catalogues or other simple tables where one column uniquely identifies a record. Work with copies, especially when your original workbook contains formulas.</p>
   <h2>1. Prepare your inputs</h2>
-  <p>Put field names in the first row. Both versions must have the same column names, although the columns and records may appear in a different order. Choose a delimiter for CSV, or a sheet number before loading a values-only XLSX file. Identifiers are compared as exact text: 001 and 1 are different. If Excel stores 001 only as a custom number format, convert identifiers to text before exporting your copy.</p>
+  <p>Put field names in the first row. Both versions must have the same column names, although the columns and records may appear in a different order. Choose a delimiter for each CSV when the files use different separators, or a sheet number before loading a values-only XLSX file. Identifiers are compared as exact text: 001 and 1 are different. If Excel stores 001 only as a custom number format, convert identifiers to text before exporting your copy.</p>
   <h2>2. Find ambiguous identifiers</h2>
   <p>Run Find duplicates and inspect blank keys. Two records with the same identifier cannot be matched reliably. Review the original records before choosing a first- or last-record cleanup policy. A later row is not necessarily more recent unless you know how the file is sorted.</p>
   <h2>3. Compare the versions</h2>
