@@ -12,7 +12,7 @@ export function parseProfiles(text:string,count:number){
  const profiles=rows.map((row,i):Profile=>{try{
   const c=row.split('\t');if(c.length!==9)throw Error('Expected nine columns.');
   const [name,w,h,fit,format,q,cap,background,upscale]=c;
-  if(!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,39}$/.test(name)||names.has(name.toLowerCase()))throw Error('Profile names must be safe and unique.');names.add(name.toLowerCase());
+  if(!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,39}$/.test(name)||/^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i.test(name)||names.has(name.toLowerCase()))throw Error('Profile names must be safe, unique and not reserved device names.');names.add(name.toLowerCase());
   if(!['contain','cover'].includes(fit)||!['jpeg','png','webp'].includes(format)||!['yes','no'].includes(upscale))throw Error('Invalid fit, format or upscale setting.');
   if(!/^#[0-9a-fA-F]{6}$/.test(background)&&background!=='transparent')throw Error('Use #RRGGBB or transparent.');if(format==='jpeg'&&background==='transparent')throw Error('JPEG needs an opaque background.');
   const width=int(w,1,2048,'Width'),height=int(h,1,2048,'Height'),quality=int(q,30,100,'Quality'),maxKiB=int(cap,0,8192,'Budget');pixels+=width*height*count;
