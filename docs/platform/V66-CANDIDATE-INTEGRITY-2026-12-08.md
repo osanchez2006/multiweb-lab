@@ -20,3 +20,7 @@ No sustituir registro de entregas hasta verificar la publicación real de cada S
 ## Próximo experimento: gate de navegador sobre paquetes exactos
 
 El flujo de CI propuesto usa el ZIP intacto, no una recompilación, con hash exterior verificado, y sirve cada paquete localmente en un origen independiente. Verifica rutas de contenido a 1440 y 320 px, sin recursos externos, errores de página ni desbordamiento de ancho general. Es una auditoría de carga y responsive, no una certificación de usabilidad ni un reemplazo de las suites de producto, y no despliega. Registrar resultado real y fallos antes de interpretar el experimento.
+
+## Cierre de la auditoría de navegador
+
+Ejecución [48127203742](https://github.com/osanchez2006/multiweb-lab/actions/runs/48127203742), job 147693329079: success. Los ocho archivos descargados en CI coinciden con los hashes exteriores e interiores; 100/100 cargas (50 rutas × dos viewports), 0 incidencias registradas. Work 20, Cargo 14, Label 12, Image 10, Auto 12, Energy 12, Data 10, Cut 10. Artefacto 16196383838, digest 46fdd4f40ca952b898f5c2d296a2903c8ac6ae0114b629ce83cd6ff5196b4f7c, descargado y comprobado localmente, 100 registros sin issues, H1 y noindex presentes y scrollWidth no superior al viewport. Se incorpora browser-report.json a la copia portable. Se trata de carga de páginas estáticas con Chromium, no pruebas de interacción adicionales, ni Safari físico, ni publicación real. No se contrató capacidad ni se cambió registry o main.
