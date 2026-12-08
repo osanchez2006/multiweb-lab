@@ -14,6 +14,8 @@ button, .call { display: inline-flex; align-items: center; min-height: 2.75rem; 
 input, select { box-sizing: border-box; display: block; width: 100%; margin-block: .3rem .9rem; border: 1px solid #52616b; padding: .55rem; min-height: 2.75rem; font: inherit; border-radius: .35rem; }
 label { font-weight: 650; }
 small { display: block; margin-block: -.45rem .9rem; }
+label + small { margin-block: .2rem .4rem; line-height: 1.4; }
+#workspace-inputs details > summary { margin-block-end: .65rem; }
 :focus-visible { outline: .18rem solid #004ab0; outline-offset: .16rem; }
 .skip { position: absolute; transform: translateY(-180%); background: white; padding: .45rem .65rem; }
 .skip:focus { transform: none; }
