@@ -17,7 +17,7 @@
  <p>Maximum 500 stock lengths and 500 required parts, one unit and one material per run. Check dimensions, defects, machining tolerances and safe workshop procedures separately. <a href="/guide/">Read the planning guide.</a></p>
 </section>
 <script>
-import {displayLength,type Plan} from '../lib/cut';
+import {displayLength,stockSummary,type Plan} from '../lib/cut';
 const get=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
 const inputIds=['unit','objective','kerf','trimStart','trimEnd','minRemnant','stock','parts'] as const;
 const status=get<HTMLElement>('status'),results=get<HTMLElement>('results'),json=get<HTMLButtonElement>('json'),csv=get<HTMLButtonElement>('csv'),cancel=get<HTMLButtonElement>('cancel');
@@ -32,6 +32,18 @@ function render(p:Plan,protectedCells:number){
  const proof=p.proof==='uniform-lower-bound'?'Minimum stock count proved by the length lower bound.':p.proof==='uniform-exact'?'Minimum stock count proved by bounded exhaustive search.':'Heuristic result; global optimality not established.';
  results.append(el('p',proof+' Four packing strategies evaluated. CSV protects '+protectedCells+' potentially formula-like text cells.'));
  if(p.missing.length){results.append(el('h3','Unassigned demand'));const list=el('ul');for(const item of p.missing.slice(0,30))list.append(el('li',item.name+' ('+item.id+'): '+len(item.length)));results.append(list);if(p.missing.length>30)results.append(el('p','Download the report for the full missing list.'));}
+ const overview=stockSummary(p);
+ function overviewTable(name:string,columns:string[],rows:string[][]){
+  results.append(el('h3',name));
+  if(!rows.length){results.append(el('p','None in this plan.'));return;}
+  const wrap=el('div');wrap.className='stock-summary-wrap';wrap.tabIndex=0;wrap.setAttribute('role','region');wrap.setAttribute('aria-label',name+' scroll area');
+  const table=el('table');table.setAttribute('aria-label',name);const thead=el('thead'),header=el('tr');
+  for(const label of columns){const th=el('th',label);th.scope='col';header.append(th);}thead.append(header);table.append(thead);
+  const tbody=el('tbody');for(const row of rows){const tr=el('tr');for(const value of row)tr.append(el('td',value));tbody.append(tr);}table.append(tbody);wrap.append(table);results.append(wrap);
+ }
+ if(p.missing.length)results.append(el('p','The following summaries cover assigned parts only; resolve unassigned demand before buying.'));
+ overviewTable('Additional stock to purchase',['Length','Quantity','Unit cost','Total cost'],overview.purchases.map(x=>[len(x.length),String(x.quantity),(x.unitCost/100).toFixed(2),(x.totalCost/100).toFixed(2)]));
+ overviewTable('Reusable remnants',['Remaining length','Quantity'],overview.reusableRemnants.map(x=>[len(x.length),String(x.quantity)]));
  results.append(el('h3','Stock allocation'));
  for(const b of p.bars.slice(0,60)){
   const section=el('section');section.className='bar-card';section.append(el('h4',b.stock.id+' · '+b.stock.kind+' · '+len(b.stock.length)));
@@ -62,4 +74,7 @@ get<HTMLFieldSetElement>('plan-inputs').disabled = false;
 </script>
 <style>
   fieldset { margin: 0; }
+  .stock-summary-wrap { overflow-x: auto; max-width: 100%; margin-bottom: 1rem; }
+  .stock-summary-wrap table { width: 100%; border-collapse: collapse; }
+  .stock-summary-wrap th, .stock-summary-wrap td { padding: .5rem; border-bottom: 1px solid currentColor; text-align: left; white-space: nowrap; }
 </style>

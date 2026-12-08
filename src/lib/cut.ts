@@ -129,6 +129,24 @@ export function optimize(stocks:Stock[],parts:Part[],s:Settings){
  return {...best,settings:s,proof,lowerBound,searchNodes:nodes,methodCount:4};
 }
 export type Plan=ReturnType<typeof optimize>;
+/** Summaries of the selected plan, not additional recommendations or purchases. */
+export function stockSummary(plan:Plan){
+ const purchases=new Map<string,{length:number;unitCost:number;quantity:number;totalCost:number}>();
+ const remnants=new Map<number,{length:number;quantity:number}>();
+ for(const bar of plan.bars){
+  if(bar.stock.kind==='buy'){
+   const key=bar.stock.length+':'+bar.stock.cost;
+   const item=purchases.get(key)??{length:bar.stock.length,unitCost:bar.stock.cost,quantity:0,totalCost:0};
+   item.quantity++;item.totalCost+=bar.stock.cost;purchases.set(key,item);
+  }
+  if(bar.reusable){
+   const item=remnants.get(bar.remaining)??{length:bar.remaining,quantity:0};
+   item.quantity++;remnants.set(bar.remaining,item);
+  }
+ }
+ return {purchases:[...purchases.values()].sort((a,b)=>a.length-b.length||a.unitCost-b.unitCost),
+ reusableRemnants:[...remnants.values()].sort((a,b)=>b.length-a.length)};
+}
 export function parseSettings(raw:{unit:Unit;objective:Objective;kerf:string;trimStart:string;trimEnd:string;minRemnant:string}):Settings{
  return {unit:raw.unit,objective:raw.objective,kerf:lengthTicks(raw.kerf,raw.unit,true),trimStart:lengthTicks(raw.trimStart,raw.unit,true),trimEnd:lengthTicks(raw.trimEnd,raw.unit,true),minRemnant:lengthTicks(raw.minRemnant,raw.unit,true)};
 }

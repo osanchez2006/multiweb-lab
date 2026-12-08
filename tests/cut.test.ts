@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {lengthTicks,displayLength,parseStock,parseParts,parseSettings,optimize,exportCsv,type Settings} from '../src/lib/cut.ts';
+import {lengthTicks,displayLength,parseStock,parseParts,parseSettings,optimize,exportCsv,stockSummary,type Settings} from '../src/lib/cut.ts';
 const s:Settings={unit:'mm',objective:'purchase',kerf:30,trimStart:0,trimEnd:0,minRemnant:1500};
 const stock=(text:string)=>parseStock('kind\tlength\tqty\tprice\n'+text,'mm');
 const parts=(text:string)=>parseParts('part\tlength\tqty\n'+text,'mm');
@@ -28,3 +28,6 @@ test('uniform exact search can prove a minimum greater than the length lower bou
 
 
 test('compatibility prefixes are protected in CSV while exact part names remain in the plan',()=>{const names=['﹦1+1','﹢2','﹣3','﹫name','normal ﹦ text'];const p=optimize(stock('buy\t1000\t1\t1'),parts(names.map(n=>n+'\t100\t1').join('\n')),s);assert.equal(p.assigned,5);assert.deepEqual(p.bars.flatMap(b=>b.parts.map(x=>x.name)).sort(),[...names].sort());const out=exportCsv(p);assert.equal(out.protectedCells,4);for(const n of names.slice(0,4))assert.ok(out.text.includes('"\''+n+'"'));assert.ok(out.text.includes('"'+names[4]+'"'));});
+
+
+test('purchase summary groups exact lengths and prices and accounts for reusable remnants',()=>{const p=optimize(stock('onhand\t1000\t1\t0\nbuy\t1000\t2\t10\nbuy\t1000\t1\t12'),parts('A\t800\t4'),s);const result=stockSummary(p);assert.deepEqual(result.purchases,[{length:10000,unitCost:1000,quantity:2,totalCost:2000},{length:10000,unitCost:1200,quantity:1,totalCost:1200}]);assert.deepEqual(result.reusableRemnants,[{length:1970,quantity:4}]);assert.equal(result.purchases.reduce((n,x)=>n+x.totalCost,0),p.purchaseCost);assert.equal(result.reusableRemnants.reduce((n,x)=>n+x.length*x.quantity,0),p.reusable);const partial=optimize(stock('onhand\t1000\t1\t0'),parts('A\t800\t2'),s);assert.deepEqual(stockSummary(partial),{purchases:[],reusableRemnants:[{length:1970,quantity:1}]});});
