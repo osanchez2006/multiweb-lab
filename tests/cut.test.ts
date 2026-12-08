@@ -25,3 +25,6 @@ test('maximum-size synthetic job preserves every part and length',()=>{const p=o
 test('settings parsing rejects nonnumeric allowances',()=>assert.throws(()=>parseSettings({unit:'mm',objective:'purchase',kerf:'x',trimStart:'0',trimEnd:'0',minRemnant:'0'})));
 
 test('uniform exact search can prove a minimum greater than the length lower bound',()=>{const p=optimize(stock('buy\t10\t5\t1'),parts('A\t6\t3'),{...s,kerf:0,minRemnant:0});assert.equal(p.lowerBound,2);assert.equal(p.bars.length,3);assert.equal(p.proof,'uniform-exact');});
+
+
+test('compatibility prefixes are protected in CSV while exact part names remain in the plan',()=>{const names=['﹦1+1','﹢2','﹣3','﹫name','normal ﹦ text'];const p=optimize(stock('buy\t1000\t1\t1'),parts(names.map(n=>n+'\t100\t1').join('\n')),s);assert.equal(p.assigned,5);assert.deepEqual(p.bars.flatMap(b=>b.parts.map(x=>x.name)).sort(),[...names].sort());const out=exportCsv(p);assert.equal(out.protectedCells,4);for(const n of names.slice(0,4))assert.ok(out.text.includes('"\''+n+'"'));assert.ok(out.text.includes('"'+names[4]+'"'));});

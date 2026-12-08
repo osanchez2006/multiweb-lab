@@ -134,7 +134,7 @@ export function parseSettings(raw:{unit:Unit;objective:Objective;kerf:string;tri
 }
 export function exportCsv(plan:Plan){
  let protectedCells=0;
- const escape=(value:string)=>{if(/^[\s\uFEFF]*[=+\-@＝＋－＠]/u.test(value)||/^[\t\r\n]/.test(value)){value="'"+value;protectedCells++;}return '"'+value.replaceAll('"','""')+'"';};
+ const escape=(value:string)=>{if(/^[\s\uFEFF]*[=+\-@]/u.test(value.normalize('NFKC'))||/^[\t\r\n]/.test(value)){value="'"+value;protectedCells++;}return '"'+value.replaceAll('"','""')+'"';};
  const u=plan.settings.unit,d=(v:number)=>String(displayLength(v,u));
  const rows=[['status','stock_id','stock_kind','stock_length_'+u,'part_id','part','part_length_'+u,'kerf_'+u,'stock_remaining_'+u,'stock_cost']];
  for(const b of plan.bars)b.parts.forEach((p,i)=>rows.push(['assigned',b.stock.id,b.stock.kind,d(b.stock.length),p.id,p.name,d(p.length),d(plan.settings.kerf),i===0?d(b.remaining):'',i===0?(b.stock.cost/100).toFixed(2):'']));
