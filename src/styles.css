@@ -31,4 +31,4 @@ small { display: block; margin-block: -.45rem .9rem; }
   .panel { break-inside: avoid; }
 }
 
-fieldset{min-width:0;border:1px solid #b5c3c0;border-radius:.5rem;padding:.8rem;} legend{font-weight:750;} [hidden]{display:none!important;} button:disabled{opacity:.6;cursor:not-allowed;} table{width:100%;border-collapse:collapse;table-layout:fixed;margin:1rem 0;} th,td{padding:.5rem;border-bottom:1px solid #b5c3c0;text-align:left;overflow-wrap:anywhere;} th{font-weight:650;} .eyebrow{font-weight:750;color:#285975;letter-spacing:.08em;font-size:.8rem;}
+fieldset{min-width:0;border:1px solid #b5c3c0;border-radius:.5rem;padding:.8rem;} legend{font-weight:750;} [hidden]{display:none!important;} button:disabled{opacity:.6;cursor:not-allowed;} .table-wrap{overflow:auto;max-width:100%;margin-block:1rem;} table{width:100%;border-collapse:collapse;} th,td{padding:.5rem;border-bottom:1px solid #b5c3c0;text-align:left;overflow-wrap:anywhere;} td{white-space:nowrap;} th{font-weight:650;} .eyebrow{font-weight:750;color:#285975;letter-spacing:.08em;font-size:.8rem;}

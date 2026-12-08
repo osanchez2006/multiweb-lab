@@ -14,6 +14,7 @@ const fields=[['purchase','Initial vehicle value',20000,28000],['resale','Expect
  <h2>Assumptions</h2><p>All prices are user inputs and remain constant. Electric consumption is energy used by the vehicle, before losses. If your consumption already includes charging losses, enter zero for loss. The public charging share is a share of purchased kWh, not sessions. The model excludes inflation, discounting, opportunity cost, charging time and unentered costs. Resale is an assumption and cannot exceed initial value in this version. <a href="/guide/">Read the calculation guide.</a></p>
 </section>
 <script>
+import { scrollableTable } from '../lib/scrollable-table';
 import {type Scenario,type Vehicle} from '../lib/ownership';
 import {compareInUnits} from '../lib/ownership-units';
 import {unitFactors,type Units} from '../lib/travel';
@@ -40,9 +41,9 @@ form.addEventListener('submit',e=>{e.preventDefault();invalidate();try{
  const s:Scenario={years:get<HTMLInputElement>('years').valueAsNumber,km:get<HTMLInputElement>('km').valueAsNumber,currency:get<HTMLSelectElement>('currency').value as Scenario['currency'],a:vehicle('a'),b:vehicle('b')};const selected=units.value as Units,{normalized,results:r,factor}=compareInUnits(s,selected),distanceUnit=selected==='metric'?'km':'mile';const money=(n:number)=>new Intl.NumberFormat('en',{style:'currency',currency:s.currency}).format(n);
  const table=document.createElement('table');table.setAttribute('aria-label','Ownership cost breakdown');row(table,['Cost','Vehicle A','Vehicle B'],true);
  for(const [key,label] of [['depreciation','Depreciation'],['upfront','One-off costs'],['finance','Finance interest and fees'],['fixed','Fixed running costs'],['maintenance','Distance-based maintenance'],['fuel','Fuel'],['electricity','Electricity'],['total','Total cost'],['monthly','Average monthly cost']] as const)row(table,[label,money(r.a[key]),money(r.b[key])]);
- row(table,['Cost per '+distanceUnit,r.a.perKm===null?'Not applicable':money(r.a.perKm*factor),r.b.perKm===null?'Not applicable':money(r.b.perKm*factor)]);result.append(table);
+ row(table,['Cost per '+distanceUnit,r.a.perKm===null?'Not applicable':money(r.a.perKm*factor),r.b.perKm===null?'Not applicable':money(r.b.perKm*factor)]);result.append(scrollableTable(table));
  const h=document.createElement('h3');h.textContent='Mileage sensitivity';result.append(h);
- const t=document.createElement('table');t.setAttribute('aria-label','Mileage sensitivity');row(t,['Annual '+(selected==='metric'?'km':'miles'),'Vehicle A','Vehicle B'],true);for(const v of r.sensitivity)row(t,[(v.km/factor).toLocaleString('en',{maximumFractionDigits:2}),money(v.a),money(v.b)]);result.append(t);
+ const t=document.createElement('table');t.setAttribute('aria-label','Mileage sensitivity');row(t,['Annual '+(selected==='metric'?'km':'miles'),'Vehicle A','Vehicle B'],true);for(const v of r.sensitivity)row(t,[(v.km/factor).toLocaleString('en',{maximumFractionDigits:2}),money(v.a),money(v.b)]);result.append(scrollableTable(t));
  const p=document.createElement('p');p.textContent=r.equalAnnualKm===null?'No unique equal-cost mileage within the supported range.':'Equal-cost annual distance: '+Math.round(r.equalAnnualKm/factor).toLocaleString('en')+' '+(selected==='metric'?'km':'miles')+' (holding other assumptions fixed).';result.append(p);
  status.textContent=Math.abs(r.difference)<.005?'Equal estimated total cost.':(r.difference>0?'Vehicle B':'Vehicle A')+' costs '+money(Math.abs(r.difference))+' less under these assumptions.';
  saved=JSON.stringify({version:2,inputUnits:selected,input:s,scenario:normalized,results:r,normalizedUnits:'km, L/100 km, price/litre, kWh/100 km'},null,2);download.disabled=false;

@@ -9,3 +9,22 @@ test('US and UK trip convention, unit reset and JSON',async({page})=>{await page
 test('trip controls wait for slow JavaScript',async({page})=>{let release!:()=>void;const gate=new Promise<void>(r=>release=r);await page.route('**/_astro/*.js',async route=>{await gate;await route.continue();});await page.goto('/tools/trip-cost/',{waitUntil:'commit'});try{await expect(page.getByRole('button',{name:'Calculate trip costs'})).toBeDisabled();}finally{release();}await page.getByRole('button',{name:'Calculate trip costs'}).click();await expect(page.locator('#travel-status')).toContainText('complete');});
 
 test('US ownership units clear affected values and compare with normalized metric results',async({page})=>{await page.goto('/tools/ownership-cost/');await page.getByLabel('Unit system',{exact:true}).selectOption('us');await expect(page.getByLabel('Annual distance (miles)')).toHaveValue('');await page.getByLabel('Annual distance (miles)').fill('10000');await page.getByLabel('Distance-based maintenance / 100 miles (A)').fill('3');await page.getByLabel('Distance-based maintenance / 100 miles (B)').fill('2');await page.getByLabel('Fuel efficiency (US MPG) (A)').fill('30');await page.getByLabel('Fuel price / US gallon (A)').fill('3.5');await page.getByLabel('Battery energy efficiency (miles/kWh) (B)').fill('3');await page.getByRole('button',{name:'Compare vehicles'}).click();await expect(page.getByRole('table',{name:'Ownership cost breakdown'})).toContainText('Cost per mile');const [d]=await Promise.all([page.waitForEvent('download'),page.getByRole('button',{name:'Download comparison JSON'}).click()]);const data=JSON.parse(await readFile(await d.path(),'utf8'));expect(data.inputUnits).toBe('us');expect(data.scenario.km).toBeCloseTo(16093.44);expect(data.results.a.fuel).toBeCloseTo(5*10000/30*3.5);});
+
+test('money stays whole on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto('/tools/ownership-cost/');
+  await page.getByRole('button', { name: 'Compare vehicles', exact: true }).click();
+  const region = page.getByRole('region', { name: 'Ownership cost breakdown scroll area' });
+  const result = region.getByRole('table', { name: 'Ownership cost breakdown', exact: true });
+  await expect(result).toBeVisible();
+  await region.focus();
+  await expect(region).toBeFocused();
+  const cells = result.getByRole('cell');
+  expect(await cells.count()).toBeGreaterThan(0);
+  expect(await cells.evaluateAll((elements) => elements.every((cell) => {
+    const range = document.createRange();
+    range.selectNodeContents(cell);
+    return range.getClientRects().length === 1;
+  }))).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
