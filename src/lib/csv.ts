@@ -31,20 +31,26 @@ export function parseCsv(input: string, separator = ','): Table {
   if(rows.some(r=>r.length!==columns.length))throw new Error('Every row must have the same number of columns as the header.');
   return {columns,rows};
 }
-export function inspect(table: Table,key:string){
-  const at=table.columns.indexOf(key);
-  if(at<0)throw new Error('Key column not found: '+key);
+type Identifier=string|readonly string[];
+function identifierFor(table:Table,key:Identifier){
+ const columns=typeof key==='string'?[key]:key;
+ if(columns.length<1||columns.length>3||new Set(columns).size!==columns.length||columns.some(c=>!c.trim()))throw new Error('Choose one to three distinct identifier columns.');
+ const positions=columns.map(c=>{const at=table.columns.indexOf(c);if(at<0)throw new Error('Key column not found: '+c);return at;});
+ return (row:string[])=>{const parts=positions.map(i=>row[i]);return parts.some(p=>!p.trim())?null:parts.length===1?parts[0]:JSON.stringify(parts);};
+}
+export function inspect(table: Table,key:Identifier){
+  const identify=identifierFor(table,key);
   const groups=new Map<string,number[]>(), blank:number[]=[];
-  table.rows.forEach((row,i)=>{const k=row[at];if(!k.trim()){blank.push(i+1);return;}const group=groups.get(k)??[];group.push(i+1);groups.set(k,group);});
+  table.rows.forEach((row,i)=>{const k=identify(row);if(k===null){blank.push(i+1);return;}const group=groups.get(k)??[];group.push(i+1);groups.set(k,group);});
   return {rows:table.rows.length,blank,duplicates:Array.from(groups,([key,rows])=>({key,rows})).filter(g=>g.rows.length>1)};
 }
-export function compare(before:Table,after:Table,key:string){
+export function compare(before:Table,after:Table,key:Identifier){
   const a=inspect(before,key),b=inspect(after,key);
   if(a.blank.length||b.blank.length||a.duplicates.length||b.duplicates.length)throw new Error('Resolve duplicate or blank identifiers before comparison.');
   if(before.columns.length!==after.columns.length||before.columns.some(c=>!after.columns.includes(c)))throw new Error('Both files must have the same column names; order may differ.');
-  const idx=before.columns.indexOf(key),jdx=after.columns.indexOf(key);
+  const idA=identifierFor(before,key),idB=identifierFor(after,key);
   const positions=before.columns.map(c=>after.columns.indexOf(c));
-  const A=new Map(before.rows.map(r=>[r[idx],r])),B=new Map(after.rows.map(r=>[r[jdx],r]));
+  const A=new Map(before.rows.map(r=>[idA(r)!,r])),B=new Map(after.rows.map(r=>[idB(r)!,r]));
   const added:string[]=[],removed:string[]=[],changed:{key:string;cells:{column:string;before:string;after:string}[]}[]=[];
   for(const [id,r] of A){const next=B.get(id);if(!next){removed.push(id);continue;}const cells=before.columns.flatMap((column,i)=>r[i]!==next[positions[i]]?[{column,before:r[i],after:next[positions[i]]}]:[]);if(cells.length)changed.push({key:id,cells});}
   for(const id of B.keys())if(!A.has(id))added.push(id);
@@ -58,13 +64,13 @@ export function profile(table:Table){
   return {name,empty,distinctNonblank:values.size};
  })};
 }
-export function deduplicate(table:Table,key:string,keep:'first'|'last'){
+export function deduplicate(table:Table,key:Identifier,keep:'first'|'last'){
  if(keep!=='first'&&keep!=='last')throw new Error('Choose a duplicate retention policy.');
  const review=inspect(table,key);
  if(review.blank.length)throw new Error('Resolve blank identifiers before removing duplicates.');
- const idx=table.columns.indexOf(key),positions=new Map<string,number>();
- table.rows.forEach((row,i)=>{if(keep==='last'||!positions.has(row[idx]))positions.set(row[idx],i);});
- const rows=table.rows.filter((row,i)=>positions.get(row[idx])===i);
+ const identify=identifierFor(table,key),positions=new Map<string,number>();
+ table.rows.forEach((row,i)=>{const id=identify(row)!;if(keep==='last'||!positions.has(id))positions.set(id,i);});
+ const rows=table.rows.filter((row,i)=>positions.get(identify(row)!)===i);
  return {table:{columns:table.columns,rows},removed:table.rows.length-rows.length,kept:rows.length};
 }
 // CSV for opening in spreadsheet apps: prefix potentially formula-like text.

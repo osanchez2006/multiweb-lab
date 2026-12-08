@@ -1,6 +1,6 @@
 import { parseCsv, inspect, compare, profile, deduplicate, spreadsheetCsv } from './csv';
 import {presentation,compareRows,optionalReportCsv,type Presentation} from './report';
-type Request={mode:'inspect'|'compare'|'profile'|'deduplicate';before:string;after:string;key:string;separator:string;afterSeparator:string;beforeExcel:boolean;afterExcel:boolean;keep:'first'|'last'};
+type Request={mode:'inspect'|'compare'|'profile'|'deduplicate';before:string;after:string;key:string[];separator:string;afterSeparator:string;beforeExcel:boolean;afterExcel:boolean;keep:'first'|'last'};
 const MAX_REPORT=32_000_000;
 self.addEventListener('message',(event:MessageEvent<Request>)=>{
  try{
@@ -28,6 +28,7 @@ self.addEventListener('message',(event:MessageEvent<Request>)=>{
    summary='Cleanup preview complete. '+cleaned.removed+' duplicates removed in the export; original unchanged. '+safe.protectedCells+' potentially formula-like cells protected in CSV.';
    view=presentation([{label:'Original records',value:a.rows.length},{label:'Kept',value:cleaned.kept},{label:'Removed',value:cleaned.removed}],cleaned.table);
   }else throw new Error('Unknown operation.');
+  if(key.length>1&&mode!=='profile')output={...output as object,identifierColumns:key,identifierEncoding:'JSON array string in column order'};
   const report=JSON.stringify(output);
   if(report.length>MAX_REPORT||(csv?.length??0)>MAX_REPORT)throw new Error('Report exceeds 32 million characters. Use a smaller input.');
   const display=report.length<=80_000?JSON.stringify(output,null,2):report.slice(0,20_000)+'\n… Display truncated. Download the complete JSON report.';
