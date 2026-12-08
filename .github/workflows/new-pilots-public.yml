@@ -45,7 +45,7 @@ jobs:
           node-version: '24'
           cache: npm
       - uses: actions/setup-python@v5
-        if: matrix.slug == 'data-toolkit' || matrix.slug == 'label-print-kit' || matrix.slug == 'pdf-toolkit'
+        if: matrix.slug == 'data-toolkit' || matrix.slug == 'label-print-kit' || matrix.slug == 'pdf-toolkit' || matrix.slug == 'image-toolkit'
         with:
           python-version: '3.12'
       - run: npm ci
@@ -69,6 +69,11 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check pypdf==6.1.1
           python tests/generate_pdf_fixtures.py
+      - name: Prepare Image fixtures and independent checks
+        if: matrix.slug == 'image-toolkit'
+        run: |
+          python -m pip install --disable-pip-version-check Pillow==11.3.0
+          python tests/generate_image_fixtures.py
       - run: npx playwright install --with-deps chromium
       - name: Run matching remote browser suite
         run: |
@@ -79,6 +84,7 @@ jobs:
             auto-toolkit) export AUTO_TOOLKIT_PREVIEW_URL="$PREVIEW_URL";;
             energy-toolkit) export ENERGY_TOOLKIT_PREVIEW_URL="$PREVIEW_URL";;
             pdf-toolkit) export PDF_TOOLKIT_PREVIEW_URL="$PREVIEW_URL";;
+            image-toolkit) export IMAGE_TOOLKIT_PREVIEW_URL="$PREVIEW_URL";;
             *) exit 1;;
           esac
           npm run test:e2e

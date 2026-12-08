@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-07",
+  "asOf": "2026-12-08",
   "products": [
     {
       "slug": "build-toolkit",
@@ -316,6 +316,36 @@
         "Verificar manifiesto, 5 rutas y suite remota con pypdf",
         "Revisión visual y contraste de PDFs estáticos reales de productores diversos; memoria y rendimiento físico",
         "Validación externa; no afirmar seguridad, redacción o preservación de firmas"
+      ]
+    },
+    {
+      "slug": "image-toolkit",
+      "name": "Image Toolkit",
+      "targetVersion": "V1",
+      "branch": "develop/image-toolkit",
+      "delivery": {
+        "version": "V0.2 candidate",
+        "commit": "e85403f937e778ef170a60ac486c0d44795fbca3",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/11",
+        "preview": null,
+        "previewCommit": null,
+        "domain": null
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-07",
+          "summary": "V0.2: 9 unitarias, 14 Chromium, 6 HTML, tipos/build, npm audit sin vulnerabilidades reportadas, dry-run y paquete noindex. Variantes locales PNG/JPEG/WebP, perfiles, contain/cover, límite de bytes, ZIP, miniaturas y comprobaciones independientes Pillow.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47866511343"
+        },
+        "deployment": null,
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Desplegar preview aislada autorizada desde paquete V0.2",
+        "Verificar manifiesto, cinco rutas, suite remota con Pillow y resultados visuales",
+        "Validar rendimiento y memoria en dispositivos físicos, formatos de campo y usuarios externos"
       ]
     }
   ]

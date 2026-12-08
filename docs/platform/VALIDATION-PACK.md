@@ -62,3 +62,7 @@ Caso de consumo medido 1000/1000/1500 kWh, tarifas ficticias predeterminadas. De
 
 ## PDF — tarea futura (preview aún pendiente)
 Preparar dos PDFs estáticos sintéticos con páginas numeradas, uno de tres y otro de dos. Revisar mapeo de fuentes, crear dossier con 3-1 de fuente 1 a 90 grados y 1 de fuente 2 a 0; appendix con 2 de fuente 2. Esperado 4 y 1 páginas, orden exacto, rotación relativa, manifiesto versión 2 con SHA-256 de fuentes y salida seleccionada. Probar página inexistente, nueva selección invalida plan, cifrado rechazado. Verificar cada página en visor confiable. No solicitar documentos confidenciales ni presentar hash como firma/autoría, sanitización o prueba forense. Registrar si se entiende el mapeo, orden y límites.
+
+
+## Image — tarea futura (preview pendiente)
+Usar imágenes sintéticas estáticas, una horizontal 1600 × 800 y una PNG transparente. Crear perfil 800 × 800 contain: esperar 800 × 400 centrados con padding; probar cover centrado, JPEG/WebP con presupuesto alcanzable y PNG transparente, y perfil que requiera ampliación con no-upscale. Revisar miniaturas y archivos ZIP: dimensiones y bytes reales, informe con cada éxito o fallo, ningún archivo fallido incluido. Cambiar perfil y comprobar que invalida resultados previos. Probar móvil físico cuando sea posible; no usar fotos privadas, ni afirmar limpieza certificada de metadatos, seguridad o cumplimiento de marketplace.
