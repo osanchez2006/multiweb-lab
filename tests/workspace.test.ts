@@ -81,3 +81,6 @@ test('calendar export timestamps the chosen DST occurrence in UTC', () => {
   const ics = calendarIcs(['2025-10-26'], workspace);
   assert.match(ics, /DTSTART:20251026T011500Z\r\nDTEND:20251026T021500Z/);
 });
+
+
+test('calendar identifiers distinguish overlapping schedules and preserve legacy event IDs',()=>{const workspace=defaultWorkspace('2025-01-15');const dates=['2025-01-15'];const time=Date.parse('2025-01-01T00:00:00Z');assert.match(calendarIcs(dates,workspace,time),/UID:2025-01-15@work-toolkit/);const first=calendarIcs(dates,workspace,time,'Rota-A');const second=calendarIcs(dates,workspace,time,'rota-b');assert.match(first,/UID:2025-01-15-rota-a@work-toolkit/);assert.match(second,/UID:2025-01-15-rota-b@work-toolkit/);assert.equal(calendarIcs(dates,workspace,time,'rota-a'),first);assert.throws(()=>calendarIcs(dates,workspace,time,'bad\nname'),/calendar identifier/);});

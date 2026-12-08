@@ -35,7 +35,9 @@ function icalInstant(timestamp: number): string {
   return new Date(timestamp).toISOString().replaceAll(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
 }
 
-export function calendarIcs(dates: string[], workspace: Workspace, timestamp = Date.now()): string {
+export function calendarIcs(dates: string[], workspace: Workspace, timestamp = Date.now(), calendarIdentifier = ''): string {
+  const identifier = calendarIdentifier.trim().toLowerCase();
+  if (identifier && !/^[a-z0-9][a-z0-9-]{0,19}$/.test(identifier)) throw new Error('Use up to 20 letters, digits or hyphens for the calendar identifier.');
   const { clock } = workspace.settings;
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Multiweb Lab//Work Toolkit//EN', 'CALSCALE:GREGORIAN'];
   for (const date of dates) {
@@ -47,7 +49,7 @@ export function calendarIcs(dates: string[], workspace: Workspace, timestamp = D
       return clock.mode === 'wall' ? icalDate(eventDate, time)
         : icalInstant(zonedInstant(eventDate, time, clock.zone, clock.fold));
     }
-    lines.push('BEGIN:VEVENT', 'UID:' + date + '@work-toolkit.multiweblab.local',
+    lines.push('BEGIN:VEVENT', 'UID:' + date + (identifier ? '-' + identifier : '') + '@work-toolkit.multiweblab.local',
       'DTSTAMP:' + icalInstant(timestamp), 'DTSTART:' + stamp(date, shift.start),
       'DTEND:' + stamp(period.endDate, shift.end), 'SUMMARY:' + (row.type === 'D' ? 'Day shift' : 'Night shift'),
       'END:VEVENT');

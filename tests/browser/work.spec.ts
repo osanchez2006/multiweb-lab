@@ -166,3 +166,6 @@ test('unreadable workspace can be downloaded without being overwritten', async (
   expect(await readFile(await backup.path(), 'utf8')).toBe('unreadable workspace');
   expect(await page.evaluate(key => localStorage.getItem(key), key)).toBe('unreadable workspace');
 });
+
+
+test('calendar export identifier separates schedules on the same dates',async({page})=>{await page.goto('/planner/');const id=page.getByLabel('Calendar identifier (optional)'),button=page.getByRole('button',{name:'Calendar ICS'});await id.fill('rota-a');const [a]=await Promise.all([page.waitForEvent('download'),button.click()]);const first=await readFile(await a.path(),'utf8');expect(first).toMatch(/UID:\d{4}-\d{2}-\d{2}-rota-a@work-toolkit/);await id.fill('rota-b');const [b]=await Promise.all([page.waitForEvent('download'),button.click()]);const second=await readFile(await b.path(),'utf8');expect(second).toMatch(/UID:\d{4}-\d{2}-\d{2}-rota-b@work-toolkit/);await id.fill('bad name');await button.click();await expect(page.locator('#export-error')).toContainText('calendar identifier');});

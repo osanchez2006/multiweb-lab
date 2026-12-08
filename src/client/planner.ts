@@ -342,7 +342,7 @@ function exportMonth(extension: 'csv' | 'ics') {
     const month = selected.slice(0, 7);
     const dates = monthDates(month);
     if (extension === 'csv') download('work-timesheet-' + month + '.csv', 'text/csv;charset=utf-8', timesheetCsv(dates, workspace));
-    else download('work-shifts-' + month + '.ics', 'text/calendar;charset=utf-8', calendarIcs(dates, workspace));
+    else download('work-shifts-' + month + '.ics', 'text/calendar;charset=utf-8', calendarIcs(dates, workspace, Date.now(), find<HTMLInputElement>('calendar-identifier').value));
     status.textContent = extension.toUpperCase() + ' export prepared.';
   } catch (issue) {
     exportError.textContent = (issue as Error).message;
