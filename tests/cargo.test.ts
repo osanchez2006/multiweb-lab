@@ -184,3 +184,12 @@ test('Import byte-length guard checks text even without a file object', () => {
   assert.throws(() => readPlanJson(giant), RangeError);
   assert.throws(() => readItemsCsv(giant), RangeError);
 });
+
+
+test('direct import limits count UTF-8 bytes rather than only UTF-16 code units', () => {
+  const padding = '界'.repeat(100000);
+  assert.ok(padding.length < 256 * 1024);
+  assert.ok(new TextEncoder().encode(padding).byteLength > 256 * 1024);
+  assert.throws(() => readItemsCsv('sku,length,width,height,length_unit,weight,weight_unit,quantity\n'+padding+',60,40,35,cm,5,kg,6'), /CSV exceeds 256 KB/);
+  assert.throws(() => readPlanJson(JSON.stringify({...plan, ignored:padding})), /JSON exceeds 256 KB/);
+});

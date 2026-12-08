@@ -78,7 +78,7 @@ function decimal(value: string) {
 }
 
 export function readItemsCsv(text: string): Item[] {
-  if (text.length > MAX_FILE) throw new RangeError('CSV exceeds 256 KB.');
+  if (text.length > MAX_FILE || new TextEncoder().encode(text).byteLength > MAX_FILE) throw new RangeError('CSV exceeds 256 KB.');
   const [header, ...rows] = parseCsv(text);
   if (!header || rows.length === 0 || !columns.every((column, index) => header[index]?.trim() === column)) {
     throw new RangeError(`Use these CSV columns in order: ${columns.join(', ')}.`);
@@ -99,7 +99,7 @@ export function readItemsCsv(text: string): Item[] {
 }
 
 export function readPlanJson(text: string): Plan {
-  if (text.length > MAX_FILE) throw new RangeError('JSON exceeds 256 KB.');
+  if (text.length > MAX_FILE || new TextEncoder().encode(text).byteLength > MAX_FILE) throw new RangeError('JSON exceeds 256 KB.');
   let data: unknown;
   try { data = JSON.parse(text.replace(/^\uFEFF/u, '')); }
   catch { throw new RangeError('This file does not contain valid JSON.'); }
