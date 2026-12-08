@@ -25,3 +25,6 @@ test('money stays whole on a narrow screen', async ({ page }) => {
   }))).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+
+test('unapplied appliance draft survives attempted example reset',async({page})=>{await page.goto('/tools/appliance-budget/');const table=page.getByLabel('Device table'),name=page.getByLabel('Appliance name',{exact:true}),sample=page.getByRole('button',{name:'Load appliance example'});await expect(table).toBeEnabled();const before=await table.inputValue();await name.fill('Keep this draft');await expect(table).toBeDisabled();await sample.click();await expect(page.locator('#editor-status')).toContainText('Apply or discard');await expect(name).toHaveValue('Keep this draft');await expect(table).toHaveValue(before);await page.getByRole('button',{name:'Apply appliance changes'}).click();await expect(table).toBeEnabled();await expect(table).toHaveValue(/Keep this draft/);await name.fill('Discard this draft');await expect(table).toBeDisabled();await page.getByRole('button',{name:'Discard draft'}).click();await expect(table).toBeEnabled();await sample.click();await expect(table).toHaveValue(before);});
