@@ -1,0 +1,34 @@
+{
+  "slug": "image-toolkit",
+  "workerName": "multiweb-image-toolkit",
+  "name": "Image Toolkit",
+  "language": "en",
+  "accent": "#385e79",
+  "content": "demo",
+  "description": "Prepare multiple image variants from local photos with explicit dimensions, format, fit and byte budgets, then review and download a ZIP report.",
+  "origin": null,
+  "operator": null,
+  "contactEmail": null,
+  "storageSuffix": "image-toolkit",
+  "categories": [
+    {
+      "id": "images",
+      "title": "Image preparation"
+    }
+  ],
+  "tools": [
+    {
+      "slug": "variant-builder",
+      "category": "images",
+      "name": "Image variant builder",
+      "description": "Generate named image variants for each source and check every output against its requested dimensions and size budget."
+    }
+  ],
+  "adsense": {
+    "publisher": null,
+    "sellerVerification": false
+  },
+  "consent": {
+    "mode": "off"
+  }
+}

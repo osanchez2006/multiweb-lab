@@ -1,0 +1,4 @@
+# Image Toolkit V0.2
+Experimental tenth pilot. Local batch variants, static JPEG/PNG input, PNG/JPEG/WebP output (browser support), contain/pad or center cover, no-upscale rule, named profiles, bounded quality ladder and byte caps, explicit failures, ZIP and JSON report. 12 sources/4 profiles/48 million output pixels/40 MiB output. Worker 60s timeout, no security or metadata guarantee. Python 3.12 Pillow==11.3.0; python tests/generate_image_fixtures.py; npm ci; npm run verify; npx playwright install chromium; npm run test:e2e; npx wrangler deploy --dry-run. Remote tests IMAGE_TOOLKIT_PREVIEW_URL. No ads/index/deploy.
+
+V0.2: first six passing output previews with revocable local object URLs, independent Pillow validation of actual JPEG and WebP files, EXIF orientation, byte budgets and blocked upscaling. Output preview is sampled, not full visual validation.
