@@ -1,0 +1,27 @@
+---
+import Page from '../components/Page.astro';
+import {product} from '../config';
+import {planLayout,schedule,positions} from '../lib/labels';
+const layout=planLayout({paper:'a4',width:60,height:42,marginX:10,marginY:10,gapX:2,gapY:2,offsetX:0,offsetY:0,skip:3});
+const batch=schedule([{code:'BIN-001',title:'Inventory',quantity:10}],layout);
+const slots=positions(layout,1,batch);
+---
+<Page title={product.name} description={product.description}>
+ <section class="print-hero" aria-labelledby="home-title">
+  <div class="print-copy"><p class="eyebrow">PAPER / LABELS / IDENTIFIERS</p><h1 id="home-title">Every label in its place.</h1><p class="hero-copy">Prepare a batch, fit it to your measured sheet and start after the labels you have already used. Work locally, without an account or file upload.</p>
+   <div class="hero-actions"><a class="call" href="/tools/label-sheets/">Plan a label sheet <span aria-hidden="true">→</span></a><a class="secondary-link" href="/tools/gtin-check/">Check a GTIN</a></div>
+   <p class="format-caption">Custom A4 / Letter stock · Text and experimental barcode previews</p>
+  </div>
+  <figure class="print-proof"><figcaption><div><span class="proof-kicker">SHEET PROOF / 01</span><h2>Reuse a partly used sheet</h2></div><small>Illustrative example</small></figcaption>
+   <div class="proof-body"><svg class="proof-sheet" viewBox="0 0 238 325" role="img" aria-label="A4 example: 18 positions, three previously used, ten new labels and five empty positions">
+    <rect x="14" y="14" width="210" height="297" fill="white" stroke="#9ba9bb"/>
+    {slots.map(p=><g transform={`translate(${14+p.x} ${14+p.y})`}><rect width={layout.width} height={layout.height} rx="1.5" fill={p.slot<layout.skip?'#dce2e9':p.label?'#dbe9fb':'white'} stroke={p.label?'#5278a4':'#9ba9bb'} stroke-dasharray={p.label?undefined:'2 2'}/>{p.slot<layout.skip?<path d="M5 5L55 37M55 5L5 37" stroke="#8a99aa" stroke-width="1"/>:p.label?<g fill="#243d5b"><text x="30" y="17" text-anchor="middle" font-size="5">Inventory</text><text x="30" y="28" text-anchor="middle" font-size="7" font-family="monospace">BIN-001</text></g>:null}</g>)}
+   </svg><div class="proof-spec"><p class="paper-name">A4 portrait</p><p>210 × 297 mm</p><dl><div><dt>Positions</dt><dd>{layout.capacity}</dd></div><div><dt><i class="used-mark"></i>Used</dt><dd>{layout.skip}</dd></div><div><dt><i class="new-mark"></i>New</dt><dd>{batch.total}</dd></div><div><dt><i class="empty-mark"></i>Empty</dt><dd>{batch.lastUnused}</dd></div></dl><p class="proof-caption">60 × 42 mm labels<br/>10 mm margins · 2 mm gaps</p></div></div>
+   <p class="proof-caption proof-bottom">Layout diagram, not a print file. Measure your own stock before use.</p>
+  </figure>
+ </section>
+ <section class="print-tools" aria-labelledby="tool-title"><p class="eyebrow">TWO CONNECTED TOOLS</p><h2 id="tool-title">Prepare the sheet and check the identifier</h2><div class="print-tool-grid">
+ <article class="panel"><span class="tool-index">01 / LAYOUT</span><h3>Label sheet planner</h3><p>Choose paper and label dimensions, import a batch, preview each sheet and download the vector output.</p><a href="/tools/label-sheets/">Open sheet planner →</a></article>
+ <article class="panel"><span class="tool-index">02 / VALIDATION</span><h3>GTIN check digit calculator</h3><p>Calculate or verify a check digit for an existing GTIN. A correct digit is not proof of registration or ownership.</p><a href="/tools/gtin-check/">Open identifier checker →</a></article></div></section>
+ <section class="proof-check"><span class="tool-index">BEFORE PRINTING</span><h2>Start with a paper test</h2><p>Print the 100 mm calibration page at actual size, measure both lines and test a sample label with your printer and scanner. This experimental tool does not assign GS1 identifiers or certify printing quality.</p><a href="/guide/">Read the step-by-step guide</a></section>
+</Page>

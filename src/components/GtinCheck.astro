@@ -1,0 +1,22 @@
+<section class="panel gtin-panel">
+  <p>Use a numeric identifier assigned to your product. A correct check digit does not prove that the number is registered, unique or yours to use.</p>
+  <noscript><p>Enable JavaScript to use this tool. Processing takes place in your browser.</p></noscript>
+  <div class="gtin-grid"><fieldset id="gtin-controls" aria-label="GTIN inputs" disabled>
+    <label for="gtin-mode">Operation</label><select id="gtin-mode"><option value="verify">Verify complete GTIN</option><option value="calculate">Calculate missing digit</option></select>
+    <label for="gtin-code">Digits</label><input id="gtin-code" inputmode="numeric" autocomplete="off" maxlength="14" value="5901234123457" />
+    <button id="gtin-run" type="button">Check identifier</button>
+  </fieldset>
+  <div class="gtin-result"><p class="eyebrow">STRUCTURE CHECK</p><h2>Check digit result</h2><p id="gtin-status" role="status" aria-live="polite">Loading the GTIN checker…</p><p class="field-hint">This checks the number structure, not GS1 registration, uniqueness or ownership.</p></div></div>
+  <p><a href="https://www.gs1.org/services/check-digit-calculator">Official GS1 check digit calculator</a> · <a href="/tools/label-sheets/">Label sheet planner</a></p>
+</section>
+<script>
+import {gtinDigit,validateGtin} from '../lib/labels';
+const mode=document.querySelector<HTMLSelectElement>('#gtin-mode')!,input=document.querySelector<HTMLInputElement>('#gtin-code')!,status=document.querySelector<HTMLElement>('#gtin-status')!;
+[mode,input].forEach(el=>el.addEventListener('input',()=>{status.textContent='Inputs changed. Check again.';}));
+document.querySelector('#gtin-run')!.addEventListener('click',()=>{try{if(mode.value==='calculate'){const digit=gtinDigit(input.value);status.textContent='Check digit: '+digit+'. Complete identifier: '+input.value+digit;}else{const r=validateGtin(input.value);status.textContent=r.valid?'Check digit is correct. Registration has not been verified.':'Incorrect check digit. Expected '+r.expected+'. Corrected structure: '+r.corrected;}}catch(e){status.textContent=e instanceof Error?e.message:'Invalid input.';}});
+status.textContent = 'Ready to check.';
+document.querySelector<HTMLFieldSetElement>('#gtin-controls')!.disabled = false;
+</script>
+<style>
+  fieldset { border: 0; margin: 0; padding: 0; min-inline-size: 0; }
+</style>
