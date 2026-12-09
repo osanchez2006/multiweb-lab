@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-09",
+  "status": "candidate-not-deployed",
+  "records": [
+    {
+      "slug": "data",
+      "sha": "176a8b5034bb9346a263f92c75751cb785afd36c",
+      "artifact": 16314972243,
+      "outerSha256": "f83add5711d1e3cc68c2c7bcced4fa813e048fb131349102db407d5049d963a3",
+      "innerSha256": "a706bcae60fb0defbfb9abc19f04adf4bbbb303ff0c292689ba6b4cfe1fd2154",
+      "files": 13,
+      "html": 6,
+      "localReferences": 48,
+      "route": "/tools/csv-compare/",
+      "run": 48363670051
+    }
+  ]
+}
