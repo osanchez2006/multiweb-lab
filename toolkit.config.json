@@ -1,0 +1,34 @@
+{
+  "slug": "data-toolkit",
+  "workerName": "multiweb-data-toolkit",
+  "name": "Data Toolkit",
+  "language": "en",
+  "accent": "#245a96",
+  "content": "demo",
+  "description": "Review CSV and values-only Excel tables, detect duplicates, clean data and compare versions locally without uploading files.",
+  "origin": null,
+  "operator": null,
+  "contactEmail": null,
+  "storageSuffix": "data-toolkit",
+  "categories": [
+    {
+      "id": "data-quality",
+      "title": "Data quality"
+    }
+  ],
+  "tools": [
+    {
+      "slug": "csv-compare",
+      "category": "data-quality",
+      "name": "CSV and Excel comparison",
+      "description": "Inspect, clean and compare CSV or simple values-only XLSX tables by identifier, then download a local report."
+    }
+  ],
+  "adsense": {
+    "publisher": null,
+    "sellerVerification": false
+  },
+  "consent": {
+    "mode": "off"
+  }
+}

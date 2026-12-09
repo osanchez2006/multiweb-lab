@@ -1,0 +1,36 @@
+---
+import Page from '../components/Page.astro';
+import { product } from '../config';
+---
+<Page title={product.name} description={product.description}>
+  <section class="data-hero" aria-labelledby="home-title">
+    <div class="hero-content">
+      <p class="eyebrow"><span class="local-dot"></span> LOCAL DATA WORKSPACE</p>
+      <h1 id="home-title">See what changed.<br/>Keep your data yours.</h1>
+      <p class="hero-copy">Inspect, compare and clean CSV or values-only Excel tables. Find the exact differences without uploading your files or creating an account.</p>
+      <div class="hero-actions"><a class="call" href="/tools/csv-compare/">Open data workspace <span aria-hidden="true">→</span></a><a class="secondary-link" href="/tools/">Browse tools</a></div>
+      <ul class="format-list" aria-label="Supported formats"><li>CSV</li><li>TSV</li><li>XLSX (values only)</li></ul>
+    </div>
+    <figure class="comparison-demo">
+      <figcaption><span>Comparison preview</span><small>Illustrative example</small></figcaption>
+      <div class="demo-sources"><div><span class="file-symbol" aria-hidden="true">01</span><span>Original<small>inventory.csv</small></span></div><div><span class="file-symbol" aria-hidden="true">02</span><span>Updated<small>inventory.csv</small></span></div></div>
+      <div class="demo-grid"><div><small>Changed</small><strong>1</strong></div><div><small>Added</small><strong>1</strong></div><div><small>Removed</small><strong>1</strong></div></div>
+      <table class="demo-table"><caption class="sr-only">Example comparison by product identifier</caption><thead><tr><th scope="col">ID</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Result</th></tr></thead><tbody>
+      <tr><td>001</td><td>2</td><td class="changed-value">3</td><td><span class="diff-tag changed">Changed</span></td></tr>
+      <tr><td>002</td><td>4</td><td>—</td><td><span class="diff-tag removed">Removed</span></td></tr>
+      <tr><td>003</td><td>—</td><td class="added-value">1</td><td><span class="diff-tag added">Added</span></td></tr>
+      </tbody></table>
+      <p class="demo-foot"><span aria-hidden="true">↳</span> Matched by identifier, not row order.</p>
+    </figure>
+  </section>
+  <section class="feature-section" aria-labelledby="features-title">
+    <p class="eyebrow">ONE WORKSPACE · FOUR OPERATIONS</p><h2 id="features-title">From raw tables to a usable report</h2>
+    <div class="feature-grid">
+      <article class="panel feature-card"><span class="feature-icon" aria-hidden="true">01 / ×2</span><h3>Find duplicates</h3><p>Identify repeated or blank keys before matching records.</p></article>
+      <article class="panel feature-card"><span class="feature-icon" aria-hidden="true">02 / Δ</span><h3>Compare versions</h3><p>Find added, removed and changed records even when their order differs.</p></article>
+      <article class="panel feature-card"><span class="feature-icon" aria-hidden="true">03 / #</span><h3>Profile columns</h3><p>Count blank and distinct values across a table.</p></article>
+      <article class="panel feature-card"><span class="feature-icon" aria-hidden="true">04 / ✓</span><h3>Clean a copy</h3><p>Keep the first or last duplicate and export a separate report or cleaned CSV.</p></article>
+    </div>
+  </section>
+  <section class="data-guide"><div><p class="eyebrow">KNOW YOUR INPUTS</p><h2>Start with a simple table</h2><p>Use a header row and one to three exact identifier columns, such as a product SKU and warehouse. The workspace reports ambiguities rather than guessing.</p></div><div><h3>File limits</h3><p>CSV supports up to 100,000 rows, subject to cell and character limits. Excel import is limited to simple values-only .xlsx files. Formatting, formula evaluation and legacy .xls are not supported. See the <a href="/tools/csv-compare/">workspace limits</a> before importing.</p><p><a href="/guide/">Step-by-step data comparison guide</a> · <a href="/privacy/">How local processing protects your data</a></p></div></section>
+</Page>
