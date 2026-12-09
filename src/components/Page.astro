@@ -38,8 +38,8 @@ const fullTitle = title === product.name ? title : `${title} | ${product.name}`;
   <body>
     <a class="skip" href="#content">Skip to content</a>
     <header>
-      <a class="brand" href="/">{product.name}</a>
-      <nav aria-label="Main"><a href="/tools/">Tools</a><a href="/guide/">Guide</a><a href="/privacy/">Privacy</a></nav>
+      <a class="brand" href="/"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><rect width="36" height="36" rx="6" fill="#223955"/><g fill="#e1eaf5"><rect x="7" y="7" width="9" height="6" rx="1"/><rect x="20" y="7" width="9" height="6" rx="1"/><rect x="7" y="15" width="9" height="6" rx="1"/><rect x="20" y="15" width="9" height="6" rx="1"/><rect x="7" y="23" width="9" height="6" rx="1"/></g><path d="M20 23h9v6h-9z" fill="#92b9e8"/></svg><span>{product.name}</span></a>
+      <nav aria-label="Main"><a href="/tools/" aria-current={Astro.url.pathname.startsWith("/tools/") ? "page" : undefined}>Tools</a><a href="/guide/" aria-current={Astro.url.pathname === "/guide/" ? "page" : undefined}>Guide</a><a href="/privacy/" aria-current={Astro.url.pathname === "/privacy/" ? "page" : undefined}>Privacy</a></nav>
     </header>
     <main id="content">
       {breadcrumb.length > 1 && <nav aria-label="Breadcrumb"><ol class="breadcrumb">
@@ -47,6 +47,6 @@ const fullTitle = title === product.name ? title : `${title} | ${product.name}`;
       </ol></nav>}
       <slot />
     </main>
-    <footer><a href="/privacy/">Privacy</a>{Astro.site && product.contactEmail && <a href={`mailto:${product.contactEmail}`}>Contact</a>}</footer>
+    <footer><span>Label Print Kit · Local print planning</span><a href="/privacy/">Privacy</a>{Astro.site && product.contactEmail && <a href={`mailto:${product.contactEmail}`}>Contact</a>}</footer>
   </body>
 </html>
