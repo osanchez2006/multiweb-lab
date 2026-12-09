@@ -38,8 +38,8 @@ const fullTitle = title === product.name ? title : `${title} | ${product.name}`;
   <body>
     <a class="skip" href="#content">Skip to content</a>
     <header>
-      <a class="brand" href="/">{product.name}</a>
-      <nav aria-label="Main"><a href="/tools/">Tools</a><a href="/guide/">Guide</a><a href="/privacy/">Privacy</a></nav>
+      <a class="brand" href="/"><svg class="brand-mark" viewBox="0 0 36 36" width="36" height="36" aria-hidden="true" focusable="false"><rect width="36" height="36" rx="9" fill="#163a49"/><path d="M8 9h20v18H8z M8 15h20 M8 21h20 M15 9v18 M22 9v18" fill="none" stroke="#bce6dd" stroke-width="1.5"/><rect x="16" y="16" width="5" height="4" fill="#f3ce83"/><rect x="23" y="22" width="4" height="4" fill="#84d2b9"/></svg><span>{product.name}</span></a>
+      <nav aria-label="Main"><a href="/tools/" aria-current={Astro.url.pathname.startsWith("/tools/") ? "page" : undefined}>Tools</a><a href="/guide/" aria-current={Astro.url.pathname === "/guide/" ? "page" : undefined}>Guide</a><a href="/privacy/" aria-current={Astro.url.pathname === "/privacy/" ? "page" : undefined}>Privacy</a></nav>
     </header>
     <main id="content">
       {breadcrumb.length > 1 && <nav aria-label="Breadcrumb"><ol class="breadcrumb">
@@ -47,6 +47,6 @@ const fullTitle = title === product.name ? title : `${title} | ${product.name}`;
       </ol></nav>}
       <slot />
     </main>
-    <footer><a href="/privacy/">Privacy</a>{Astro.site && product.contactEmail && <a href={`mailto:${product.contactEmail}`}>Contact</a>}</footer>
+    <footer><span>Data Toolkit · Local data tools</span><a href="/privacy/">Privacy</a>{Astro.site && product.contactEmail && <a href={`mailto:${product.contactEmail}`}>Contact</a>}</footer>
   </body>
 </html>
