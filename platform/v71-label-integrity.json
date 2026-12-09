@@ -4,17 +4,31 @@
   "records": [
     {
       "slug": "label",
-      "sha": "7dbb54a53c6fd3d1be832ad13da0877694146288",
-      "artifact": 16324760193,
-      "outerSha256": "1779b7eb6448de8548c24da2f4f7c807dcb40dd20d9f8ffd510bc278cd1dfd97",
-      "innerSha256": "c34b4e0ba75fe8af10fa52a2a590137b561e0d96c03fe885554b7cbce3321772",
+      "sha": "df7521157029f9ce492d88928754c1246e1e8fbc",
+      "artifact": 16324261504,
+      "outerSha256": "940d19a7b9803a07115830d7a4e773c15d627105438374b963721f201453583b",
+      "innerSha256": "89ab5d0a951a62485678212205ca41a0c650fa9a2edc470ecc1c3f752c792b88",
       "files": 14,
       "html": 7,
       "localReferences": 59,
       "route": "/tools/label-sheets/",
-      "run": 48380698264,
+      "run": 48382539448,
       "unit": 18,
-      "browser": 28
+      "browser": 30
     }
-  ]
+  ],
+  "previousRecord": {
+    "slug": "label",
+    "sha": "7dbb54a53c6fd3d1be832ad13da0877694146288",
+    "artifact": 16324760193,
+    "outerSha256": "1779b7eb6448de8548c24da2f4f7c807dcb40dd20d9f8ffd510bc278cd1dfd97",
+    "innerSha256": "c34b4e0ba75fe8af10fa52a2a590137b561e0d96c03fe885554b7cbce3321772",
+    "files": 14,
+    "html": 7,
+    "localReferences": 59,
+    "route": "/tools/label-sheets/",
+    "run": 48380698264,
+    "unit": 18,
+    "browser": 28
+  }
 }

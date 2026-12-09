@@ -54,6 +54,7 @@ try{
    if((await page.goto(origin+'/tools/gtin-check/',{waitUntil:'networkidle'}))?.status()!==200)throw Error('GTIN HTTP failure');
    await page.getByRole('button',{name:'Check identifier'}).click();
    await page.getByRole('status').filter({hasText:'Check digit is correct'}).waitFor();
+   await page.locator('.gtin-result').scrollIntoViewIfNeeded();
    await capture('gtin');
   }catch(e){records.push({width,issues:[...issues,String(e)]});}
   finally{await context.close();}
