@@ -4,15 +4,29 @@
   "records": [
     {
       "slug": "data",
-      "sha": "176a8b5034bb9346a263f92c75751cb785afd36c",
-      "artifact": 16314972243,
-      "outerSha256": "f83add5711d1e3cc68c2c7bcced4fa813e048fb131349102db407d5049d963a3",
-      "innerSha256": "a706bcae60fb0defbfb9abc19f04adf4bbbb303ff0c292689ba6b4cfe1fd2154",
+      "sha": "ee8700b51c8d43c9aa75ef137971fd3231a1e55f",
+      "artifact": 16315370272,
+      "outerSha256": "5d3ec3dff6ed0161c6b71a473ac27c4dd6a4eca6c9eb71fe15ab7da09b2cde05",
+      "innerSha256": "a5e9ec58cfe0207c114b5704365a4440893c72a906df782a057c0198041eab56",
       "files": 13,
       "html": 6,
       "localReferences": 48,
       "route": "/tools/csv-compare/",
-      "run": 48363670051
+      "run": 48365012495,
+      "unit": 31,
+      "browser": 42
     }
-  ]
+  ],
+  "previousRecord": {
+    "slug": "data",
+    "sha": "176a8b5034bb9346a263f92c75751cb785afd36c",
+    "artifact": 16314972243,
+    "outerSha256": "f83add5711d1e3cc68c2c7bcced4fa813e048fb131349102db407d5049d963a3",
+    "innerSha256": "a706bcae60fb0defbfb9abc19f04adf4bbbb303ff0c292689ba6b4cfe1fd2154",
+    "files": 13,
+    "html": 6,
+    "localReferences": 48,
+    "route": "/tools/csv-compare/",
+    "run": 48363670051
+  }
 }
