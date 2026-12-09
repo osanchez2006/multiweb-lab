@@ -4,17 +4,31 @@
   "records": [
     {
       "slug": "auto",
-      "sha": "4f054ecb3c2170825377c1c2d21a6a200aa60fd5",
-      "artifact": 16334791581,
-      "outerSha256": "93fba93045df3e00d952fb7668aef124eec6dd96726c4a8445404433fdbfa640",
-      "innerSha256": "b6bfca7399ff647107bb8b2e36366bbfdf50746384496a2276b5e6437a355c50",
+      "sha": "e667f983b40e05fda81025843f6206985c8073c6",
+      "artifact": 16336341088,
+      "outerSha256": "a283d2fc28fc4bd7c7387b448ee946399b50a638a20fc17dc63ff0fbc43e781a",
+      "innerSha256": "e86371d5eb33ea774993d69c7a285c79713c709606f6c2b520205fd98371ccf4",
       "files": 14,
       "html": 7,
       "localReferences": 60,
       "route": "/tools/ownership-cost/",
-      "run": 48404030667,
+      "run": 48405104851,
       "unit": 23,
-      "browser": 22
+      "browser": 24
     }
-  ]
+  ],
+  "previousRecord": {
+    "slug": "auto",
+    "sha": "4f054ecb3c2170825377c1c2d21a6a200aa60fd5",
+    "artifact": 16334791581,
+    "outerSha256": "93fba93045df3e00d952fb7668aef124eec6dd96726c4a8445404433fdbfa640",
+    "innerSha256": "b6bfca7399ff647107bb8b2e36366bbfdf50746384496a2276b5e6437a355c50",
+    "files": 14,
+    "html": 7,
+    "localReferences": 60,
+    "route": "/tools/ownership-cost/",
+    "run": 48404030667,
+    "unit": 23,
+    "browser": 22
+  }
 }
