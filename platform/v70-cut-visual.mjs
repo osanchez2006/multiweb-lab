@@ -44,9 +44,9 @@ try{
    await page.getByLabel('Required parts (part, length, qty)',{exact:true}).fill('part\tlength\tqty\nRail\t900\t1\nSupport\t450\t2');
    await page.getByRole('button',{name:'Plan material',exact:true}).click();
    await page.getByRole('status').filter({hasText:'Complete plan'}).waitFor({timeout:15000});
-   await page.locator('#plan-results').scrollIntoViewIfNeeded();
+   await page.locator('#plan-results').evaluate(e=>e.scrollIntoView({block:'start'}));
    await capture('report');
-   await page.getByRole('heading',{name:'Stock allocation',exact:true}).scrollIntoViewIfNeeded();
+   await page.getByRole('heading',{name:'Stock allocation',exact:true}).evaluate(e=>e.scrollIntoView({block:'start'}));
    await capture('allocation');
   }catch(e){records.push({width,issues:[...issues,String(e)]});}
   finally{await context.close();}
