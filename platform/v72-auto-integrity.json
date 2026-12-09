@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-09",
+  "status": "candidate-not-deployed",
+  "records": [
+    {
+      "slug": "auto",
+      "sha": "4f054ecb3c2170825377c1c2d21a6a200aa60fd5",
+      "artifact": 16334791581,
+      "outerSha256": "93fba93045df3e00d952fb7668aef124eec6dd96726c4a8445404433fdbfa640",
+      "innerSha256": "b6bfca7399ff647107bb8b2e36366bbfdf50746384496a2276b5e6437a355c50",
+      "files": 14,
+      "html": 7,
+      "localReferences": 60,
+      "route": "/tools/ownership-cost/",
+      "run": 48404030667,
+      "unit": 23,
+      "browser": 22
+    }
+  ]
+}
