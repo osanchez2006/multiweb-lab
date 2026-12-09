@@ -1,9 +1,42 @@
 ---
 import Page from '../components/Page.astro';
 import {product} from '../config';
+import {optimize,parseStock,parseParts,parseSettings,displayLength} from '../lib/cut';
+const settings = parseSettings({unit:'mm',objective:'purchase',kerf:'3',trimStart:'0',trimEnd:'0',minRemnant:'150'});
+const example = optimize(parseStock('kind\tlength\tqty\tprice\nonhand\t2400\t1\t0','mm'),parseParts('part\tlength\tqty\nRail\t900\t1\nSupport\t450\t2','mm'),settings);
+const bar=example.bars[0]!;
+const mm=(value:number)=>displayLength(value,'mm').toLocaleString('en-US')+' mm';
+const segments=[...bar.parts.flatMap(p=>[{length:p.length,kind:'finished'},{length:settings.kerf,kind:'loss'}]),{length:bar.remaining,kind:bar.reusable?'reusable':'scrap'}];
 ---
 <Page title={product.name} description={product.description}>
- <p class="eyebrow">LOCAL MATERIAL PLANNING</p><h1>Plan the parts before you buy the stock.</h1><p class="hero-copy">Combine available lengths and purchase options, account for material loss, and compare a practical allocation of required parts.</p><a class="call" href="/tools/linear-cut-planner/">Open linear cut planner</a>
- <div class="estimate-grid"><article class="panel"><h2>Use existing stock</h2><p>Enter finite on-hand lengths and additional purchasable stock with prices.</p></article><article class="panel"><h2>Understand the result</h2><p>Review assigned and missing parts, kerf allowances, purchase cost and reusable remnants. Export the entire plan.</p></article></div>
- <h2>One-dimensional estimates</h2><p>For one consistent material/profile, in millimetres or decimal inches. Mixed-stock results are heuristic. No guarantee of an optimal allocation or safe machining operation.</p><p><a href="/guide/">Read how the model works</a></p>
+ <section class="workshop-hero" aria-labelledby="home-title">
+  <div class="workshop-copy">
+   <p class="eyebrow">01 / MATERIAL PLANNING</p>
+   <h1 id="home-title">Measure the job.<br/>Make the most of your stock.</h1>
+   <p class="hero-copy">Plan linear cuts from existing and purchasable material. Account for kerf, compare costs and keep track of reusable lengths before buying.</p>
+   <div class="hero-actions"><a class="call" href="/tools/linear-cut-planner/">Open linear cut planner <span aria-hidden="true">→</span></a><a href="/guide/">Read how the model works</a></div>
+   <p class="local-caption">Millimetres or decimal inches · No account required</p>
+  </div>
+  <figure class="stock-demo">
+   <figcaption><div><span class="demo-index">DRAWING / 01</span><h2>One stock length</h2></div><small>Illustrative example</small></figcaption>
+   <div class="dimension-line"><span></span><strong>{mm(bar.stock.length)}</strong><span></span></div>
+   <div class="sample-labels"><span>Rail · 900</span><span>450</span><span>450</span><span>Offcut</span></div>
+   <div class="sample-stock" aria-hidden="true">{segments.map(s=><span class={s.kind} style={`flex-basis:${s.length/bar.stock.length*100}%`}></span>)}</div>
+   <div class="ruler-ticks" aria-hidden="true"></div>
+   <dl class="sample-totals">
+    <div><dt><i class="swatch finished"></i>Finished pieces</dt><dd>{mm(example.finished)}</dd></div>
+    <div><dt><i class="swatch loss"></i>Kerf (3 × 3 mm)</dt><dd>{mm(example.kerf)}</dd></div>
+    <div><dt><i class="swatch reusable"></i>Reusable remainder</dt><dd>{mm(example.reusable)}</dd></div>
+   </dl>
+   <p class="demo-note">900 + 450 + 450 + 9 + 591 = 2,400 mm. Zero end trims; reusable threshold 150 mm. Length allocation, not a physical cutting sequence.</p>
+  </figure>
+ </section>
+ <section class="workshop-process" aria-labelledby="process-title"><p class="eyebrow">THE WORKFLOW</p><h2 id="process-title">Three steps from list to material plan</h2>
+  <div class="process-grid">
+   <article><span class="step-number">01</span><h3>Enter stock</h3><p>List existing lengths and finite purchase options, including prices.</p></article>
+   <article><span class="step-number">02</span><h3>Set required parts</h3><p>Choose lengths, quantities, units, kerf and end-trim allowances.</p></article>
+   <article><span class="step-number">03</span><h3>Review the allocation</h3><p>Check missing parts, purchase totals and reusable offcuts. Save the project or export the result.</p></article>
+  </div>
+ </section>
+ <section class="model-note"><h2>One-dimensional estimates</h2><p>Use one consistent material/profile per plan. Mixed-stock results are heuristic. No guarantee of an optimal allocation or safe machining operation. Confirm material, tolerances and workshop procedures independently. <a href="/guide/">Read the planning guide.</a></p></section>
 </Page>
