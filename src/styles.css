@@ -79,3 +79,11 @@ button:not(:disabled):hover,.call:hover{background:var(--accent-dark)}button.sec
 @media(max-width:620px){.print-tool-grid,.gtin-grid{grid-template-columns:1fr}.hero-actions .call,.sheet-heading button{width:100%}.sheet-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.proof-body{gap:.5rem}.proof-spec dl>div{padding:.35rem 0}header nav a{padding-inline:.5rem}.prepare-actions #generate{flex:1 1 100%}}
 @media(max-width:350px){.proof-body{grid-template-columns:1fr}.proof-sheet{max-height:280px}.proof-spec dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.proof-spec dl>div{flex-wrap:wrap}.number-grid{grid-template-columns:1fr}.number-grid label{min-height:0}}
 @media print{.proof-sheet,.sheet-preview>svg{filter:none}.preview-jump,.sheet-empty,.sheet-summary,.calibration-card{display:none}.label-workspace .estimate-grid{display:block}}
+
+/* Proof review refinements: a proportional paper map, with navigation before the full preview. */
+.occupancy-layout{display:flex;align-items:center;gap:1rem;margin-block:.6rem 1rem}
+.occupancy{display:block;position:relative;flex:0 0 min(28%,8rem);padding:0;background:#fff;overflow:hidden;border:1px solid #9aacc2;margin:0}
+.occupancy span{position:absolute;display:block;box-sizing:border-box;min-width:0;height:auto;border-width:1px;border-radius:1px}
+.occupancy-layout p{flex:1;min-width:0;margin:0}
+.sheet-navigation{margin-block:1rem}
+@media(max-width:350px){.occupancy-layout{gap:.65rem}.occupancy-layout p{font-size:.8rem}}
