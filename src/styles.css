@@ -75,3 +75,14 @@ button:not(:disabled):hover,.call:hover{background:var(--accent-dark)}button.sec
 @media(max-width:620px){.auto-tool-grid,.auto-workspace .vehicle-grid,.auto-workspace .estimate-grid:not(.shared-settings){grid-template-columns:1fr}.hero-actions .call{width:100%}.auto-workspace .actions button{flex:1 1 100%}header nav a{padding-inline:.5rem}.cost-legend{gap:.5rem}}
 @media(max-width:350px){.auto-workspace .shared-settings{grid-template-columns:1fr}.bar-label strong{font-size:1rem}}
 @media print{.scenario-proof{background:#fff;color:#222;border:1px solid #555}.scenario-proof .proof-kicker,.scenario-proof small,.scenario-proof .monthly-caption,.scenario-disclaimer{color:#333}.scenario-context span{background:#eee}.auto-workspace form{display:none}.results-panel{break-inside:auto}}
+
+/* Keep whole numeric values and readable labels at narrow widths. Scroll within each result table. */
+.auto-workspace .table-wrap table{min-width:30rem}
+.auto-workspace .table-wrap th{overflow-wrap:normal;word-break:normal}
+.auto-workspace .table-wrap th:first-child{min-width:11rem}
+.auto-workspace .table-wrap th[scope=col],.auto-workspace table[aria-label="Mileage sensitivity"] th{white-space:nowrap}
+.auto-workspace .table-wrap td{white-space:nowrap}
+.workspace-note{font-size:.92rem;color:var(--muted);line-height:1.5}
+.auto-workspace .shared-settings{align-items:end}
+@media(max-width:620px){main:has(.auto-workspace) h1{font-size:clamp(1.9rem,7.2vw,2.4rem);margin-top:.65rem}.auto-workspace .shared-settings{grid-template-columns:1fr}.workspace-note{margin-block:.65rem}.auto-workspace .table-wrap{border:1px solid var(--line);border-radius:.3rem}.auto-workspace .estimate-grid{margin-block:1rem}}
+@media print{.auto-workspace .table-wrap{overflow:visible}.auto-workspace .table-wrap table{min-width:0}}

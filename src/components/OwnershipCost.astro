@@ -2,7 +2,7 @@
 const fields=[['purchase','Initial vehicle value',20000,28000],['resale','Expected resale at end',8000,12000],['upfront','Other one-off costs',0,800],['finance','Total financing interest and fees',0,0],['annualFixed','Annual insurance, tax and other fixed costs',1200,1100],['maintenancePer100','Distance-based maintenance / 100 km',3,2],['fuelUse','Fuel consumption (L / 100 km)',6.5,6.5],['fuelPrice','Fuel price / litre',1.6,1.6],['electricUse','Battery energy use (kWh / 100 km)',18,18],['homeRate','Home electricity price / kWh',.2,.2],['publicRate','Public electricity price / kWh',.5,.5],['publicShare','Public share of purchased electricity (%)',20,20],['chargingLoss','Charging loss (%)',10,10],['electricShare','Electric distance share for plug-in hybrid (%)',50,50]] as const;
 ---
 <section aria-label="Vehicle comparison" class="auto-workspace">
- <p>Illustrative inputs only, not current prices. Compare both vehicles in the same currency, for the same distance and years. Enter today's value for a vehicle you already own. Finance is interest and fees only, not principal.</p>
+ <p class="workspace-note">Use one currency, distance and time horizon. Inputs are illustrative, not live prices. For a vehicle you own, enter its current value; financing means interest and fees only.</p>
  <p id="ready-status" class="ready-note" role="status">Loading calculator…</p>
  <noscript>Enable JavaScript to calculate locally.</noscript>
  <form id="ownership-form"><fieldset id="controls" disabled><legend>01 / Comparison inputs</legend>
