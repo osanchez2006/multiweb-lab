@@ -1,0 +1,11 @@
+/** Screen-only chart; the original tables and JSON remain authoritative. */
+type Row={name:string;segments:number[]};
+export function energyChart(title:string,rows:Row[],labels:string[],format:(v:number)=>string,kind:string,description=''){
+ const section=document.createElement('section');section.className='energy-chart '+kind;section.setAttribute('aria-label',title);
+ const h=document.createElement('h3');h.textContent=title;section.append(h);
+ const total=(r:Row)=>r.segments.reduce((a,b)=>a+b,0),max=Math.max(0,...rows.map(total));
+ for(const row of rows){const block=document.createElement('div');block.className='chart-row';const caption=document.createElement('div');caption.className='energy-bar-label';const name=document.createElement('span'),value=document.createElement('strong');name.textContent=row.name;value.textContent=format(total(row));caption.append(name,value);
+ const track=document.createElement('div');track.className='energy-track';track.setAttribute('aria-hidden','true');const stack=document.createElement('div');stack.className='energy-stack';stack.style.width=(max?total(row)/max*100:0)+'%';row.segments.forEach((v,i)=>{const s=document.createElement('span');s.className='segment-'+i;s.style.width=(total(row)?v/total(row)*100:0)+'%';stack.append(s)});track.append(stack);const detail=document.createElement('p');detail.className='chart-detail';detail.textContent=row.segments.map((v,i)=>labels[i]+': '+format(v)).join(' · ');block.append(caption,track,detail);section.append(block);}
+ const key=document.createElement('div');key.className='energy-key';labels.forEach((label,i)=>{const item=document.createElement('span'),swatch=document.createElement('i');swatch.className='segment-'+i;swatch.setAttribute('aria-hidden','true');item.append(swatch,document.createTextNode(label));key.append(item)});section.append(key);
+ const note=document.createElement('p');note.className='chart-note';note.textContent=(max===0?'All values are zero.':'Shared zero baseline and scale within this chart.')+(description?' '+description:'');section.append(note);return section;
+}

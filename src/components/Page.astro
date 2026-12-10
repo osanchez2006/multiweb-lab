@@ -38,8 +38,8 @@ const fullTitle = title === product.name ? title : `${title} | ${product.name}`;
   <body>
     <a class="skip" href="#content">Skip to content</a>
     <header>
-      <a class="brand" href="/">{product.name}</a>
-      <nav aria-label="Main"><a href="/tools/">Tools</a><a href="/guide/">Guide</a><a href="/privacy/">Privacy</a></nav>
+      <a class="brand" href="/"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true" focusable="false"><rect width="38" height="38" rx="8" fill="#204b3c"/><path d="M7 27h6V18H7zm9 0h6V11h-6zm9 0h6V6h-6z" fill="#c6dcc5"/><path d="M7 30h24" stroke="#eac66d" stroke-width="2"/></svg><span>{product.name}</span></a>
+      <nav aria-label="Main"><a href="/tools/" aria-current={Astro.url.pathname.startsWith("/tools/") ? "page" : undefined}>Tools</a><a href="/guide/" aria-current={Astro.url.pathname === "/guide/" ? "page" : undefined}>Guide</a><a href="/privacy/" aria-current={Astro.url.pathname === "/privacy/" ? "page" : undefined}>Privacy</a></nav>
     </header>
     <main id="content">
       {breadcrumb.length > 1 && <nav aria-label="Breadcrumb"><ol class="breadcrumb">
@@ -47,6 +47,6 @@ const fullTitle = title === product.name ? title : `${title} | ${product.name}`;
       </ol></nav>}
       <slot />
     </main>
-    <footer><a href="/privacy/">Privacy</a>{Astro.site && product.contactEmail && <a href={`mailto:${product.contactEmail}`}>Contact</a>}</footer>
+    <footer><span>Energy Toolkit · Local electricity models</span><a href="/privacy/">Privacy</a>{Astro.site && product.contactEmail && <a href={`mailto:${product.contactEmail}`}>Contact</a>}</footer>
   </body>
 </html>
