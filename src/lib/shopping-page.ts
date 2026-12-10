@@ -186,7 +186,7 @@ export function mountShopping(root: HTMLElement, mutate: Mutate) {
   get('progress-cancel').addEventListener('click', () => progressDialog.close());
   get('shopping-print').addEventListener('click', () => window.print());
   get('shopping-download').addEventListener('click', () => {
-    downloadFile('build-toolkit-project-shopping.csv', filterShoppingCsv(project, groups), 'text/csv;charset=utf-8');
+    downloadFile('build-prep-kit-project-shopping.csv', filterShoppingCsv(project, groups), 'text/csv;charset=utf-8');
   });
   price.addEventListener('input', () => { editedPrice = true; });
   get<HTMLFormElement>('progress-form').addEventListener('submit', (event) => {

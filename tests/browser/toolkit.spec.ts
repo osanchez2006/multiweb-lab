@@ -49,7 +49,7 @@ test('paint keeps the estimate across unit changes and downloads the priced CSV'
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Download CSV' }).click(),
   ]);
-  expect(download.suggestedFilename()).toBe('build-toolkit-paint-shopping-list.csv');
+  expect(download.suggestedFilename()).toBe('build-prep-kit-paint-shopping-list.csv');
   const csv = await readFile(await download.path(), 'utf8');
   expect(csv).toContain('Paint,2,can,1.32086026179,US gal,28.5,57,GBP');
   expect(requests.length).toBeGreaterThan(0);
@@ -140,4 +140,13 @@ test('key material guidance stays available with JavaScript disabled', async ({ 
   } finally {
     await page.close();
   }
+});
+
+
+test('Build Prep Kit identity appears in shared layout and metadata', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveTitle(/\| Build Prep Kit$/);
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute('content', 'Build Prep Kit');
+  await expect(page.getByRole('link', { name: 'Build Prep Kit home', exact: true })).toBeVisible();
+  await expect(page.locator('.footer-brand')).toHaveText('Build Prep Kit');
 });

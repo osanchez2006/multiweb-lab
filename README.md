@@ -1,6 +1,6 @@
-# Multiweb Lab · Build Toolkit
+# Multiweb Lab · Build Prep Kit
 
-Build Toolkit es la primera web de Multiweb. El sitio está en inglés y ofrece estimadores gratuitos de materiales con unidades métricas e imperiales de EE. UU. Las cantidades, los precios y las listas de compra se procesan en el navegador.
+Build Prep Kit es la primera web de Multiweb. El sitio está en inglés y ofrece estimadores gratuitos de materiales con unidades métricas e imperiales de EE. UU. Las cantidades, los precios y las listas de compra se procesan en el navegador.
 
 | Calculadora | Entradas y resultado |
 | --- | --- |
@@ -74,7 +74,7 @@ El proyecto utiliza el Worker existente `multiweb-lab`, con fecha de compatibili
 
 Para Workers Builds, verifica que el directorio raíz sea el repositorio y que la orden de compilación sea `npm run build`. Mantén las órdenes de despliegue y preview de la integración existente. La configuración de Workers Builds vive en Cloudflare y es distinta de la compilación local configurada en Wrangler. Revisa el preview, la respuesta 404 y la rama de producción antes de integrar los cambios. [Configuración de Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/) · [Activos estáticos](https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/)
 
-Workers Builds usa `npx wrangler preview` para la rama de desarrollo. Este comando requiere el bloque `previews` de Wrangler. El bloque está vacío porque Build Toolkit sirve archivos estáticos y no necesita recursos de Cloudflare específicos de la vista previa. [Configuración de Workers Previews](https://developers.cloudflare.com/workers/previews/configuration/#wrangler-configuration-file)
+Workers Builds usa `npx wrangler preview` para la rama de desarrollo. Este comando requiere el bloque `previews` de Wrangler. El bloque está vacío porque Build Prep Kit sirve archivos estáticos y no necesita recursos de Cloudflare específicos de la vista previa. [Configuración de Workers Previews](https://developers.cloudflare.com/workers/previews/configuration/#wrangler-configuration-file)
 
 ## Indexación y monetización
 

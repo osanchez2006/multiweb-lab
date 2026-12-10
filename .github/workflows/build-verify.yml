@@ -1,4 +1,4 @@
-name: Build Toolkit verification
+name: Build Prep Kit verification
 on:
   push:
     branches: [develop/build-toolkit]

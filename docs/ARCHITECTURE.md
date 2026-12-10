@@ -1,4 +1,4 @@
-# Arquitectura de Build Toolkit
+# Arquitectura de Build Prep Kit
 
 Astro genera HTML con los resultados de ejemplo, texto por herramienta, enlaces y esquemas. Cloudflare sirve esos archivos con la configuración existente de Workers Static Assets. Las calculadoras, My Projects y el filtro del directorio usan TypeScript en el navegador. Los datos de usuario permanecen en el dispositivo y las rutas de edición solo incluyen identificadores en el fragmento.
 

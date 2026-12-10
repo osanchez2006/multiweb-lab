@@ -334,7 +334,7 @@ const unitText = (field: Field) => field.price
     });
     download.addEventListener('click', () => {
       if (!result) return;
-      downloadFile(`build-toolkit-${slug}-shopping-list.csv`, shoppingCsv(result, system), 'text/csv;charset=utf-8');
+      downloadFile(`build-prep-kit-${slug}-shopping-list.csv`, shoppingCsv(result, system), 'text/csv;charset=utf-8');
     });
 
     system = save.saved?.units ?? system;

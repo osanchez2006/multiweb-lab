@@ -191,14 +191,14 @@ export function mountProjects(root: HTMLElement) {
     if (mutate('Zone added.', (project) => addZone(project, name))) zoneForm.reset();
   });
   get('export-project').addEventListener('click', () => {
-    if (selected) downloadFile(`build-toolkit-${selected.id}-project.json`, projectBackup(selected), 'application/json');
+    if (selected) downloadFile(`build-prep-kit-${selected.id}-project.json`, projectBackup(selected), 'application/json');
   });
   get('import-project').addEventListener('click', () => fileInput.click());
   recovery.addEventListener('click', () => {
     try {
       const contents = store.recoveryData();
       if (contents === null) throw new ProjectError('There is no stored project data to download.');
-      downloadFile('build-toolkit-storage-recovery.json', contents, 'application/json');
+      downloadFile('build-prep-kit-storage-recovery.json', contents, 'application/json');
     } catch (problem) { showError(problem); }
   });
   fileInput.addEventListener('change', async () => {
