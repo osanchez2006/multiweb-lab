@@ -8,10 +8,10 @@
       "branch": "develop/build-toolkit",
       "delivery": {
         "version": "V4",
-        "commit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0",
+        "commit": "b7c86c1f899c921bc6a165eac306a5cc42edf7c6",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/1",
         "preview": "https://faca01a9-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
-        "domain": null,
+        "domain": "https://buildprepkit.com/",
         "previewCommit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0"
       },
       "lastKnownReference": {
@@ -22,23 +22,23 @@
       },
       "evidence": {
         "technical": {
-          "date": "2026-12-06",
-          "summary": "CI correcto de 2a4e8db, incluye guardas de publicación y prueba de origen real; 64/64 Chromium sobre la preview histórica en la ejecución 47685831820.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47685787907"
+          "date": "2026-12-10",
+          "summary": "CI del SHA b7c86c1 completado. Astro sin diagnósticos, 49 pruebas unitarias y 66 Chromium contra el dominio real.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/48608332697"
         },
         "deployment": {
-          "date": "2026-12-07",
-          "summary": "Revisión repetida en la URL fija registrada por Cloudflare para 2a4e8db. 14 rutas HTTP, portada y calculadora de suelos en escritorio y móvil. La suite pública existente de 64 Chromium corresponde a esta misma URL.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/PREVIEW-VERIFICATION-2026-12-07.md"
+          "date": "2026-12-10",
+          "summary": "Dominio público en noindex, Worker build-prep-kit b887e459. 26 recursos públicos verificados por hash. Preview de 2a4e8db preservada y comprobada.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V81-BUILD-PREP-KIT-DEPLOYMENT-2026-12-10.md"
         },
         "users": null,
         "monetization": null,
         "profit": null
       },
       "next": [
-        "Ensayo comercial previo superado; preservar preview noindex",
-        "Validación externa",
-        "Posponer dominio, identidad y lanzamiento hasta cartera preparada"
+        "Realizar validación externa y comprobar dispositivos físicos",
+        "Completar contacto, contenidos y revisión de seguridad",
+        "Solicitar autorización antes de habilitar indexación o monetización"
       ]
     },
     {

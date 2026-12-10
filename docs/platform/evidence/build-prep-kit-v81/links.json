@@ -1,0 +1,156 @@
+{
+  "checks": [
+    {
+      "url": "https://buildprepkit.com/",
+      "status": 200
+    },
+    {
+      "url": "https://buildprepkit.com/#calculators",
+      "status": 200,
+      "anchorFound": true
+    },
+    {
+      "url": "https://buildprepkit.com/#main",
+      "status": 200,
+      "anchorFound": true
+    },
+    {
+      "url": "https://buildprepkit.com/__v81-missing__/#main",
+      "status": 404,
+      "anchorFound": true,
+      "expectedStatus": 404
+    },
+    {
+      "url": "https://buildprepkit.com/about/",
+      "status": 200
+    },
+    {
+      "url": "https://buildprepkit.com/about/#main",
+      "status": 200,
+      "anchorFound": true
+    },
+    {
+      "url": "https://buildprepkit.com/calculators/brick/",
+      "status": 200
+    },
+    {
+      "url": "https://buildprepkit.com/calculators/brick/#main",
+      "status": 200,
+      "anchorFound": true
+    },
+    {
+      "url": "https://buildprepkit.com/calculators/concrete/",
+      "status": 200
+    },
+    {
+      "url": "https://buildprepkit.com/calculators/concrete/#main",
+      "status": 200,
+      "anchorFound": true
+    },
+    {
+      "url": "https://buildprepkit.com/calculators/flooring/",
+      "status": 200
+    },
+    {
+      "url": "https://buildprepkit.com/calculators/flooring/#main",
+      "status": 200,
+      "anchorFound": true
+    },
+    {
+      "url": "https://buildprepkit.com/calculators/gravel/",
+      "status": 200
+    },
+    {
+      "url": "https://buildprepkit.com/calculators/gravel/#main",
+      "status": 200,
+      "anchorFound": true
+    },
+    {
+      "url": "https://buildprepkit.com/calculators/paint/",
+      "status": 200
+    },
+    {
+      "url": "https://buildprepkit.com/calculators/paint/#main",
+      "status": 200,
+      "anchorFound": true
+    },
+    {
+      "url": "https://buildprepkit.com/calculators/pavers/",
+      "status": 200
+    },
+    {
+      "url": "https://buildprepkit.com/calculators/pavers/#main",
+      "status": 200,
+      "anchorFound": true
+    },
+    {
+      "url": "https://buildprepkit.com/calculators/tile/",
+      "status": 200
+    },
+    {
+      "url": "https://buildprepkit.com/calculators/tile/#main",
+      "status": 200,
+      "anchorFound": true
+    },
+    {
+      "url": "https://buildprepkit.com/calculators/wallpaper/",
+      "status": 200
+    },
+    {
+      "url": "https://buildprepkit.com/calculators/wallpaper/#main",
+      "status": 200,
+      "anchorFound": true
+    },
+    {
+      "url": "https://buildprepkit.com/how-it-works/",
+      "status": 200
+    },
+    {
+      "url": "https://buildprepkit.com/how-it-works/#main",
+      "status": 200,
+      "anchorFound": true
+    },
+    {
+      "url": "https://buildprepkit.com/limitations/",
+      "status": 200
+    },
+    {
+      "url": "https://buildprepkit.com/limitations/#main",
+      "status": 200,
+      "anchorFound": true
+    },
+    {
+      "url": "https://buildprepkit.com/privacy/",
+      "status": 200
+    },
+    {
+      "url": "https://buildprepkit.com/privacy/#main",
+      "status": 200,
+      "anchorFound": true
+    },
+    {
+      "url": "https://buildprepkit.com/projects/",
+      "status": 200
+    },
+    {
+      "url": "https://buildprepkit.com/projects/#main",
+      "status": 200,
+      "anchorFound": true
+    }
+  ],
+  "historical": [
+    {
+      "url": "https://ef392095-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
+      "status": 200,
+      "robotsHeader": "noindex",
+      "meta": "<meta name=\"robots\" content=\"noindex\">"
+    },
+    {
+      "url": "https://faca01a9-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
+      "status": 200,
+      "robotsHeader": "noindex",
+      "meta": "<meta name=\"robots\" content=\"noindex\">"
+    }
+  ],
+  "issues": []
+}

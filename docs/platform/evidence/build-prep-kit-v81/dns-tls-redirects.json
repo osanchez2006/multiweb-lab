@@ -1,0 +1,103 @@
+{
+  "checkedAt": "2026-12-10T20:15:45.056Z",
+  "dnsResult": {
+    "buildprepkit.com": [
+      [
+        "172.67.162.252",
+        "104.21.49.123"
+      ],
+      [
+        "2606:4700:3037::6815:317b",
+        "2606:4700:3030::ac43:a2fc"
+      ]
+    ],
+    "www.buildprepkit.com": [
+      [
+        "172.67.162.252",
+        "104.21.49.123"
+      ],
+      [
+        "2606:4700:3030::ac43:a2fc",
+        "2606:4700:3037::6815:317b"
+      ]
+    ]
+  },
+  "tls": [
+    {
+      "host": "buildprepkit.com",
+      "valid": true,
+      "protocol": "TLSv1.3",
+      "subject": "buildprepkit.com",
+      "issuer": "WE1",
+      "notAfter": "Feb  8 18:15:09 2027 GMT",
+      "SAN": "DNS:buildprepkit.com, DNS:www.buildprepkit.com, DNS:*.www.buildprepkit.com"
+    },
+    {
+      "host": "www.buildprepkit.com",
+      "valid": true,
+      "protocol": "TLSv1.3",
+      "subject": "buildprepkit.com",
+      "issuer": "WE1",
+      "notAfter": "Feb  8 18:15:09 2027 GMT",
+      "SAN": "DNS:buildprepkit.com, DNS:www.buildprepkit.com, DNS:*.www.buildprepkit.com"
+    }
+  ],
+  "variants": [
+    {
+      "origin": "http://buildprepkit.com",
+      "status": 301,
+      "location": "https://buildprepkit.com/calculators/flooring/?source=v81&ref=qa",
+      "headers": {
+        "x-robots-tag": null,
+        "strict-transport-security": null,
+        "content-security-policy": null,
+        "x-content-type-options": null,
+        "referrer-policy": null,
+        "permissions-policy": null,
+        "x-frame-options": null
+      }
+    },
+    {
+      "origin": "https://buildprepkit.com",
+      "status": 200,
+      "location": null,
+      "headers": {
+        "x-robots-tag": "noindex, nofollow",
+        "strict-transport-security": null,
+        "content-security-policy": null,
+        "x-content-type-options": null,
+        "referrer-policy": null,
+        "permissions-policy": null,
+        "x-frame-options": null
+      }
+    },
+    {
+      "origin": "http://www.buildprepkit.com",
+      "status": 301,
+      "location": "https://buildprepkit.com/calculators/flooring/?source=v81&ref=qa",
+      "headers": {
+        "x-robots-tag": null,
+        "strict-transport-security": null,
+        "content-security-policy": null,
+        "x-content-type-options": null,
+        "referrer-policy": null,
+        "permissions-policy": null,
+        "x-frame-options": null
+      }
+    },
+    {
+      "origin": "https://www.buildprepkit.com",
+      "status": 301,
+      "location": "https://buildprepkit.com/calculators/flooring/?source=v81&ref=qa",
+      "headers": {
+        "x-robots-tag": null,
+        "strict-transport-security": null,
+        "content-security-policy": null,
+        "x-content-type-options": null,
+        "referrer-policy": null,
+        "permissions-policy": null,
+        "x-frame-options": null
+      }
+    }
+  ]
+}

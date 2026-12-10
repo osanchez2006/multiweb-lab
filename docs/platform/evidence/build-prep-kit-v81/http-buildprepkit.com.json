@@ -1,0 +1,332 @@
+{
+  "origin": "https://buildprepkit.com",
+  "configured": "b7c86c1f899c921bc6a165eac306a5cc42edf7c6",
+  "files": 26,
+  "routes": [
+    {
+      "path": "/__v81-missing__/",
+      "status": 404,
+      "title": "Page not found | Build Prep Kit",
+      "description": true,
+      "og": true,
+      "icon": true,
+      "jsonLd": false
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "title": "Free construction and renovation calculators | Build Prep Kit",
+      "description": true,
+      "og": true,
+      "icon": true,
+      "jsonLd": false
+    },
+    {
+      "path": "/projects/",
+      "status": 200,
+      "title": "My Projects | Build Prep Kit",
+      "description": true,
+      "og": true,
+      "icon": true,
+      "jsonLd": false
+    },
+    {
+      "path": "/privacy/",
+      "status": 200,
+      "title": "Privacy | Build Prep Kit",
+      "description": true,
+      "og": true,
+      "icon": true,
+      "jsonLd": false
+    },
+    {
+      "path": "/limitations/",
+      "status": 200,
+      "title": "Terms and limitations | Build Prep Kit",
+      "description": true,
+      "og": true,
+      "icon": true,
+      "jsonLd": false
+    },
+    {
+      "path": "/how-it-works/",
+      "status": 200,
+      "title": "How material estimates work | Build Prep Kit",
+      "description": true,
+      "og": true,
+      "icon": true,
+      "jsonLd": false
+    },
+    {
+      "path": "/calculators/wallpaper/",
+      "status": 200,
+      "title": "Wallpaper calculator | Build Prep Kit",
+      "description": true,
+      "og": true,
+      "icon": true,
+      "jsonLd": false
+    },
+    {
+      "path": "/calculators/tile/",
+      "status": 200,
+      "title": "Tile calculator | Build Prep Kit",
+      "description": true,
+      "og": true,
+      "icon": true,
+      "jsonLd": false
+    },
+    {
+      "path": "/calculators/pavers/",
+      "status": 200,
+      "title": "Paver calculator | Build Prep Kit",
+      "description": true,
+      "og": true,
+      "icon": true,
+      "jsonLd": false
+    },
+    {
+      "path": "/calculators/paint/",
+      "status": 200,
+      "title": "Paint calculator | Build Prep Kit",
+      "description": true,
+      "og": true,
+      "icon": true,
+      "jsonLd": false
+    },
+    {
+      "path": "/calculators/gravel/",
+      "status": 200,
+      "title": "Gravel calculator | Build Prep Kit",
+      "description": true,
+      "og": true,
+      "icon": true,
+      "jsonLd": false
+    },
+    {
+      "path": "/calculators/flooring/",
+      "status": 200,
+      "title": "Flooring calculator | Build Prep Kit",
+      "description": true,
+      "og": true,
+      "icon": true,
+      "jsonLd": false
+    },
+    {
+      "path": "/calculators/concrete/",
+      "status": 200,
+      "title": "Concrete calculator | Build Prep Kit",
+      "description": true,
+      "og": true,
+      "icon": true,
+      "jsonLd": false
+    },
+    {
+      "path": "/calculators/brick/",
+      "status": 200,
+      "title": "Brick calculator | Build Prep Kit",
+      "description": true,
+      "og": true,
+      "icon": true,
+      "jsonLd": false
+    },
+    {
+      "path": "/about/",
+      "status": 200,
+      "title": "About Build Prep Kit | Build Prep Kit",
+      "description": true,
+      "og": true,
+      "icon": true,
+      "jsonLd": false
+    }
+  ],
+  "probe": {
+    "/ads.txt": {
+      "status": 404,
+      "redirect": null
+    },
+    "/contact/": {
+      "status": 404,
+      "redirect": null
+    },
+    "/terms/": {
+      "status": 404,
+      "redirect": null
+    },
+    "/robots.txt": {
+      "status": 200,
+      "redirect": null,
+      "body": "User-agent: *\nDisallow:\n"
+    },
+    "/sitemap.xml": {
+      "status": 200,
+      "redirect": null,
+      "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n\n</urlset>\n"
+    },
+    "/favicon.svg": {
+      "status": 200,
+      "redirect": null
+    },
+    "/calculators/paint": {
+      "status": 307,
+      "redirect": "/calculators/paint/"
+    }
+  },
+  "results": [
+    {
+      "path": "/__v81-missing__/",
+      "status": 404,
+      "sha256": "d0716cc0361d9fd1eada6eaba54d600ec7b25ff8a285832bcc3a2654f3ff441c",
+      "bytes": 2352
+    },
+    {
+      "path": "/favicon.svg",
+      "status": 200,
+      "sha256": "1fba7123839363fb9a659021a5d258f82c5e7fa1541be30f9b35f9eb0a7c8070",
+      "bytes": 284
+    },
+    {
+      "path": "/",
+      "status": 200,
+      "sha256": "9a728d6e57c6cb348569e22e4c4f2655e89cede0f340bb82af1b7dc4d1cfccda",
+      "bytes": 11073
+    },
+    {
+      "path": "/robots.txt",
+      "status": 200,
+      "sha256": "e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f",
+      "bytes": 24
+    },
+    {
+      "path": "/sitemap.xml",
+      "status": 200,
+      "sha256": "3a9976f0ed80dc22748bf9809f3dcb7b34c125d8d34fdf70209c0a11b6ccf8aa",
+      "bytes": 111
+    },
+    {
+      "path": "/_astro/Calculator.astro_astro_type_script_index_0_lang.vFO5owcL.js",
+      "status": 200,
+      "sha256": "354e3b7db60c3fd872b657cbd2c36fdd2fd17089713416248dc060fabca84b27",
+      "bytes": 10063
+    },
+    {
+      "path": "/_astro/index.astro_astro_type_script_index_0_lang.Cii1P3Q1.js",
+      "status": 200,
+      "sha256": "d624e05a34277bf99b1c068fb157fdcb559f8275e712278ee4b897cc140d0a4c",
+      "bytes": 12345
+    },
+    {
+      "path": "/_astro/projects.DzwbjwAd.js",
+      "status": 200,
+      "sha256": "2f4208baf7da90bc8203b0b6ea89b266fca338d913e1adccc2cfbbea93794453",
+      "bytes": 31192
+    },
+    {
+      "path": "/_astro/SiteLayout.B6XLpEct.css",
+      "status": 200,
+      "sha256": "29c6acb0537ce0f6946ff3b07caf598eba661d5bd8eef166e022fae5e7089345",
+      "bytes": 13740
+    },
+    {
+      "path": "/projects/",
+      "status": 200,
+      "sha256": "0432f16c2bd7caae644d0ff6d9f547cb73038e283edd7433d5a4fbc6fd8860bf",
+      "bytes": 11332
+    },
+    {
+      "path": "/privacy/",
+      "status": 200,
+      "sha256": "90540a09f136c654080c1069fc5bf5562193ed788aa0d633c96fedd5efca3fe3",
+      "bytes": 3366
+    },
+    {
+      "path": "/limitations/",
+      "status": 200,
+      "sha256": "f613d0e20947a24a43b165c7f8d905f024af17196cdc87266191533c96f72948",
+      "bytes": 3253
+    },
+    {
+      "path": "/how-it-works/",
+      "status": 200,
+      "sha256": "6409f71d6053db2b1a61976dc6810075fe2edb8efb4c0cc9356780b3956e9247",
+      "bytes": 8770
+    },
+    {
+      "path": "/fonts/IBMPlexMono-Regular-Latin1.woff2",
+      "status": 200,
+      "sha256": "e8993d946649b9d01abb1ed06d574b19d8ea3e66b5c3948602db335c44c18e56",
+      "bytes": 17544
+    },
+    {
+      "path": "/fonts/IBMPlexSans-Regular-Latin1.woff2",
+      "status": 200,
+      "sha256": "bdb53f2af84b15e0a742428f5e199dacc3e6fd60776f0aebd9f700e2c97c960f",
+      "bytes": 21300
+    },
+    {
+      "path": "/fonts/IBMPlexSans-SemiBold-Latin1.woff2",
+      "status": 200,
+      "sha256": "8251b7fc61b580c2f52550fa69b3c49fb94fc333815ad301ca6b1f6d15420f85",
+      "bytes": 22736
+    },
+    {
+      "path": "/fonts/OFL-IBM-Plex.txt",
+      "status": 200,
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "bytes": 4456
+    },
+    {
+      "path": "/calculators/wallpaper/",
+      "status": 200,
+      "sha256": "e027aadb85dd2dc6bc99252f89d5e33a2426e7dd3071f762bd82c6fd8fab7bdd",
+      "bytes": 15548
+    },
+    {
+      "path": "/calculators/tile/",
+      "status": 200,
+      "sha256": "bbf05e2fc759615232a2963fa75ee999d59e6843b6f1ba8c9d8a0bbdf6fab144",
+      "bytes": 14854
+    },
+    {
+      "path": "/calculators/pavers/",
+      "status": 200,
+      "sha256": "c60aa7956d2bfab3f0991dde500b9f8ccb66f2f664608c436a0fef8de314dbdb",
+      "bytes": 15586
+    },
+    {
+      "path": "/calculators/paint/",
+      "status": 200,
+      "sha256": "6f6c51169be3e20cdc25fc706183b62b94a3b9385b97293eb005d03fe14fda38",
+      "bytes": 14966
+    },
+    {
+      "path": "/calculators/gravel/",
+      "status": 200,
+      "sha256": "d3727c17050a2465fa5972d9ff8025a120e6bed1abfca00824b74b45778eee6b",
+      "bytes": 16201
+    },
+    {
+      "path": "/calculators/flooring/",
+      "status": 200,
+      "sha256": "88492f66ce4517ad119edb7389aac6e6177d8b94565475cc1d8e5f2d632b3bea",
+      "bytes": 15184
+    },
+    {
+      "path": "/calculators/concrete/",
+      "status": 200,
+      "sha256": "8b36455527b6cd4db62d5827ebb90c289e1478a1db912fc59811d82bc770fdfa",
+      "bytes": 15286
+    },
+    {
+      "path": "/calculators/brick/",
+      "status": 200,
+      "sha256": "124a5b130383aea6d04207280f9f8d2318382706e1dc1b44f9f5aefa55fb9f00",
+      "bytes": 15487
+    },
+    {
+      "path": "/about/",
+      "status": 200,
+      "sha256": "1d804799de6b3d7e1c264706ce02ed193db99cac3438bf39460db40f53531676",
+      "bytes": 3040
+    }
+  ]
+}

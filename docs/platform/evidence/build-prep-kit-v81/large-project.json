@@ -1,0 +1,38 @@
+[
+  {
+    "profile": "desktop",
+    "importMs": 147,
+    "filterMs": 101,
+    "reloadMs": 250,
+    "fixtureBytes": 111343,
+    "rooms": 50,
+    "estimates": 120,
+    "manualMaterials": 100,
+    "remainingBoxes": 1040,
+    "EUR": 26000,
+    "GBP": 2100,
+    "downloads": [
+      "build-prep-kit-project-shopping.csv",
+      "build-prep-kit-0bf756ad-f784-4ddb-a1b5-b6821f2fce2e-project.json"
+    ],
+    "shot": "large-project-desktop.jpg"
+  },
+  {
+    "profile": "mobile",
+    "importMs": 730,
+    "filterMs": 281,
+    "reloadMs": 547,
+    "fixtureBytes": 111343,
+    "rooms": 50,
+    "estimates": 120,
+    "manualMaterials": 100,
+    "remainingBoxes": 1040,
+    "EUR": 26000,
+    "GBP": 2100,
+    "downloads": [
+      "build-prep-kit-project-shopping.csv",
+      "build-prep-kit-0bf756ad-f784-4ddb-a1b5-b6821f2fce2e-project.json"
+    ],
+    "shot": "large-project-mobile.jpg"
+  }
+]

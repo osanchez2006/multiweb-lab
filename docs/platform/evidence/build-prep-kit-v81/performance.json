@@ -1,0 +1,542 @@
+[
+  {
+    "profile": "mobile",
+    "path": "/",
+    "settings": {
+      "w": 390,
+      "h": 844,
+      "rtt": 150,
+      "dl": 200000,
+      "ul": 93750,
+      "cpu": 4
+    },
+    "med": {
+      "ttfbMs": 202,
+      "fcpMs": 552,
+      "lcpMs": 552,
+      "cls": 0,
+      "tbtMs": 0,
+      "loadMs": 857,
+      "transferBytes": 52608,
+      "resources": 4
+    },
+    "samples": [
+      {
+        "ttfbMs": 214,
+        "fcpMs": 552,
+        "lcpMs": 552,
+        "cls": 0,
+        "tbtMs": 0,
+        "loadMs": 886,
+        "transferBytes": 52608,
+        "resources": 4
+      },
+      {
+        "ttfbMs": 184,
+        "fcpMs": 656,
+        "lcpMs": 656,
+        "cls": 0,
+        "tbtMs": 0,
+        "loadMs": 857,
+        "transferBytes": 52608,
+        "resources": 4
+      },
+      {
+        "ttfbMs": 202,
+        "fcpMs": 484,
+        "lcpMs": 484,
+        "cls": 0,
+        "tbtMs": 0,
+        "loadMs": 840,
+        "transferBytes": 52608,
+        "resources": 4
+      }
+    ]
+  },
+  {
+    "profile": "mobile",
+    "path": "/calculators/flooring/",
+    "settings": {
+      "w": 390,
+      "h": 844,
+      "rtt": 150,
+      "dl": 200000,
+      "ul": 93750,
+      "cpu": 4
+    },
+    "med": {
+      "ttfbMs": 183,
+      "fcpMs": 584,
+      "lcpMs": 584,
+      "cls": 0,
+      "tbtMs": 0,
+      "loadMs": 1035,
+      "transferBytes": 87573,
+      "resources": 7
+    },
+    "samples": [
+      {
+        "ttfbMs": 183,
+        "fcpMs": 584,
+        "lcpMs": 584,
+        "cls": 0,
+        "tbtMs": 34,
+        "loadMs": 1118,
+        "transferBytes": 87573,
+        "resources": 7
+      },
+      {
+        "ttfbMs": 183,
+        "fcpMs": 552,
+        "lcpMs": 552,
+        "cls": 0,
+        "tbtMs": 0,
+        "loadMs": 1020,
+        "transferBytes": 87583,
+        "resources": 7
+      },
+      {
+        "ttfbMs": 213,
+        "fcpMs": 604,
+        "lcpMs": 604,
+        "cls": 0,
+        "tbtMs": 0,
+        "loadMs": 1035,
+        "transferBytes": 87505,
+        "resources": 7
+      }
+    ]
+  },
+  {
+    "profile": "mobile",
+    "path": "/calculators/paint/",
+    "settings": {
+      "w": 390,
+      "h": 844,
+      "rtt": 150,
+      "dl": 200000,
+      "ul": 93750,
+      "cpu": 4
+    },
+    "med": {
+      "ttfbMs": 191,
+      "fcpMs": 768,
+      "lcpMs": 768,
+      "cls": 0,
+      "tbtMs": 73,
+      "loadMs": 1113,
+      "transferBytes": 87459,
+      "resources": 7
+    },
+    "samples": [
+      {
+        "ttfbMs": 182,
+        "fcpMs": 768,
+        "lcpMs": 768,
+        "cls": 0,
+        "tbtMs": 0,
+        "loadMs": 1113,
+        "transferBytes": 87537,
+        "resources": 7
+      },
+      {
+        "ttfbMs": 191,
+        "fcpMs": 580,
+        "lcpMs": 580,
+        "cls": 0,
+        "tbtMs": 73,
+        "loadMs": 1066,
+        "transferBytes": 87459,
+        "resources": 7
+      },
+      {
+        "ttfbMs": 324,
+        "fcpMs": 796,
+        "lcpMs": 796,
+        "cls": 0,
+        "tbtMs": 81,
+        "loadMs": 1313,
+        "transferBytes": 87454,
+        "resources": 7
+      }
+    ]
+  },
+  {
+    "profile": "mobile",
+    "path": "/calculators/tile/",
+    "settings": {
+      "w": 390,
+      "h": 844,
+      "rtt": 150,
+      "dl": 200000,
+      "ul": 93750,
+      "cpu": 4
+    },
+    "med": {
+      "ttfbMs": 199,
+      "fcpMs": 620,
+      "lcpMs": 620,
+      "cls": 0,
+      "tbtMs": 0,
+      "loadMs": 1042,
+      "transferBytes": 87411,
+      "resources": 7
+    },
+    "samples": [
+      {
+        "ttfbMs": 188,
+        "fcpMs": 528,
+        "lcpMs": 528,
+        "cls": 0.00015,
+        "tbtMs": 0,
+        "loadMs": 1040,
+        "transferBytes": 87411,
+        "resources": 7
+      },
+      {
+        "ttfbMs": 206,
+        "fcpMs": 620,
+        "lcpMs": 620,
+        "cls": 0,
+        "tbtMs": 0,
+        "loadMs": 1065,
+        "transferBytes": 87479,
+        "resources": 7
+      },
+      {
+        "ttfbMs": 199,
+        "fcpMs": 672,
+        "lcpMs": 672,
+        "cls": 0,
+        "tbtMs": 0,
+        "loadMs": 1042,
+        "transferBytes": 87411,
+        "resources": 7
+      }
+    ]
+  },
+  {
+    "profile": "mobile",
+    "path": "/projects/",
+    "settings": {
+      "w": 390,
+      "h": 844,
+      "rtt": 150,
+      "dl": 200000,
+      "ul": 93750,
+      "cpu": 4
+    },
+    "med": {
+      "ttfbMs": 188,
+      "fcpMs": 548,
+      "lcpMs": 548,
+      "cls": 0,
+      "tbtMs": 0,
+      "loadMs": 927,
+      "transferBytes": 68577,
+      "resources": 6
+    },
+    "samples": [
+      {
+        "ttfbMs": 188,
+        "fcpMs": 548,
+        "lcpMs": 548,
+        "cls": 0,
+        "tbtMs": 0,
+        "loadMs": 927,
+        "transferBytes": 68655,
+        "resources": 6
+      },
+      {
+        "ttfbMs": 205,
+        "fcpMs": 560,
+        "lcpMs": 560,
+        "cls": 0,
+        "tbtMs": 0,
+        "loadMs": 955,
+        "transferBytes": 68577,
+        "resources": 6
+      },
+      {
+        "ttfbMs": 185,
+        "fcpMs": 480,
+        "lcpMs": 480,
+        "cls": 0,
+        "tbtMs": 0,
+        "loadMs": 899,
+        "transferBytes": 68577,
+        "resources": 6
+      }
+    ]
+  },
+  {
+    "profile": "desktop",
+    "path": "/",
+    "settings": {
+      "w": 1440,
+      "h": 900,
+      "rtt": 40,
+      "dl": 1250000,
+      "ul": 625000,
+      "cpu": 1
+    },
+    "med": {
+      "ttfbMs": 78,
+      "fcpMs": 212,
+      "lcpMs": 212,
+      "cls": 0.01036,
+      "tbtMs": 0,
+      "loadMs": 261,
+      "transferBytes": 52681,
+      "resources": 4
+    },
+    "samples": [
+      {
+        "ttfbMs": 116,
+        "fcpMs": 268,
+        "lcpMs": 268,
+        "cls": 0.01036,
+        "tbtMs": 0,
+        "loadMs": 311,
+        "transferBytes": 52608,
+        "resources": 4
+      },
+      {
+        "ttfbMs": 78,
+        "fcpMs": 212,
+        "lcpMs": 212,
+        "cls": 0.01048,
+        "tbtMs": 0,
+        "loadMs": 243,
+        "transferBytes": 52681,
+        "resources": 4
+      },
+      {
+        "ttfbMs": 72,
+        "fcpMs": 208,
+        "lcpMs": 208,
+        "cls": 0.01035,
+        "tbtMs": 0,
+        "loadMs": 261,
+        "transferBytes": 52681,
+        "resources": 4
+      }
+    ]
+  },
+  {
+    "profile": "desktop",
+    "path": "/calculators/flooring/",
+    "settings": {
+      "w": 1440,
+      "h": 900,
+      "rtt": 40,
+      "dl": 1250000,
+      "ul": 625000,
+      "cpu": 1
+    },
+    "med": {
+      "ttfbMs": 81,
+      "fcpMs": 256,
+      "lcpMs": 256,
+      "cls": 0.00085,
+      "tbtMs": 0,
+      "loadMs": 324,
+      "transferBytes": 87583,
+      "resources": 7
+    },
+    "samples": [
+      {
+        "ttfbMs": 91,
+        "fcpMs": 244,
+        "lcpMs": 244,
+        "cls": 0.00085,
+        "tbtMs": 0,
+        "loadMs": 324,
+        "transferBytes": 87583,
+        "resources": 7
+      },
+      {
+        "ttfbMs": 78,
+        "fcpMs": 268,
+        "lcpMs": 268,
+        "cls": 0.00087,
+        "tbtMs": 0,
+        "loadMs": 301,
+        "transferBytes": 87573,
+        "resources": 7
+      },
+      {
+        "ttfbMs": 81,
+        "fcpMs": 256,
+        "lcpMs": 256,
+        "cls": 0.00085,
+        "tbtMs": 0,
+        "loadMs": 339,
+        "transferBytes": 87651,
+        "resources": 7
+      }
+    ]
+  },
+  {
+    "profile": "desktop",
+    "path": "/calculators/paint/",
+    "settings": {
+      "w": 1440,
+      "h": 900,
+      "rtt": 40,
+      "dl": 1250000,
+      "ul": 625000,
+      "cpu": 1
+    },
+    "med": {
+      "ttfbMs": 82,
+      "fcpMs": 248,
+      "lcpMs": 248,
+      "cls": 0.00087,
+      "tbtMs": 0,
+      "loadMs": 311,
+      "transferBytes": 87464,
+      "resources": 7
+    },
+    "samples": [
+      {
+        "ttfbMs": 92,
+        "fcpMs": 280,
+        "lcpMs": 280,
+        "cls": 0.00086,
+        "tbtMs": 0,
+        "loadMs": 430,
+        "transferBytes": 87454,
+        "resources": 7
+      },
+      {
+        "ttfbMs": 81,
+        "fcpMs": 236,
+        "lcpMs": 236,
+        "cls": 0.00087,
+        "tbtMs": 0,
+        "loadMs": 311,
+        "transferBytes": 87532,
+        "resources": 7
+      },
+      {
+        "ttfbMs": 82,
+        "fcpMs": 248,
+        "lcpMs": 248,
+        "cls": 0.00088,
+        "tbtMs": 0,
+        "loadMs": 291,
+        "transferBytes": 87464,
+        "resources": 7
+      }
+    ]
+  },
+  {
+    "profile": "desktop",
+    "path": "/calculators/tile/",
+    "settings": {
+      "w": 1440,
+      "h": 900,
+      "rtt": 40,
+      "dl": 1250000,
+      "ul": 625000,
+      "cpu": 1
+    },
+    "med": {
+      "ttfbMs": 86,
+      "fcpMs": 264,
+      "lcpMs": 264,
+      "cls": 0.00269,
+      "tbtMs": 0,
+      "loadMs": 340,
+      "transferBytes": 87411,
+      "resources": 7
+    },
+    "samples": [
+      {
+        "ttfbMs": 97,
+        "fcpMs": 264,
+        "lcpMs": 264,
+        "cls": 0.00269,
+        "tbtMs": 0,
+        "loadMs": 340,
+        "transferBytes": 87411,
+        "resources": 7
+      },
+      {
+        "ttfbMs": 84,
+        "fcpMs": 216,
+        "lcpMs": 216,
+        "cls": 0.00269,
+        "tbtMs": 0,
+        "loadMs": 313,
+        "transferBytes": 87411,
+        "resources": 7
+      },
+      {
+        "ttfbMs": 86,
+        "fcpMs": 280,
+        "lcpMs": 280,
+        "cls": 0.00363,
+        "tbtMs": 0,
+        "loadMs": 361,
+        "transferBytes": 87552,
+        "resources": 7
+      }
+    ]
+  },
+  {
+    "profile": "desktop",
+    "path": "/projects/",
+    "settings": {
+      "w": 1440,
+      "h": 900,
+      "rtt": 40,
+      "dl": 1250000,
+      "ul": 625000,
+      "cpu": 1
+    },
+    "med": {
+      "ttfbMs": 76,
+      "fcpMs": 196,
+      "lcpMs": 196,
+      "cls": 0.00697,
+      "tbtMs": 0,
+      "loadMs": 257,
+      "transferBytes": 68722,
+      "resources": 6
+    },
+    "samples": [
+      {
+        "ttfbMs": 76,
+        "fcpMs": 196,
+        "lcpMs": 196,
+        "cls": 0.00804,
+        "tbtMs": 0,
+        "loadMs": 256,
+        "transferBytes": 68650,
+        "resources": 6
+      },
+      {
+        "ttfbMs": 72,
+        "fcpMs": 204,
+        "lcpMs": 204,
+        "cls": 0.00697,
+        "tbtMs": 0,
+        "loadMs": 279,
+        "transferBytes": 68722,
+        "resources": 6
+      },
+      {
+        "ttfbMs": 81,
+        "fcpMs": 192,
+        "lcpMs": 192,
+        "cls": 0.00697,
+        "tbtMs": 0,
+        "loadMs": 257,
+        "transferBytes": 68727,
+        "resources": 6
+      }
+    ]
+  }
+]
