@@ -10,7 +10,7 @@ test('development metadata is unique and no preview page creates advertising req
     externalRequests.push(route.request().url());
     return route.abort();
   });
-  for (const route of ['/', ...tools.map((slug) => `/calculators/${slug}/`), '/projects/', '/about/', '/how-it-works/', '/limitations/', '/privacy/']) {
+  for (const route of ['/', ...tools.map((slug) => `/calculators/${slug}/`), '/projects/', '/about/', '/how-it-works/', '/limitations/', '/privacy/', '/guides/flooring-boxes/']) {
     expect((await page.goto(route))?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     const description = await page.locator('meta[name="description"]').getAttribute('content');
@@ -36,4 +36,28 @@ test('development metadata is unique and no preview page creates advertising req
   expect((await request.get('/audit-page-not-found/')).status()).toBe(404);
   expect((await request.get('/ads.txt')).status()).toBe(404);
   expect((await request.get('/contact/')).status()).toBe(404);
+});
+
+
+test('flooring guide is linked and returns to the calculator', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Plan flooring box purchases' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('How many flooring boxes do I need?');
+  await expect(page.getByText('six remain', { exact: false })).toBeVisible();
+  await page.getByRole('link', { name: 'Open the flooring calculator' }).click();
+  await expect(page).toHaveURL(/\/calculators\/flooring\/$/);
+});
+
+test('small screens can jump to the estimate without changing the inputs', async ({ page }) => {
+  await page.goto('/calculators/flooring/');
+  const link = page.getByRole('link', { name: 'Jump to your estimate' });
+  if (page.viewportSize()!.width > 768) {
+    await expect(link).toBeHidden();
+  } else {
+    await link.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#estimate-heading')).toBeFocused();
+    await expect(page.locator('#estimate-heading')).toBeInViewport();
+    await expect(page.getByText('10 boxes', { exact: true })).toBeVisible();
+  }
 });

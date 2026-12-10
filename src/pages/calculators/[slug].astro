@@ -31,6 +31,7 @@ const breadcrumbs = Astro.site ? {
     <header class="tool-intro">
       <h1><ToolkitIcon kind={slug} />{title}</h1>
       <p class="lede">{copy.intro}</p>
+      <a class="estimate-jump" href="#estimate-heading">Jump to your estimate</a>
     </header>
     <Calculator slug={slug} />
     <article class="method">
@@ -41,6 +42,7 @@ const breadcrumbs = Astro.site ? {
           <h3>Worked example</h3>
           <p>{copy.example}</p>
         </div>
+        {slug === 'flooring' && <p><a href="/guides/flooring-boxes/">How many flooring boxes do I need? Read the step-by-step buying guide.</a></p>}
         <h2>Common questions</h2>
         {copy.questions.map(([question, answer]) => (
           <details>

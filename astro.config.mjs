@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 import { existsSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { approvedOrigin } from './src/lib/publication.mjs';
+import { assetHeaders } from './src/lib/asset-headers.mjs';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 const site = approvedOrigin(process.env);
@@ -16,7 +17,7 @@ export default defineConfig({
     name: 'build-toolkit-preview-headers',
     hooks: {
       'astro:build:done': async ({ dir }) => {
-        if (!site) await writeFile(new URL('_headers', dir), '/*\n  X-Robots-Tag: noindex, nofollow\n');
+        await writeFile(new URL('_headers', dir), assetHeaders(Boolean(site)));
       },
     },
   }],
