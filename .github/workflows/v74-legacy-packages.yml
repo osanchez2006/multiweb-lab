@@ -51,7 +51,7 @@ jobs:
           test ! -f dist/ads.txt
           # Legacy products intentionally produce an empty sitemap in preview.
           if test -f dist/sitemap.xml; then
-            node --input-type=module -e 'import fs from "node:fs"; import assert from "node:assert/strict"; assert.match(fs.readFileSync("dist/sitemap.xml","utf8"), /^<\?xml version="1\.0" encoding="UTF-8"\?><urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"><\/urlset>\s*$/);'
+            node --input-type=module -e 'import fs from "node:fs"; import assert from "node:assert/strict"; assert.match(fs.readFileSync("dist/sitemap.xml","utf8"), /^<\?xml version="1\.0" encoding="UTF-8"\?>\s*<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">\s*<\/urlset>\s*$/);'
           fi
           node --input-type=module <<'JS'
           import fs from 'node:fs';
