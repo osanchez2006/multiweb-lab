@@ -1,0 +1,688 @@
+{
+  "checkedAt": "2026-12-10T21:38:06.463Z",
+  "origin": "https://buildprepkit.com",
+  "commit": "365d08746d86ae432f109f6533b0d495d7969ec8",
+  "worker": {
+    "name": "build-prep-kit",
+    "activeVersion": "5c515e12",
+    "rollbackReference": "b887e459"
+  },
+  "originalZipSha256": "3aaa5521725a17b026672ebd6b2f157572d9fa895ff10ac44b730f4d43bf1f8f",
+  "resourcesPerMode": 32,
+  "htmlPerMode": 21,
+  "requestsCompared": 64,
+  "unavailable": [
+    {
+      "path": "/ads.txt",
+      "status": 404,
+      "rumBeacon": false
+    },
+    {
+      "path": "/contact/",
+      "status": 404,
+      "rumBeacon": false
+    },
+    {
+      "path": "/legal/",
+      "status": 404,
+      "rumBeacon": false
+    }
+  ],
+  "redirects": [
+    {
+      "from": "http://buildprepkit.com/calculators/flooring/?source=v84&ref=qa",
+      "status": 301,
+      "location": "https://buildprepkit.com/calculators/flooring/?source=v84&ref=qa"
+    },
+    {
+      "from": "http://www.buildprepkit.com/calculators/flooring/?source=v84&ref=qa",
+      "status": 301,
+      "location": "https://buildprepkit.com/calculators/flooring/?source=v84&ref=qa"
+    },
+    {
+      "from": "https://www.buildprepkit.com/calculators/flooring/?source=v84&ref=qa",
+      "status": 301,
+      "location": "https://buildprepkit.com/calculators/flooring/?source=v84&ref=qa"
+    }
+  ],
+  "samples": [
+    {
+      "mode": "ordinary",
+      "path": "/__v84_missing__/",
+      "status": 404,
+      "sha256": "d3665a4d9e6a7b5a17eff23bc8ece87973c74ce7af3cc9d58368a5e7c080d60e",
+      "bytes": 2352,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/_astro/Calculator.astro_astro_type_script_index_0_lang.vFO5owcL.js",
+      "status": 200,
+      "sha256": "354e3b7db60c3fd872b657cbd2c36fdd2fd17089713416248dc060fabca84b27",
+      "bytes": 10063,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "ordinary",
+      "path": "/_astro/SiteLayout.ChvY_VZW.css",
+      "status": 200,
+      "sha256": "b37d62378265dd974c23ec8c1e762e1487c46de66dd4ad6ce6860bea3ea51bdf",
+      "bytes": 14013,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "ordinary",
+      "path": "/_astro/index.astro_astro_type_script_index_0_lang.Cii1P3Q1.js",
+      "status": 200,
+      "sha256": "d624e05a34277bf99b1c068fb157fdcb559f8275e712278ee4b897cc140d0a4c",
+      "bytes": 12345,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "ordinary",
+      "path": "/_astro/projects.DzwbjwAd.js",
+      "status": 200,
+      "sha256": "2f4208baf7da90bc8203b0b6ea89b266fca338d913e1adccc2cfbbea93794453",
+      "bytes": 31192,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "ordinary",
+      "path": "/about/",
+      "status": 200,
+      "sha256": "7d0e6e6bc0393ce2d2c913e2a54aae33567378fbe59b2a8c74a9be680ea17e05",
+      "bytes": 3040,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/calculators/brick/",
+      "status": 200,
+      "sha256": "2ec01b0fb334749c452fc5ed68a099d24fc081f4366679bd3781bf6d59f10962",
+      "bytes": 15576,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/calculators/concrete/",
+      "status": 200,
+      "sha256": "412b47ee9ea3a8a32daabfcd91c6adc5cac8bd3e40ef6f8d2ae8f85b309fde66",
+      "bytes": 15466,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/calculators/flooring/",
+      "status": 200,
+      "sha256": "23c5b389dd8e38441aaf3d3c4e2e5fd75de5b200cd19942f6d50caf9ab634d38",
+      "bytes": 15388,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/calculators/gravel/",
+      "status": 200,
+      "sha256": "e0a9f6004150f2b632fedecffb7d38787bda5964ddf194c09ec0ad1beba69569",
+      "bytes": 16378,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/calculators/paint/",
+      "status": 200,
+      "sha256": "5cba3c85682750fe7d4d33c134a9d38131d27130a90e70e9c8c9257218c57256",
+      "bytes": 15129,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/calculators/pavers/",
+      "status": 200,
+      "sha256": "c212072981e29e6dc7bae173ab0717e09982eff66689e6877b1924d9d8f9cbcb",
+      "bytes": 15675,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/calculators/tile/",
+      "status": 200,
+      "sha256": "7310a63c1ba45f40758f6518061d2ea2742da3d3bdc2fdfe2e67cd0103aadd99",
+      "bytes": 15028,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/calculators/wallpaper/",
+      "status": 200,
+      "sha256": "c6c307b1cb685431db4e065a30e6a1552c9cd32c7bff94520f319c1e3f1192fe",
+      "bytes": 15637,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/favicon.svg",
+      "status": 200,
+      "sha256": "1fba7123839363fb9a659021a5d258f82c5e7fa1541be30f9b35f9eb0a7c8070",
+      "bytes": 284,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "ordinary",
+      "path": "/fonts/IBMPlexMono-Regular-Latin1.woff2",
+      "status": 200,
+      "sha256": "e8993d946649b9d01abb1ed06d574b19d8ea3e66b5c3948602db335c44c18e56",
+      "bytes": 17544,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "ordinary",
+      "path": "/fonts/IBMPlexSans-Regular-Latin1.woff2",
+      "status": 200,
+      "sha256": "bdb53f2af84b15e0a742428f5e199dacc3e6fd60776f0aebd9f700e2c97c960f",
+      "bytes": 21300,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "ordinary",
+      "path": "/fonts/IBMPlexSans-SemiBold-Latin1.woff2",
+      "status": 200,
+      "sha256": "8251b7fc61b580c2f52550fa69b3c49fb94fc333815ad301ca6b1f6d15420f85",
+      "bytes": 22736,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "ordinary",
+      "path": "/fonts/OFL-IBM-Plex.txt",
+      "status": 200,
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "bytes": 4456,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "ordinary",
+      "path": "/guides/concrete-bags/",
+      "status": 200,
+      "sha256": "feb42c77be0a8f9399c33078fa5f1c5f70450821551f912a0f26a17cda130b2b",
+      "bytes": 4016,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/guides/flooring-boxes/",
+      "status": 200,
+      "sha256": "1779545740dbdfc2fbcc3ce96918de54e3c1c26a77a3a4340c09566ccdc44ca1",
+      "bytes": 5307,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/guides/gravel-volume/",
+      "status": 200,
+      "sha256": "b1a651b89a96d708ffccd9d006c8066d6569d1c51258b8e347b8aa70919ed11e",
+      "bytes": 4050,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/guides/",
+      "status": 200,
+      "sha256": "2beb4422c254a278d8ad9366c0c4b4c9bfb86506cc6f8b399c56332f33ddf4e0",
+      "bytes": 3662,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/guides/paint-cans/",
+      "status": 200,
+      "sha256": "a0a8cbec4d04466e643d40b5c496f84255a174a9ef921badda107b3249d96bce",
+      "bytes": 3976,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/guides/tile-boxes/",
+      "status": 200,
+      "sha256": "b8501ad6cebfec0ec12c3e030883df0414276838c2d13edf5b79d51bf3a28293",
+      "bytes": 3906,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/how-it-works/",
+      "status": 200,
+      "sha256": "e58e82257f3bfd255e6d21ded79fa71eda5cd2642ed9491b6d9faaff9263da8d",
+      "bytes": 8942,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/",
+      "status": 200,
+      "sha256": "178973d3cfc2fcd01f9a15f79a4d6c4623f93c941bdc71bfb6dc7a168ddfad4a",
+      "bytes": 11205,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/limitations/",
+      "status": 200,
+      "sha256": "af8c9c593dcc04bc5bd6272d9bad0b21771c95d06381c07c79dd697496c7d709",
+      "bytes": 3253,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/privacy/",
+      "status": 200,
+      "sha256": "7b3770a0ab0a8d8e32a0b48a34a07d810c62e0274903d743a67df23927ed3527",
+      "bytes": 3601,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/projects/",
+      "status": 200,
+      "sha256": "bbc8877689313654da7c896a5fac648b5ef15b6a316b84db0fa12c311543e390",
+      "bytes": 11332,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "ordinary",
+      "path": "/robots.txt",
+      "status": 200,
+      "sha256": "e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f",
+      "bytes": 24,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "ordinary",
+      "path": "/sitemap.xml",
+      "status": 200,
+      "sha256": "3a9976f0ed80dc22748bf9809f3dcb7b34c125d8d34fdf70209c0a11b6ccf8aa",
+      "bytes": 111,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/__v84_missing__/",
+      "status": 404,
+      "sha256": "d3665a4d9e6a7b5a17eff23bc8ece87973c74ce7af3cc9d58368a5e7c080d60e",
+      "bytes": 2352,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/_astro/Calculator.astro_astro_type_script_index_0_lang.vFO5owcL.js",
+      "status": 200,
+      "sha256": "354e3b7db60c3fd872b657cbd2c36fdd2fd17089713416248dc060fabca84b27",
+      "bytes": 10063,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/_astro/SiteLayout.ChvY_VZW.css",
+      "status": 200,
+      "sha256": "b37d62378265dd974c23ec8c1e762e1487c46de66dd4ad6ce6860bea3ea51bdf",
+      "bytes": 14013,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/_astro/index.astro_astro_type_script_index_0_lang.Cii1P3Q1.js",
+      "status": 200,
+      "sha256": "d624e05a34277bf99b1c068fb157fdcb559f8275e712278ee4b897cc140d0a4c",
+      "bytes": 12345,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/_astro/projects.DzwbjwAd.js",
+      "status": 200,
+      "sha256": "2f4208baf7da90bc8203b0b6ea89b266fca338d913e1adccc2cfbbea93794453",
+      "bytes": 31192,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/about/",
+      "status": 200,
+      "sha256": "7d0e6e6bc0393ce2d2c913e2a54aae33567378fbe59b2a8c74a9be680ea17e05",
+      "bytes": 3040,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/calculators/brick/",
+      "status": 200,
+      "sha256": "2ec01b0fb334749c452fc5ed68a099d24fc081f4366679bd3781bf6d59f10962",
+      "bytes": 15576,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/calculators/concrete/",
+      "status": 200,
+      "sha256": "412b47ee9ea3a8a32daabfcd91c6adc5cac8bd3e40ef6f8d2ae8f85b309fde66",
+      "bytes": 15466,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/calculators/flooring/",
+      "status": 200,
+      "sha256": "23c5b389dd8e38441aaf3d3c4e2e5fd75de5b200cd19942f6d50caf9ab634d38",
+      "bytes": 15388,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/calculators/gravel/",
+      "status": 200,
+      "sha256": "e0a9f6004150f2b632fedecffb7d38787bda5964ddf194c09ec0ad1beba69569",
+      "bytes": 16378,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/calculators/paint/",
+      "status": 200,
+      "sha256": "5cba3c85682750fe7d4d33c134a9d38131d27130a90e70e9c8c9257218c57256",
+      "bytes": 15129,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/calculators/pavers/",
+      "status": 200,
+      "sha256": "c212072981e29e6dc7bae173ab0717e09982eff66689e6877b1924d9d8f9cbcb",
+      "bytes": 15675,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/calculators/tile/",
+      "status": 200,
+      "sha256": "7310a63c1ba45f40758f6518061d2ea2742da3d3bdc2fdfe2e67cd0103aadd99",
+      "bytes": 15028,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/calculators/wallpaper/",
+      "status": 200,
+      "sha256": "c6c307b1cb685431db4e065a30e6a1552c9cd32c7bff94520f319c1e3f1192fe",
+      "bytes": 15637,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/favicon.svg",
+      "status": 200,
+      "sha256": "1fba7123839363fb9a659021a5d258f82c5e7fa1541be30f9b35f9eb0a7c8070",
+      "bytes": 284,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/fonts/IBMPlexMono-Regular-Latin1.woff2",
+      "status": 200,
+      "sha256": "e8993d946649b9d01abb1ed06d574b19d8ea3e66b5c3948602db335c44c18e56",
+      "bytes": 17544,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/fonts/IBMPlexSans-Regular-Latin1.woff2",
+      "status": 200,
+      "sha256": "bdb53f2af84b15e0a742428f5e199dacc3e6fd60776f0aebd9f700e2c97c960f",
+      "bytes": 21300,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/fonts/IBMPlexSans-SemiBold-Latin1.woff2",
+      "status": 200,
+      "sha256": "8251b7fc61b580c2f52550fa69b3c49fb94fc333815ad301ca6b1f6d15420f85",
+      "bytes": 22736,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/fonts/OFL-IBM-Plex.txt",
+      "status": 200,
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "bytes": 4456,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/guides/concrete-bags/",
+      "status": 200,
+      "sha256": "feb42c77be0a8f9399c33078fa5f1c5f70450821551f912a0f26a17cda130b2b",
+      "bytes": 4016,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/guides/flooring-boxes/",
+      "status": 200,
+      "sha256": "1779545740dbdfc2fbcc3ce96918de54e3c1c26a77a3a4340c09566ccdc44ca1",
+      "bytes": 5307,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/guides/gravel-volume/",
+      "status": 200,
+      "sha256": "b1a651b89a96d708ffccd9d006c8066d6569d1c51258b8e347b8aa70919ed11e",
+      "bytes": 4050,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/guides/",
+      "status": 200,
+      "sha256": "2beb4422c254a278d8ad9366c0c4b4c9bfb86506cc6f8b399c56332f33ddf4e0",
+      "bytes": 3662,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/guides/paint-cans/",
+      "status": 200,
+      "sha256": "a0a8cbec4d04466e643d40b5c496f84255a174a9ef921badda107b3249d96bce",
+      "bytes": 3976,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/guides/tile-boxes/",
+      "status": 200,
+      "sha256": "b8501ad6cebfec0ec12c3e030883df0414276838c2d13edf5b79d51bf3a28293",
+      "bytes": 3906,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/how-it-works/",
+      "status": 200,
+      "sha256": "e58e82257f3bfd255e6d21ded79fa71eda5cd2642ed9491b6d9faaff9263da8d",
+      "bytes": 8942,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/",
+      "status": 200,
+      "sha256": "178973d3cfc2fcd01f9a15f79a4d6c4623f93c941bdc71bfb6dc7a168ddfad4a",
+      "bytes": 11205,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/limitations/",
+      "status": 200,
+      "sha256": "af8c9c593dcc04bc5bd6272d9bad0b21771c95d06381c07c79dd697496c7d709",
+      "bytes": 3253,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/privacy/",
+      "status": 200,
+      "sha256": "7b3770a0ab0a8d8e32a0b48a34a07d810c62e0274903d743a67df23927ed3527",
+      "bytes": 3601,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/projects/",
+      "status": 200,
+      "sha256": "bbc8877689313654da7c896a5fac648b5ef15b6a316b84db0fa12c311543e390",
+      "bytes": 11332,
+      "edgeCache": "HIT",
+      "noindex": true,
+      "rumBeacon": false,
+      "expectedSecurityHeaders": true
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/robots.txt",
+      "status": 200,
+      "sha256": "e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f",
+      "bytes": 24,
+      "edgeCache": "HIT"
+    },
+    {
+      "mode": "cache-busted",
+      "path": "/sitemap.xml",
+      "status": 200,
+      "sha256": "3a9976f0ed80dc22748bf9809f3dcb7b34c125d8d34fdf70209c0a11b6ccf8aa",
+      "bytes": 111,
+      "edgeCache": "HIT"
+    }
+  ]
+}
