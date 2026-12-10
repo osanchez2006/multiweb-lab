@@ -1,0 +1,90 @@
+name: New pilot public browser audit
+on:
+  push:
+    branches: [develop/multiweb-platform]
+    paths:
+      - 'platform/registry.json'
+      - 'platform/preview-matrix.mjs'
+      - '.github/workflows/new-pilots-public.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      has_previews: ${{ steps.plan.outputs.has_previews }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test platform/tests/preview-matrix.test.mjs
+      - id: plan
+        run: node platform/preview-matrix.mjs
+  browser:
+    needs: plan
+    if: needs.plan.outputs.has_previews == 'true'
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PILOT: ${{ matrix.slug }}
+      PREVIEW_URL: ${{ matrix.url }}
+      EXPECTED_SHA: ${{ matrix.sha }}
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        if: matrix.slug == 'data-toolkit' || matrix.slug == 'label-print-kit' || matrix.slug == 'pdf-toolkit' || matrix.slug == 'image-toolkit'
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - name: Check preview identity before browser tests
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const r=await fetch(process.env.PREVIEW_URL+'/release-info.json',{redirect:'error',signal:AbortSignal.timeout(20000)});
+          assert.equal(r.status,200);const m=await r.json();assert.equal(m.product,process.env.PILOT);assert.equal(m.commit,process.env.EXPECTED_SHA);assert.equal(m.stage,'preview');
+          JS
+      - name: Prepare Data fixtures
+        if: matrix.slug == 'data-toolkit'
+        run: |
+          python -m pip install --disable-pip-version-check openpyxl==3.1.5 XlsxWriter==3.2.5 et-xmlfile==2.0.0
+          python tests/fixtures/generate_workbooks.py
+      - name: Prepare Label decoder and PDF checks
+        if: matrix.slug == 'label-print-kit'
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0 zxing-cpp==2.3.0 pypdf==6.1.1
+      - name: Prepare PDF fixtures and independent checks
+        if: matrix.slug == 'pdf-toolkit'
+        run: |
+          python -m pip install --disable-pip-version-check pypdf==6.1.1
+          python tests/generate_pdf_fixtures.py
+      - name: Prepare Image fixtures and independent checks
+        if: matrix.slug == 'image-toolkit'
+        run: |
+          python -m pip install --disable-pip-version-check Pillow==11.3.0
+          python tests/generate_image_fixtures.py
+      - run: npx playwright install --with-deps chromium
+      - name: Run matching remote browser suite
+        run: |
+          case "$PILOT" in
+            data-toolkit) export DATA_TOOLKIT_PREVIEW_URL="$PREVIEW_URL";;
+            label-print-kit) export LABEL_PRINT_PREVIEW_URL="$PREVIEW_URL";;
+            cut-toolkit) export CUT_TOOLKIT_PREVIEW_URL="$PREVIEW_URL";;
+            auto-toolkit) export AUTO_TOOLKIT_PREVIEW_URL="$PREVIEW_URL";;
+            energy-toolkit) export ENERGY_TOOLKIT_PREVIEW_URL="$PREVIEW_URL";;
+            pdf-toolkit) export PDF_TOOLKIT_PREVIEW_URL="$PREVIEW_URL";;
+            image-toolkit) export IMAGE_TOOLKIT_PREVIEW_URL="$PREVIEW_URL";;
+            *) exit 1;;
+          esac
+          npm run test:e2e

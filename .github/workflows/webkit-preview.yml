@@ -1,0 +1,84 @@
+name: WebKit compatibility pilot
+on:
+  push:
+    branches: [develop/multiweb-platform]
+    paths:
+      - '.github/workflows/webkit-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - slug: auto-toolkit
+            sha: 403824c35de740024626ed5e6a235337fd41240f
+            url: https://multiweb-auto-toolkit-preview-403824c.oscarsnzz2006-0ed.workers.dev
+          - slug: energy-toolkit
+            sha: 2cd105288c5f5f9b3f826cfc8839f331fb0d6828
+            url: https://multiweb-energy-toolkit-preview-2cd1052.oscarsnzz2006-0ed.workers.dev
+          - slug: pdf-toolkit
+            sha: d47c053be9b054257dcb727d9ab2288b2a3b8cc8
+            url: https://multiweb-pdf-toolkit-preview-d47c053.oscarsnzz2006-0ed.workers.dev
+          - slug: image-toolkit
+            sha: ad40e9e54712745ea8334844ef86f4541754d8d0
+            url: https://multiweb-image-toolkit-preview-ad40e9e.oscarsnzz2006-0ed.workers.dev
+    env:
+      PILOT: ${{ matrix.slug }}
+      PREVIEW_URL: ${{ matrix.url }}
+      EXPECTED_SHA: ${{ matrix.sha }}
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - uses: actions/setup-python@v5
+        if: matrix.slug == 'pdf-toolkit' || matrix.slug == 'image-toolkit'
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - name: Confirm exact preview identity
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const r=await fetch(process.env.PREVIEW_URL+'/release-info.json',{redirect:'error',signal:AbortSignal.timeout(20000)});
+          assert.equal(r.status,200);const m=await r.json();assert.equal(m.product,process.env.PILOT);assert.equal(m.commit,process.env.EXPECTED_SHA);assert.equal(m.stage,'preview');
+          JS
+      - if: matrix.slug == 'pdf-toolkit'
+        run: |
+          python -m pip install --disable-pip-version-check pypdf==6.1.1
+          python tests/generate_pdf_fixtures.py
+      - if: matrix.slug == 'image-toolkit'
+        run: |
+          python -m pip install --disable-pip-version-check Pillow==11.3.0
+          python tests/generate_image_fixtures.py
+      - run: npx playwright install --with-deps webkit
+      - name: Run existing assertions on WebKit
+        run: |
+          case "$PILOT" in
+            auto-toolkit) export AUTO_TOOLKIT_PREVIEW_URL="$PREVIEW_URL";;
+            energy-toolkit) export ENERGY_TOOLKIT_PREVIEW_URL="$PREVIEW_URL";;
+            pdf-toolkit) export PDF_TOOLKIT_PREVIEW_URL="$PREVIEW_URL";;
+            image-toolkit) export IMAGE_TOOLKIT_PREVIEW_URL="$PREVIEW_URL";;
+            *) exit 1;;
+          esac
+          cat > playwright.webkit.config.ts <<'TS'
+          import { defineConfig, devices } from '@playwright/test';
+          import base from './playwright.config';
+          export default defineConfig({
+            ...base,
+            projects: [
+              { name: 'webkit-desktop', use: { ...devices['Desktop Safari'], browserName: 'webkit' } },
+              { name: 'webkit-mobile-emulated', use: { ...devices['iPhone 13'], browserName: 'webkit' } },
+            ],
+          });
+          TS
+          npx playwright test --config playwright.webkit.config.ts

@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-08",
+  "status": "candidate-not-deployed",
+  "records": [
+    {
+      "slug": "work",
+      "sha": "558770e01bee6599065f46125160b42f5ec5bc42",
+      "artifact": 16195666570,
+      "outerSha256": "18a2ffa43ce3fef9fdda18cf25bb516ccbb001da3a4fdb76812b159cc39f60ec",
+      "innerSha256": "8d4c1570f70aae4e4cdf70e8245f77b892bf5b770c8df493b9d87ba5edc07234",
+      "files": 19,
+      "html": 11,
+      "localReferences": 146
+    },
+    {
+      "slug": "cargo",
+      "sha": "91b2927297b8f7b44b05509da15dcd8c8abbd253",
+      "artifact": 16196665456,
+      "outerSha256": "d045ba6a3465940c90d2b1a0ef712675a2739f6c068add0ac178045031fb0938",
+      "innerSha256": "08d46e738c673d25321f5e1ae2a11ee5ff116fd3e741b548be506e94ddad6380",
+      "files": 15,
+      "html": 8,
+      "localReferences": 76
+    },
+    {
+      "slug": "label",
+      "sha": "de85ea00f8d59cdfe2f6823690cccd99227d8e04",
+      "artifact": 16190206827,
+      "outerSha256": "3345157761f6dd9af3af93c53adc4e20cbd184e11e279b003d490fa5e01ddf19",
+      "innerSha256": "8f4390df84c978ce61aed63903425390d471e3f36b0aa91f282e057497c04657",
+      "files": 13,
+      "html": 7,
+      "localReferences": 50
+    },
+    {
+      "slug": "image",
+      "sha": "0b44928b27f751b65ed5ea5ad18cbae1cfdaedcb",
+      "artifact": 16191159286,
+      "outerSha256": "36b35fcadfb2b722efb9cce94f8c9a3541231bd5860799ed4174e4dcf6f082a7",
+      "innerSha256": "d774f88419face966ad4ad3238d9b025819636e3255e2e7310df0bc900a94988",
+      "files": 11,
+      "html": 6,
+      "localReferences": 39
+    },
+    {
+      "slug": "auto",
+      "sha": "55c6ddcff099762ba0c8ce15879d9b3a023839a8",
+      "artifact": 16190363521,
+      "outerSha256": "6d8065c69ee96e8189a6d2ecf8c091446f27030607fc9d8298581d9d5f308a10",
+      "innerSha256": "1fde39a0adc1a65846df6f95f5dbaaeb58949f1988312081e23bdd838039ebc8",
+      "files": 13,
+      "html": 7,
+      "localReferences": 51
+    },
+    {
+      "slug": "energy",
+      "sha": "61e78d4cb1d12fc30e06accdeb8b18d8f28f2a72",
+      "artifact": 16191912502,
+      "outerSha256": "9f53631c7c90291beb38452cfb8e048c7ca07265955094381a8acdbab6914c4e",
+      "innerSha256": "8e503202b564dab576d9f9ee5a7dae1db5d04cd36be53c4aa7dd4370c44b48eb",
+      "files": 11,
+      "html": 7,
+      "localReferences": 51
+    },
+    {
+      "slug": "data",
+      "sha": "d4d3d914b1c3ab201229a1d8e225f877483b8e5c",
+      "artifact": 16191628788,
+      "outerSha256": "2782a42f9667e2d7e197d2c94644bda5b8c33383059e3c933e238201ad3c2ea6",
+      "innerSha256": "bdc590927436897fdb47fcc031f4ddb8730d257999701ca1690805719b96b4ab",
+      "files": 12,
+      "html": 6,
+      "localReferences": 42
+    },
+    {
+      "slug": "cut",
+      "sha": "7498ee4f0ff9344d6710e318a20c28f27b11c690",
+      "artifact": 16192271937,
+      "outerSha256": "1984133dfc1456b1928e5730d75c701794cccc292662a111a9826c4805bdb8f4",
+      "innerSha256": "c450b20f24e10a72e02b462da40407ec6f37668b76cf256f7d9be416b742c41a",
+      "files": 11,
+      "html": 6,
+      "localReferences": 39
+    }
+  ]
+}

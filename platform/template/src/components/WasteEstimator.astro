@@ -1,0 +1,135 @@
+---
+import { storageKey } from '../config';
+const key = `${storageKey}.waste-estimator`;
+---
+<waste-estimator data-key={key}>
+  <p data-ready-status role="status">Loading calculator…</p>
+  <noscript>Enable JavaScript to calculate, save and export your estimate in this browser.</noscript>
+  <div class="estimate-grid">
+    <form class="panel">
+      <label for="area">Measured area</label>
+      <input id="area" name="area" type="number" min="0.01" max="1000000" step="any" required value="20" />
+      <label for="unit">Area unit</label>
+      <select id="unit" name="unit"><option value="m2">Square metres</option><option value="ft2">Square feet</option></select>
+      <label for="allowance">Allowance (%)</label>
+      <input id="allowance" name="allowance" type="number" min="0" max="100" step="any" required value="10" />
+      <label for="coverage">Coverage per package</label>
+      <input id="coverage" name="coverage" type="number" min="0.01" max="1000000" step="any" required value="2.5" aria-describedby="coverage-help" />
+      <small id="coverage-help">Use the same area unit for both measurements.</small>
+      <button type="submit" disabled>Calculate</button>
+    </form>
+    <section class="panel" aria-labelledby="result-heading">
+      <h2 id="result-heading">Estimate</h2>
+      <p data-result aria-live="polite">Enter your measurements and calculate the package count.</p>
+      <p data-status role="status"></p>
+      <div class="actions">
+        <button type="button" data-csv disabled>Download CSV</button>
+        <button type="button" data-json disabled>Download backup</button>
+        <button type="button" data-print disabled>Print</button>
+      </div>
+      <label for="backup-file">Restore a JSON backup</label>
+      <input id="backup-file" type="file" accept=".json,application/json" disabled />
+    </section>
+  </div>
+</waste-estimator>
+
+<h2>How the estimate works</h2>
+<p>Required area equals measured area × (1 + allowance percentage ÷ 100). Divide the result by the coverage per package and round up to a whole package. For example, 20 m² with a 10% allowance requires 22 m². At 2.5 m² per package, plan to buy 9 packages.</p>
+<p>When changing unit, enter both areas in the new unit. Use the manufacturer’s coverage and allow separately for any installation-specific waste.</p>
+
+<script>
+  import { estimateInput, quantityEstimate, type EstimateInput } from '../lib/quantity';
+  import { convertArea } from '../lib/units';
+  import { backup, csv, download, readBackupFile } from '../lib/transfer';
+  import { loadLocal, saveLocal } from '../lib/storage';
+
+  class WasteEstimator extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      const key = this.dataset.key!;
+      const form = this.querySelector('form')!;
+      const result = this.querySelector<HTMLElement>('[data-result]')!;
+      const status = this.querySelector<HTMLElement>('[data-status]')!;
+      const file = this.querySelector<HTMLInputElement>('#backup-file')!;
+      const area = this.querySelector<HTMLInputElement>('#area')!;
+      const allowance = this.querySelector<HTMLInputElement>('#allowance')!;
+      const coverage = this.querySelector<HTMLInputElement>('#coverage')!;
+      const unit = this.querySelector<HTMLSelectElement>('#unit')!;
+      let active: EstimateInput | undefined;
+      const format = new Intl.NumberFormat(document.documentElement.lang, { maximumFractionDigits: 4 });
+
+      const render = (input: EstimateInput) => {
+        active = input;
+        const { required, packages } = quantityEstimate(input);
+        const unit = input.unit === 'm2' ? 'm²' : 'ft²';
+        result.textContent = `${format.format(packages)} ${packages === 1 ? 'package' : 'packages'} for ${format.format(required)} ${unit} (${format.format(convertArea(required, input.unit, 'm2'))} m² standardised).`;
+      };
+
+      const fill = (input: EstimateInput) => {
+        area.value = String(input.area);
+        allowance.value = String(input.allowance);
+        coverage.value = String(input.coverage);
+        unit.value = input.unit;
+        render(input);
+      };
+
+      const persist = (input: EstimateInput, message: string) => {
+        try {
+          saveLocal(localStorage, key, input);
+          status.textContent = message;
+        } catch {
+          status.textContent = 'This browser could not save the estimate. Download a JSON backup to keep it.';
+        }
+      };
+
+      try {
+        const stored = loadLocal(localStorage, key, estimateInput);
+        if (stored) fill(stored);
+      } catch {
+        status.textContent = 'The saved estimate could not be opened. You can restore a compatible backup or calculate a replacement.';
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        try {
+          const input = estimateInput({ area: area.valueAsNumber, allowance: allowance.valueAsNumber, coverage: coverage.valueAsNumber, unit: unit.value });
+          render(input);
+          persist(input, 'Estimate saved in this browser.');
+        } catch (error) {
+          status.textContent = error instanceof Error ? error.message : 'Check the measurements.';
+        }
+      });
+
+      this.querySelector('[data-json]')!.addEventListener('click', () => {
+        if (active) download('estimate-backup.json', backup(key, active), 'application/json');
+        else status.textContent = 'Calculate an estimate before downloading.';
+      });
+      this.querySelector('[data-csv]')!.addEventListener('click', () => {
+        if (!active) {
+          status.textContent = 'Calculate an estimate before downloading.';
+          return;
+        }
+        const { required, packages } = quantityEstimate(active);
+        download('estimate.csv', csv([['Area', 'Unit', 'Allowance (%)', 'Coverage per package', 'Required area', 'Packages'],
+          [active.area, active.unit, active.allowance, active.coverage, required, packages]]), 'text/csv;charset=utf-8');
+      });
+      this.querySelector('[data-print]')!.addEventListener('click', () => window.print());
+      file.addEventListener('change', async () => {
+        if (!file.files?.[0]) return;
+        try {
+          const input = await readBackupFile(file.files[0], key, estimateInput);
+          fill(input);
+          persist(input, 'Backup restored and saved in this browser.');
+        } catch (error) {
+          status.textContent = error instanceof Error ? error.message : 'This backup could not be opened.';
+        } finally {
+          file.value = '';
+        }
+      });
+      this.dataset.ready = 'true';
+      this.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button[disabled], input[type=file][disabled]').forEach(control => control.disabled = false);
+      this.querySelector<HTMLElement>('[data-ready-status]')!.textContent = 'Calculator ready.';
+    }
+  }
+  customElements.define('waste-estimator', WasteEstimator);
+</script>

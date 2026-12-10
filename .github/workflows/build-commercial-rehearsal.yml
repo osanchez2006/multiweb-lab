@@ -1,0 +1,82 @@
+name: Build commercial release rehearsal (no deployment)
+on:
+  push:
+    branches: [develop/multiweb-platform]
+    paths:
+      - '.github/workflows/build-commercial-rehearsal.yml'
+      - 'platform/audit-build-commercial.mjs'
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      ADSENSE_ENABLED: 'false'
+      ADSENSE_VERIFY_SELLER: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: platform-source
+      - uses: actions/checkout@v4
+        with:
+          ref: '2a4e8db7fb902ab0d1af046bd4e84a34481484a0'
+          path: build-source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+        working-directory: build-source
+      - name: Default preview build
+        working-directory: build-source
+        run: |
+          npm run build
+          node ../platform-source/platform/audit-build-commercial.mjs preview
+      - name: Simulate authorized production locally with reserved test data, no ads
+        working-directory: build-source
+        env:
+          WORKERS_CI_BRANCH: main
+          SITE_INDEXABLE: 'true'
+          SITE_CONTENT_REVIEWED: 'true'
+          SITE_URL: https://build-release.test
+          SITE_PUBLISH_ORIGIN: https://build-release.test
+          SITE_OWNER: Example test operator
+          SITE_CONTACT_EMAIL: team@build-release.test
+        run: |
+          rm -rf dist
+          npm run build
+          node ../platform-source/platform/audit-build-commercial.mjs commercial
+          rm -rf dist
+          ADSENSE_VERIFY_SELLER=true ADSENSE_PUBLISHER=ca-pub-0000000000000000 ADSENSE_ALLOWED_ORIGIN=https://build-release.test npm run build
+          node ../platform-source/platform/audit-build-commercial.mjs seller
+          rm -rf dist
+      - name: Missing operator rejects the commercial build
+        working-directory: build-source
+        env:
+          WORKERS_CI_BRANCH: main
+          SITE_INDEXABLE: 'true'
+          SITE_CONTENT_REVIEWED: 'true'
+          SITE_URL: https://build-release.test
+          SITE_PUBLISH_ORIGIN: https://build-release.test
+          SITE_CONTACT_EMAIL: team@build-release.test
+        run: |
+          if npm run build; then echo 'ERROR: incomplete production accepted'; exit 1; fi
+          rm -rf dist
+  domain-rdap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read registration status from .com registry, not availability guarantee
+        run: |
+          python - <<'PY'
+          import urllib.request, urllib.error
+          for name in ['buildmaterialkit.com','roommaterialkit.com','materialprojectkit.com','renovationmaterialkit.com']:
+              try:
+                  with urllib.request.urlopen('https://rdap.verisign.com/com/v1/domain/'+name, timeout=15) as response:
+                      print(name, response.status, 'registration object returned; no purchase', flush=True)
+              except urllib.error.HTTPError as error:
+                  print(name, error.code, 'no registration object found; not definitive availability' if error.code==404 else 'inconclusive', flush=True)
+              except Exception as error:
+                  print(name, type(error).__name__, 'inconclusive', flush=True)
+          PY

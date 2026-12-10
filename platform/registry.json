@@ -1,0 +1,366 @@
+{
+  "asOf": "2026-12-08",
+  "products": [
+    {
+      "slug": "build-toolkit",
+      "name": "Build Prep Kit",
+      "targetVersion": "V4",
+      "branch": "develop/build-toolkit",
+      "delivery": {
+        "version": "V4",
+        "commit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/1",
+        "preview": "https://faca01a9-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
+        "domain": null,
+        "previewCommit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0"
+      },
+      "lastKnownReference": {
+        "version": "V3.1",
+        "commit": "ec30bae2e96f5c2a23986cf766235e8898e0e8f4",
+        "preview": "https://ef392095-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
+        "source": "Encargo de la fase, como punto de partida histórico"
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-06",
+          "summary": "CI correcto de 2a4e8db, incluye guardas de publicación y prueba de origen real; 64/64 Chromium sobre la preview histórica en la ejecución 47685831820.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47685787907"
+        },
+        "deployment": {
+          "date": "2026-12-07",
+          "summary": "Revisión repetida en la URL fija registrada por Cloudflare para 2a4e8db. 14 rutas HTTP, portada y calculadora de suelos en escritorio y móvil. La suite pública existente de 64 Chromium corresponde a esta misma URL.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/PREVIEW-VERIFICATION-2026-12-07.md"
+        },
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Ensayo comercial previo superado; preservar preview noindex",
+        "Validación externa",
+        "Posponer dominio, identidad y lanzamiento hasta cartera preparada"
+      ]
+    },
+    {
+      "slug": "work-toolkit",
+      "name": "Work Toolkit",
+      "targetVersion": "V1",
+      "branch": "develop/work-toolkit",
+      "delivery": {
+        "version": "V1 estabilizada",
+        "commit": "e2d8dea7cd5abb2f3d175172e244d9d16a75b8b7",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/4",
+        "preview": "https://multiweb-work-toolkit-preview-e2d8dea.oscarsnzz2006-0ed.workers.dev/",
+        "previewCommit": "e2d8dea7cd5abb2f3d175172e244d9d16a75b8b7",
+        "domain": null
+      },
+      "lastKnownReference": {
+        "version": "V1 original",
+        "commit": "b8aed7dfa0ebcda0d7505508bb8467e024e1f1e1",
+        "preview": null,
+        "source": "https://github.com/osanchez2006/multiweb-lab/pull/4"
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-06",
+          "summary": "CI correcto del nuevo commit e2d8dea: comprobación de tipos, unitarias (incluye cuatro casos de autorización), E2E, compilación, npm audit y dry-run. V1 anterior: 34 unitarias y 10 Chromium reportadas; nuevos casos de recuperación e indexación.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47677408806"
+        },
+        "deployment": {
+          "date": "2026-12-07",
+          "summary": "Worker aislado en Cloudflare, versión 8556618c con el 100 % del tráfico. 10 rutas HTTP, 18 archivos públicos iguales al artefacto de CI y 12/12 Chromium nuevos. La preview histórica ebd9771 respondió HTTP 200 con noindex.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/PREVIEW-VERIFICATION-2026-12-07.md",
+          "cloudflareVersion": "8556618c"
+        },
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Evaluar con usuarios",
+        "Posponer dominio, identidad y lanzamiento hasta aprobación"
+      ]
+    },
+    {
+      "slug": "cargo-toolkit",
+      "name": "Cargo Toolkit",
+      "targetVersion": "V1.1",
+      "branch": "develop/cargo-toolkit",
+      "delivery": {
+        "version": "V1.1",
+        "commit": "26ba31f91c70df59b1161aa5c3b33e4a5f7f3fdf",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/3",
+        "preview": "https://multiweb-cargo-toolkit-preview-2de8854.oscarsnzz2006-0ed.workers.dev/",
+        "previewCommit": "2de8854ad662cf1a8019e216ee77677ede4a1817",
+        "domain": null
+      },
+      "lastKnownReference": {
+        "version": "V1",
+        "commit": "7103f35200945f3af258b36161d01f4aa51ce7b3",
+        "preview": null,
+        "source": "https://github.com/osanchez2006/multiweb-lab/pull/3"
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-06",
+          "summary": "CI correcto del nuevo commit de pruebas; conserva V1.1 con múltiples envíos y Web Locks. Se corrige el test que leía dist/_headers en una ejecución remota sin build local.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47680772100"
+        },
+        "deployment": {
+          "date": "2026-12-07",
+          "summary": "Worker aislado en Cloudflare, versión d03493a5 con el 100 % del tráfico. 14/14 archivos públicos iguales al ZIP archivado de 2de8854 y 7 rutas HTTP verificadas. 26ba31f cambia únicamente el test remoto. La suite pública existente de 32 Chromium corresponde a esta misma URL.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/PREVIEW-VERIFICATION-2026-12-07.md",
+          "cloudflareVersion": "d03493a5"
+        },
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Evaluar con usuarios",
+        "Posponer dominio, identidad y lanzamiento hasta aprobación"
+      ]
+    },
+    {
+      "slug": "data-toolkit",
+      "name": "Data Toolkit",
+      "targetVersion": "V1",
+      "branch": "develop/data-toolkit",
+      "delivery": {
+        "version": "V0.6 candidate",
+        "commit": "e94f8af6a16c03ea33a91166c6bc9d4b80351548",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/5",
+        "preview": "https://multiweb-data-toolkit-preview-e94f8af.oscarsnzz2006-0ed.workers.dev/",
+        "previewCommit": "e94f8af6a16c03ea33a91166c6bc9d4b80351548",
+        "domain": null
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-07",
+          "summary": "V0.6: 29 unitarias y 32 Chromium en CI, 6 HTML, tipos, compilación, npm audit y dry-run. CSV y XLSX de valores con archivos sintéticos de dos bibliotecas. Identidad de entrega y prueba de carga lenta incluidas.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47814228355"
+        },
+        "deployment": {
+          "date": "2026-12-07",
+          "summary": "Worker aislado en Cloudflare, versión 7212b720 con el 100 % del tráfico. 5 rutas, manifiesto del SHA exacto, 11/11 archivos iguales al paquete y 32/32 Chromium públicos. Los controles esperan a que se registren los eventos de la herramienta.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/PREVIEW-VERIFICATION-2026-12-07.md",
+          "cloudflareVersion": "7212b720"
+        },
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Evaluar memoria y usabilidad en dispositivos físicos con datos sintéticos",
+        "Validación externa y revisión comercial antes de denominar V1"
+      ]
+    },
+    {
+      "slug": "label-print-kit",
+      "name": "Label Print Kit",
+      "targetVersion": "V1",
+      "branch": "develop/label-print-kit",
+      "delivery": {
+        "version": "V0.3 candidate",
+        "commit": "bdaf34b4a104d72f59500afc52a18dc1c98230e3",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/6",
+        "preview": "https://multiweb-label-print-kit-preview-bdaf34b.oscarsnzz2006-0ed.workers.dev/",
+        "previewCommit": "bdaf34b4a104d72f59500afc52a18dc1c98230e3",
+        "domain": null
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-07",
+          "summary": "V0.3: 18 unitarias y 24 Chromium en CI, 7 HTML, tipos, compilación, npm audit y dry-run. Pruebas independientes de PDF y códigos, importación local y dos regresiones de carga lenta.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47814229093"
+        },
+        "deployment": {
+          "date": "2026-12-07",
+          "summary": "Worker aislado en Cloudflare, versión 61cee126 con el 100 % del tráfico. 6 rutas, manifiesto del SHA exacto, 12/12 archivos iguales al paquete y 24/24 Chromium públicos. Seis lecturas ZXing y dos PDF A4 validados digitalmente.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/PREVIEW-VERIFICATION-2026-12-07.md",
+          "cloudflareVersion": "61cee126"
+        },
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Probar calibración e impresión en papel y lectura con un escáner físico",
+        "Revisar el singular del mensaje de una hoja",
+        "Evaluar compatibilidad de stock y utilidad con usuarios externos",
+        "Revisión comercial antes de V1"
+      ]
+    },
+    {
+      "slug": "cut-toolkit",
+      "name": "Cut Toolkit",
+      "targetVersion": "V1",
+      "branch": "develop/cut-toolkit",
+      "delivery": {
+        "version": "V0.1 candidate",
+        "commit": "9b41069e7816554514d7a587864e9f5c93641eaf",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/7",
+        "preview": "https://multiweb-cut-toolkit-preview-9b41069.oscarsnzz2006-0ed.workers.dev/",
+        "previewCommit": "9b41069e7816554514d7a587864e9f5c93641eaf",
+        "domain": null
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-07",
+          "summary": "V0.1: 17 unitarias y 12 Chromium en CI, 6 HTML, tipos, compilación, npm audit y dry-run. Conservación de material, 40 instancias comparadas con enumeración independiente, stock finito y regresión de carga lenta.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/47814228493"
+        },
+        "deployment": {
+          "date": "2026-12-07",
+          "summary": "Worker aislado en Cloudflare, versión 91e9ada6 con el 100 % del tráfico. 5 rutas, manifiesto del SHA exacto, 10/10 archivos iguales al paquete y 12/12 Chromium públicos. Flujo completo, resultado parcial, prueba para stock idéntico y exportaciones verificados.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/PREVIEW-VERIFICATION-2026-12-07.md",
+          "cloudflareVersion": "91e9ada6"
+        },
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Contrastar estimaciones con ejemplos reales de talleres",
+        "Evaluar mejoras de entrada y persistencia sin afirmar óptimo mixto",
+        "Validación externa y revisión comercial antes de V1"
+      ]
+    },
+    {
+      "slug": "auto-toolkit",
+      "name": "Auto Toolkit",
+      "targetVersion": "V1",
+      "branch": "develop/auto-toolkit",
+      "delivery": {
+        "version": "V0.3 candidate",
+        "commit": "403824c35de740024626ed5e6a235337fd41240f",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/8",
+        "preview": "https://multiweb-auto-toolkit-preview-403824c.oscarsnzz2006-0ed.workers.dev/",
+        "previewCommit": "403824c35de740024626ed5e6a235337fd41240f",
+        "domain": null
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-08",
+          "summary": "23 unitarias y 18 Chromium en CI, tipos, compilación, auditoría de dependencias y Wrangler dry-run. Comparación de vehículos, equivalencia de unidades, sensibilidad, presupuesto de viaje y exportación. Importes sin saltos de línea y tablas desplazables con teclado a 320 px.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/48099278269"
+        },
+        "deployment": {
+          "date": "2026-12-08",
+          "summary": "6 rutas HTTP verificadas, release-info del SHA exacto y 12/12 archivos públicos idénticos al ZIP. 18/18 Chromium HTTPS. Revisión visual a 1440 y 320 px.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V61-PREVIEW-VERIFICATION-2026-12-08.md",
+          "cloudflareVersion": "256de35b"
+        },
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Validar unidades, supuestos y legibilidad con conductores y dispositivos físicos.",
+        "Validación externa antes de decidir identidad y lanzamiento comercial"
+      ]
+    },
+    {
+      "slug": "energy-toolkit",
+      "name": "Energy Toolkit",
+      "targetVersion": "V1",
+      "branch": "develop/energy-toolkit",
+      "delivery": {
+        "version": "V0.2.1 candidate",
+        "commit": "2cd105288c5f5f9b3f826cfc8839f331fb0d6828",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/9",
+        "preview": "https://multiweb-energy-toolkit-preview-2cd1052.oscarsnzz2006-0ed.workers.dev/",
+        "previewCommit": "2cd105288c5f5f9b3f826cfc8839f331fb0d6828",
+        "domain": null
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-08",
+          "summary": "14 unitarias y 16 Chromium en CI, tipos, compilación, auditoría de dependencias y Wrangler dry-run. Editor de aparatos, costes, bandas, cuotas, conservación del consumo y exportación. Importes sin saltos de línea en tablas a 320 px.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/48099278008"
+        },
+        "deployment": {
+          "date": "2026-12-08",
+          "summary": "6 rutas HTTP verificadas, release-info del SHA exacto y 10/10 archivos públicos idénticos al ZIP. 16/16 Chromium HTTPS. Revisión visual a 1440 y 320 px.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V61-PREVIEW-VERIFICATION-2026-12-08.md",
+          "cloudflareVersion": "62083f2f"
+        },
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Contrastar casos de tarifas sintéticas realistas y distinguir gasto estimado de facturación.",
+        "Validación externa antes de decidir identidad y lanzamiento comercial"
+      ]
+    },
+    {
+      "slug": "pdf-toolkit",
+      "name": "PDF Toolkit",
+      "targetVersion": "V1",
+      "branch": "develop/pdf-toolkit",
+      "delivery": {
+        "version": "V0.3 candidate",
+        "commit": "d47c053be9b054257dcb727d9ab2288b2a3b8cc8",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/10",
+        "preview": "https://multiweb-pdf-toolkit-preview-d47c053.oscarsnzz2006-0ed.workers.dev/",
+        "previewCommit": "d47c053be9b054257dcb727d9ab2288b2a3b8cc8",
+        "domain": null
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-08",
+          "summary": "10 unitarias y 16 Chromium en CI, tipos, compilación, auditoría de dependencias y Wrangler dry-run. Selector nativo en Playwright. Orden, dimensiones, rotaciones, texto y SHA-256 verificados con salidas públicas de prueba.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/48098784498"
+        },
+        "deployment": {
+          "date": "2026-12-08",
+          "summary": "5 rutas HTTP verificadas, release-info del SHA exacto y 10/10 archivos públicos idénticos al ZIP. 16/16 Chromium HTTPS. Revisión visual a 1440 y 320 px.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V61-PREVIEW-VERIFICATION-2026-12-08.md",
+          "cloudflareVersion": "a8e00139"
+        },
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Ampliar la muestra de PDFs estáticos de distintos productores y medir memoria en móviles físicos.",
+        "Validación externa antes de decidir identidad y lanzamiento comercial"
+      ]
+    },
+    {
+      "slug": "image-toolkit",
+      "name": "Image Toolkit",
+      "targetVersion": "V1",
+      "branch": "develop/image-toolkit",
+      "delivery": {
+        "version": "V0.2 candidate",
+        "commit": "ad40e9e54712745ea8334844ef86f4541754d8d0",
+        "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/11",
+        "preview": "https://multiweb-image-toolkit-preview-ad40e9e.oscarsnzz2006-0ed.workers.dev/",
+        "previewCommit": "ad40e9e54712745ea8334844ef86f4541754d8d0",
+        "domain": null
+      },
+      "evidence": {
+        "technical": {
+          "date": "2026-12-08",
+          "summary": "9 unitarias y 14 Chromium en CI, tipos, compilación, auditoría de dependencias y Wrangler dry-run. Selector nativo en Playwright. Miniaturas y ZIP con PNG, JPEG y WebP, orientación, alfa, dimensiones, límites y resultados parciales verificados.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/48098788469"
+        },
+        "deployment": {
+          "date": "2026-12-08",
+          "summary": "5 rutas HTTP verificadas, release-info del SHA exacto y 10/10 archivos públicos idénticos al ZIP. 14/14 Chromium HTTPS. Revisión visual a 1440 y 320 px.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V61-PREVIEW-VERIFICATION-2026-12-08.md",
+          "cloudflareVersion": "8a89848d"
+        },
+        "users": null,
+        "monetization": null,
+        "profit": null
+      },
+      "next": [
+        "Medir memoria y rendimiento en móviles físicos y comprobar perfiles con más tamaños y codificadores.",
+        "Validación externa antes de decidir identidad y lanzamiento comercial"
+      ]
+    }
+  ]
+}
