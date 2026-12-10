@@ -63,5 +63,22 @@
     "initialSessionsPerProduct": 5,
     "minimumUnaided": 4,
     "criticalIssues": 0
+  },
+  "historicalBuildPilot": {
+    "url": "https://faca01a9-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
+    "commit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0",
+    "candidateComparison": "b66b71f5cfb46064b53212b4ed327c9445b87aeb",
+    "run": 48560710313,
+    "artifact": 16412591718,
+    "artifactSha256": "2586cb1a428eab2753a13303b10a10777c77313ee5fd747415b7bb39a5ef977e",
+    "matchingPublicFiles": 25,
+    "comparedPublicFiles": 25,
+    "routes": 14,
+    "noindex": true,
+    "missingStatus": 404,
+    "adsStatus": 404,
+    "missingBodyMatches": false,
+    "fullyEquivalent": false,
+    "eligibleForHistoricalPilot": true
   }
 }
