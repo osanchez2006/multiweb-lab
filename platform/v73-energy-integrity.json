@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-10",
+  "status": "candidate-not-deployed",
+  "records": [
+    {
+      "slug": "energy",
+      "sha": "9514483a368e43063df7fdb2893001bd6cd8b054",
+      "artifact": 16399041868,
+      "outerSha256": "45091ac2c9139f7e7db01a20bf1ed1d1ee4df3ac9161204d24520626e4ee767d",
+      "innerSha256": "55170d66aef58c56bf0d2674b28cf4238b14ce754a2a1593435c213a65892127",
+      "files": 12,
+      "html": 7,
+      "localReferences": 60,
+      "route": "/tools/appliance-budget/",
+      "run": 48531191737,
+      "unit": 14,
+      "browser": 20
+    }
+  ]
+}
