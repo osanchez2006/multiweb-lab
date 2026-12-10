@@ -1,0 +1,71 @@
+name: V84 Build Prep Kit live verification
+on:
+  push:
+    branches: [develop/multiweb-platform]
+    paths: ['.github/workflows/v84-build-live-verification.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SITE_INDEXABLE: 'false'
+      ADSENSE_ENABLED: 'false'
+      ADSENSE_VERIFY_SELLER: 'false'
+      ASTRO_TELEMETRY_DISABLED: '1'
+      WORKERS_CI_BRANCH: develop/build-toolkit
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '365d08746d86ae432f109f6533b0d495d7969ec8'
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build
+      - name: Compare reproducible beta build to public HTTP and verify guards
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, urllib.request, urllib.error, json, re, subprocess
+          origin='https://buildprepkit.com'
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          client=urllib.request.build_opener(NoRedirect)
+          def fetch(url):
+              try:
+                  r=client.open(urllib.request.Request(url,headers={'Accept-Encoding':'identity','User-Agent':'Multiweb-Independent-Release-Check/1.0'}),timeout=15)
+              except urllib.error.HTTPError as e: r=e
+              with r: return r.status,r.headers,r.read()
+          checks=[]; errors=[]
+          def check(cond,msg):
+              if not cond: errors.append(msg)
+          for f in sorted(pathlib.Path('dist').rglob('*')):
+              if not f.is_file() or f.name=='_headers': continue
+              n=f.relative_to('dist').as_posix()
+              p='/__v84_missing__/' if n=='404.html' else '/'+n[:-10] if n.endswith('index.html') else '/'+n
+              status,h,body=fetch(origin+p)
+              match=hashlib.sha256(body).digest()==hashlib.sha256(f.read_bytes()).digest()
+              checks.append({'path':p,'status':status,'sha256_match':match})
+              check(status==(404 if n=='404.html' else 200),p+' unexpected HTTP')
+              check(match,p+' differs from independent build')
+              if n.endswith('.html'):
+                  check('noindex' in h.get('X-Robots-Tag','').lower(),p+' header noindex missing')
+                  check(re.search(rb'<meta[^>]+name=["\']robots["\'][^>]+content=["\'][^"\']*noindex',body,re.I) is not None,p+' meta noindex missing')
+                  check(not re.search(rb'<link[^>]+rel=["\']canonical',body,re.I),p+' commercial canonical present')
+                  for header,value in [('X-Content-Type-Options','nosniff'),('X-Frame-Options','DENY'),('Referrer-Policy','strict-origin-when-cross-origin'),('Permissions-Policy','camera=()'),('Content-Security-Policy-Report-Only',"default-src 'self'")]:
+                      check(value in h.get(header,''),p+' missing '+header)
+                  check(not re.search(rb'<script[^>]+src=["\'][^"\']*googlesyndication',body,re.I),p+' advertising script')
+              if n=='sitemap.xml': check(b'<loc>' not in body,'sitemap not empty')
+              if n=='robots.txt': check(b'Sitemap:' not in body,'commercial sitemap declared')
+          for path in ['/ads.txt','/contact/','/legal/']:
+              s,_,_=fetch(origin+path); checks.append({'path':path,'status':s}); check(s==404,path+' unexpected status')
+          route='/calculators/flooring/?source=v84&ref=qa'
+          for prefix in ['http://buildprepkit.com','http://www.buildprepkit.com','https://www.buildprepkit.com']:
+              s,h,_=fetch(prefix+route); check(s==301 and h.get('Location')==origin+route,'redirect '+prefix)
+          mx=subprocess.run(['dig','+short','MX','buildprepkit.com'],capture_output=True,text=True,check=True).stdout.splitlines()
+          spf=subprocess.run(['dig','+short','TXT','buildprepkit.com'],capture_output=True,text=True,check=True).stdout.splitlines()
+          print(json.dumps({'source_sha':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'resources_compared':sum('sha256_match' in row for row in checks),'matching_hashes':sum(row.get('sha256_match',False) for row in checks),'checks':checks,'mx_cloudflare':any('mx.cloudflare.net' in row.lower() for row in mx),'spf_cloudflare':any('_spf.mx.cloudflare.net' in row.lower() for row in spf),'errors':errors},indent=2))
+          assert not errors,errors
+          PY
