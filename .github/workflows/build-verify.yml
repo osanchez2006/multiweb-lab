@@ -28,3 +28,19 @@ jobs:
       - run: npm run test:e2e
       - run: npm audit
       - run: npx wrangler deploy --dry-run
+
+      - name: Verify gated contact and legal pages with synthetic data only
+        env:
+          SITE_PUBLIC_DOMAIN_BUILD: 'true'
+          SITE_CONTACT_VERIFIED: 'true'
+          SITE_CONTACT_EMAIL: contact@buildprepkit.com
+          SITE_LEGAL_APPROVED: 'true'
+          SITE_OWNER: Synthetic test operator
+          SITE_OPERATOR_ADDRESS: Synthetic test address
+          SITE_OPERATOR_TAX_ID: Synthetic test identifier
+          SITE_PRIVACY_DETAILS: Synthetic test privacy disclosure
+          SITE_INDEXABLE: 'false'
+        run: |
+          npm run build
+          node --input-type=module -e "import assert from 'node:assert/strict'; import {readFileSync as read} from 'node:fs'; const contact=read('dist/contact/index.html','utf8'), legal=read('dist/legal/index.html','utf8'), privacy=read('dist/privacy/index.html','utf8'), headers=read('dist/_headers','utf8'); assert.match(contact,/mailto:contact@buildprepkit.com/); assert.match(legal,/Synthetic test operator/); assert.match(privacy,/Synthetic test privacy disclosure/); assert.match(headers,/X-Robots-Tag: noindex/); assert.doesNotMatch(read('dist/sitemap.xml','utf8'),/<loc>/); console.log('Synthetic contact, legal and privacy render; noindex retained');"
+          rm -rf dist

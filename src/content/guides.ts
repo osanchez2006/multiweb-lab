@@ -88,7 +88,7 @@ export const guides = [
       ],
       [
         "Check how the gravel is sold",
-        "If the supplier sells 20 L bags, divide 396 L by 20 and round up: 20 bags. If sold by weight, ask the supplier for bulk density for the exact material and condition rather than assuming every gravel weighs the same."
+        "If the supplier sells 20 L bags, divide 396 L by 20 and round up: 20 bags. If sold by weight, ask the supplier for bulk density for the exact material and condition rather than assuming every gravel weighs the same. In the calculator, select loose gravel by volume for a volume estimate, or enter bulk density and bag weight when comparing bags sold by weight."
       ],
       [
         "Compare total delivery cost",
