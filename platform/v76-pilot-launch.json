@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-10",
+  "stage": "pilot-preparation",
+  "pilotProducts": [
+    {
+      "slug": "build",
+      "sha": "b66b71f5cfb46064b53212b4ed327c9445b87aeb",
+      "artifact": 16407846029,
+      "outerSha256": "f55d4c78c1195f7b21e9f15b7b7d1bac6c7f78f26bb7cdb15ac95edd2245d9a5",
+      "innerSha256": "624a564ab61f9a3a528dd622ceaff70eaa62aad714950a37fd9c1c6ed0d36d9e",
+      "files": 27,
+      "html": 15,
+      "localReferences": 223,
+      "run": 48547562329,
+      "unit": 49,
+      "browser": 64,
+      "worker": "multiweb-build-toolkit-preview-b66b71f",
+      "verifiedBetaUrl": null,
+      "status": "candidate-not-deployed",
+      "sessionsCompleted": 0
+    },
+    {
+      "slug": "data",
+      "sha": "545f1f95453b59101046655d123b6ca99704e742",
+      "artifact": 16406735747,
+      "outerSha256": "fcc7ff9280939b3d5fbb2def5f633d259f0475007c56602331fb75b7b7e68a87",
+      "innerSha256": "3040f8580d843062e3122c345e5fa08b9d06d836c25bcff0f10f6e2735ca72db",
+      "files": 13,
+      "html": 6,
+      "localReferences": 48,
+      "run": 48547691596,
+      "unit": 31,
+      "browser": 42,
+      "worker": "multiweb-data-toolkit-preview-545f1f9",
+      "verifiedBetaUrl": null,
+      "status": "candidate-not-deployed",
+      "sessionsCompleted": 0
+    },
+    {
+      "slug": "cut",
+      "sha": "a1a1a0c2f19b13a5ec9925d9be37d9a943ca585f",
+      "artifact": 16407255580,
+      "outerSha256": "23eb8523bd6b53274edbb4ce00864955f51e2f56ce6ce7df91f022af19bcd33b",
+      "innerSha256": "ff2dce39d6f37f72f565ce8fddb633ab8d866ee1feb0b34d84cc2587d7e140ca",
+      "files": 12,
+      "html": 6,
+      "localReferences": 46,
+      "run": 48547742002,
+      "unit": 20,
+      "browser": 20,
+      "worker": "multiweb-cut-toolkit-preview-a1a1a0c",
+      "verifiedBetaUrl": null,
+      "status": "candidate-not-deployed",
+      "sessionsCompleted": 0
+    }
+  ],
+  "realSessions": 0,
+  "verifiedNewBetaUrls": 0,
+  "spendAuthorized": false,
+  "indexingAuthorized": false,
+  "adsAuthorized": false,
+  "criteria": {
+    "initialSessionsPerProduct": 5,
+    "minimumUnaided": 4,
+    "criticalIssues": 0
+  }
+}
