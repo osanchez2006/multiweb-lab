@@ -1,0 +1,35 @@
+name: V85 Build Prep Kit public status
+on:
+  push:
+    branches: [develop/multiweb-platform]
+    paths: ['.github/workflows/v85-build-public-status.yml']
+permissions:
+  contents: read
+jobs:
+  public-status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read-only public checks, never log page contents
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, json, re
+          origin='https://buildprepkit.com'
+          paths=['/','/calculators/flooring/','/guides/','/privacy/','/contact/','/legal/','/sitemap.xml','/robots.txt','/ads.txt']
+          rows=[]
+          for path in paths:
+              try:
+                  try:
+                      r=urllib.request.urlopen(urllib.request.Request(origin+path,headers={'Accept-Encoding':'identity','User-Agent':'Multiweb-Public-Status/1.0','Cache-Control':'no-cache'}),timeout=12)
+                  except urllib.error.HTTPError as e: r=e
+                  with r:
+                      body=r.read()
+                      row={'path':path,'http':r.status,'noindex_header':'noindex' in r.headers.get('X-Robots-Tag','').lower(),'noindex_html':bool(re.search(rb'<meta[^>]+name=["\']robots["\'][^>]+content=["\'][^"\']*noindex',body,re.I)),'rum_beacon':b'static.cloudflareinsights.com/beacon' in body,'ads_script':bool(re.search(rb'<script[^>]+src=["\'][^"\']*googlesyndication',body,re.I))}
+                      if path=='/contact/': row['public_alias_present']=b'contact@buildprepkit.com' in body
+                      if path=='/sitemap.xml': row['urls']=len(re.findall(rb'<loc>',body))
+                      if path=='/robots.txt': row['sitemap_declared']=b'Sitemap:' in body
+                      rows.append(row)
+              except Exception as e:
+                  rows.append({'path':path,'error_type':type(e).__name__})
+          print(json.dumps(rows,indent=2))
+          PY
