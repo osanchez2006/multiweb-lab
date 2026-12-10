@@ -3,7 +3,7 @@
   "products": [
     {
       "slug": "build-toolkit",
-      "name": "Build Toolkit",
+      "name": "Build Prep Kit",
       "targetVersion": "V4",
       "branch": "develop/build-toolkit",
       "delivery": {

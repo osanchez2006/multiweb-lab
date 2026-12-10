@@ -63,7 +63,7 @@ test('scaffolds a version-locked independent app without replacing existing file
 
 test('reports pending financial data separately from test or release evidence', () => {
   const report = execFileSync(process.execPath, ['platform/report.mjs'], { encoding: 'utf8' });
-  assert.match(report, /Build Toolkit[\s\S]*Pruebas[\s\S]*pendiente de evidencia/);
+  assert.match(report, /Build Prep Kit[\s\S]*Pruebas[\s\S]*pendiente de evidencia/);
   const finance = execFileSync(process.execPath, ['platform/economics.mjs', 'platform/month.example.json'], { encoding: 'utf8' });
   assert.match(finance, /Datos observados/);
   assert.match(finance, /RPM sin datos · beneficio sin datos/);
