@@ -38,7 +38,7 @@ const fullTitle = title === product.name ? title : `${title} | ${product.name}`;
   <body>
     <a class="skip" href="#content">Skip to content</a>
     <header>
-      <a class="brand" href="/">{product.name}</a>
+      <a class="brand" href="/"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="8" fill="#534673"/><path d="M7 10h24v18H7z" fill="#eee7f5"/><path d="M10 25l7-9 5 5 4-5 3 9z" fill="#8a7aad"/><circle cx="25" cy="14" r="2" fill="#cfaa71"/><path d="M15 7v24M7 19h24" stroke="#534673" stroke-width="1" stroke-dasharray="2 2"/></svg><span>{product.name}</span></a>
       <nav aria-label="Main"><a href="/tools/">Tools</a><a href="/guide/">Guide</a><a href="/privacy/">Privacy</a></nav>
     </header>
     <main id="content">
@@ -47,6 +47,6 @@ const fullTitle = title === product.name ? title : `${title} | ${product.name}`;
       </ol></nav>}
       <slot />
     </main>
-    <footer><a href="/privacy/">Privacy</a>{Astro.site && product.contactEmail && <a href={`mailto:${product.contactEmail}`}>Contact</a>}</footer>
+    <footer><span>Image Toolkit · Local image preparation</span><a href="/privacy/">Privacy</a>{Astro.site && product.contactEmail && <a href={`mailto:${product.contactEmail}`}>Contact</a>}</footer>
   </body>
 </html>
