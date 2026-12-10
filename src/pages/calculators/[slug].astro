@@ -4,6 +4,7 @@ import AdSlot from '../../components/AdSlot.astro';
 import ToolCards from '../../components/ToolCards.astro';
 import ToolkitIcon from '../../components/ToolkitIcon.astro';
 import { catalog, toolPath } from '../../content/catalog';
+import { guides } from '../../content/guides';
 import { directoryData } from '../../content/directory';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { slugs, tools, type Slug } from '../../lib/tools';
@@ -15,6 +16,7 @@ export function getStaticPaths() {
 const slug = Astro.params.slug as Slug;
 const copy = catalog[slug];
 const title = tools[slug].name;
+const guide = guides.find((entry) => entry.tool === slug);
 const breadcrumbs = Astro.site ? {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -43,6 +45,7 @@ const breadcrumbs = Astro.site ? {
           <p>{copy.example}</p>
         </div>
         {slug === 'flooring' && <p><a href="/guides/flooring-boxes/">How many flooring boxes do I need? Read the step-by-step buying guide.</a></p>}
+        {guide && <p><a href={`/guides/${guide.slug}/`}>{guide.title}</a></p>}
         <h2>Common questions</h2>
         {copy.questions.map(([question, answer]) => (
           <details>

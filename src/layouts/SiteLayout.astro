@@ -1,7 +1,7 @@
 ---
 import '../styles/site.css';
 import BrandMark from '../components/BrandMark.astro';
-import { publishedContact } from '../lib/commercial';
+import { verifiedContact, legalProfile } from '../lib/legal-profile.mjs';
 
 interface Props {
   title: string;
@@ -12,7 +12,8 @@ interface Props {
 const { title, description, noindex = false } = Astro.props;
 const canonical = Astro.site && !noindex ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const documentTitle = `${title} | Build Prep Kit`;
-const contact = publishedContact(Astro.site?.href, process.env.SITE_CONTACT_EMAIL);
+const contact = verifiedContact(process.env);
+const legal = legalProfile(process.env);
 ---
 <!doctype html>
 <html lang="en">
@@ -54,6 +55,7 @@ const contact = publishedContact(Astro.site?.href, process.env.SITE_CONTACT_EMAI
           <a href="/privacy/">Privacy</a>
           <a href="/limitations/">Terms and limitations</a>
           {contact && <a href="/contact/">Contact</a>}
+          {legal && <a href="/legal/">Legal notice</a>}
         </nav>
       </div>
     </footer>

@@ -10,7 +10,7 @@ test('development metadata is unique and no preview page creates advertising req
     externalRequests.push(route.request().url());
     return route.abort();
   });
-  for (const route of ['/', ...tools.map((slug) => `/calculators/${slug}/`), '/projects/', '/about/', '/how-it-works/', '/limitations/', '/privacy/', '/guides/flooring-boxes/']) {
+  for (const route of ['/', ...tools.map((slug) => `/calculators/${slug}/`), '/projects/', '/about/', '/how-it-works/', '/limitations/', '/privacy/', '/guides/flooring-boxes/', '/guides/', '/guides/paint-cans/', '/guides/tile-boxes/', '/guides/concrete-bags/', '/guides/gravel-volume/']) {
     expect((await page.goto(route))?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     const description = await page.locator('meta[name="description"]').getAttribute('content');
@@ -59,5 +59,17 @@ test('small screens can jump to the estimate without changing the inputs', async
     await expect(page.locator('#estimate-heading')).toBeFocused();
     await expect(page.locator('#estimate-heading')).toBeInViewport();
     await expect(page.getByText('10 boxes', { exact: true })).toBeVisible();
+  }
+});
+
+
+test('all buying guides link to free calculators without accounts', async ({ page }) => {
+  await page.goto('/guides/');
+  for (const [guide, tool] of [['paint-cans','paint'],['tile-boxes','tile'],['concrete-bags','concrete'],['gravel-volume','gravel']]) {
+    await page.locator(`a[href="/guides/${guide}/"]`).click();
+    await expect(page.getByRole('link', {name:'Open the calculator'})).toHaveAttribute('href', `/calculators/${tool}/`);
+    await page.getByRole('link', {name:'Open the calculator'}).click();
+    await expect(page.locator('[data-calculator]')).toBeVisible();
+    await page.goto('/guides/');
   }
 });

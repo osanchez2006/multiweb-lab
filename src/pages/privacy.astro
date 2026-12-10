@@ -1,18 +1,22 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-const owner = Astro.site ? process.env.SITE_OWNER : undefined;
+import { verifiedContact, legalProfile } from '../lib/legal-profile.mjs';
+const contact = verifiedContact(process.env);
+const legal = legalProfile(process.env);
 ---
 <SiteLayout title="Privacy" description="How Build Prep Kit handles calculator measurements, locally stored projects, project backups, shopping lists and website requests.">
   <article class="shell info-page">
     <h1>Privacy</h1>
     <div class="reading">
-      {owner && <p>Site operator: {owner}. <a href="/contact/">Contact the operator</a>.</p>}
+      {legal && <p>Data controller: {legal.owner}. <a href="/legal/">Operator details</a>. <a href="/contact/">Contact the operator</a>.</p>}
       <h2>Measurements and estimates</h2>
       <p>Your browser calculates estimates and creates CSV files locally. The calculators do not send your measurements, material prices or shopping lists to a server. A CSV stays on your device unless you choose to share it.</p>
       <h2>Saved projects and backups</h2>
       <p>My Projects uses this browser’s local storage for project names, notes, zones, measurements, prices and purchase status. It does not synchronise with another device or another domain. Anyone who can access your browser profile may be able to access saved projects. Avoid storing sensitive personal details on shared devices. Delete a project in My Projects or clear this site’s data in your browser to remove it. A downloaded CSV or JSON backup is a separate file and stays on your device until you delete it. Review files before sharing them and import only project backups you trust.</p>
       <h2>Website requests</h2>
       <p>Cloudflare delivers the site's files. Standard request information such as IP address and requested URL is processed as part of delivering and securing the website.</p>
+      {contact && <><h2>Contact messages</h2><p>If you email us, your email address and message are processed to respond to your request. Please avoid sending sensitive information. Email is forwarded to the operator’s mailbox via Cloudflare Email Routing.</p></>}
+      {legal && <><h2>Additional privacy information and your rights</h2><p>{legal.privacyDetails}</p></>}
       <h2>Cookies and accounts</h2>
       <p>Build Prep Kit's calculators do not require an account or use cookies, analytics or advertising scripts.</p>
     </div>
