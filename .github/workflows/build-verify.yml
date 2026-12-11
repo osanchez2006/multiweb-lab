@@ -1,0 +1,95 @@
+name: Build Prep Kit verification
+on:
+  push:
+    branches: [develop/build-toolkit]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+      ADSENSE_ENABLED: 'false'
+      ADSENSE_VERIFY_SELLER: 'false'
+      WORKERS_CI_BRANCH: develop/build-toolkit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npm audit
+      - run: npx wrangler deploy --dry-run
+
+      - name: Verify gated contact and legal pages with synthetic data only
+        env:
+          SITE_PUBLIC_DOMAIN_BUILD: 'true'
+          SITE_CONTACT_VERIFIED: 'true'
+          SITE_CONTACT_EMAIL: contact@buildprepkit.com
+          SITE_LEGAL_APPROVED: 'true'
+          SITE_OWNER: Synthetic test operator
+          SITE_OPERATOR_ADDRESS: Synthetic test address
+          SITE_OPERATOR_TAX_ID: Synthetic test identifier
+          SITE_PRIVACY_DETAILS: Synthetic test privacy disclosure
+          SITE_INDEXABLE: 'false'
+        run: |
+          npm run build
+          node --input-type=module -e "import assert from 'node:assert/strict'; import {readFileSync as read} from 'node:fs'; const contact=read('dist/contact/index.html','utf8'), legal=read('dist/legal/index.html','utf8'), privacy=read('dist/privacy/index.html','utf8'), headers=read('dist/_headers','utf8'); assert.match(contact,/mailto:contact@buildprepkit.com/); assert.match(legal,/Synthetic test operator/); assert.match(privacy,/Synthetic test privacy disclosure/); assert.match(headers,/X-Robots-Tag: noindex/); assert.doesNotMatch(read('dist/sitemap.xml','utf8'),/<loc>/); console.log('Synthetic contact, legal and privacy render; noindex retained');"
+          rm -rf dist
+
+      - name: Verify indexable release with synthetic data and seller verification only
+        env:
+          WORKERS_CI_BRANCH: main
+          SITE_URL: https://build-prep-kit.example
+          SITE_PUBLISH_ORIGIN: https://build-prep-kit.example
+          SITE_INDEXABLE: 'true'
+          SITE_CONTENT_REVIEWED: 'true'
+          SITE_PUBLIC_DOMAIN_BUILD: 'true'
+          SITE_CONTACT_VERIFIED: 'true'
+          SITE_CONTACT_EMAIL: contact@buildprepkit.com
+          SITE_LEGAL_APPROVED: 'true'
+          SITE_OWNER: Synthetic test operator
+          SITE_OPERATOR_ADDRESS: Synthetic test address
+          SITE_OPERATOR_TAX_ID: Synthetic test identifier
+          SITE_PRIVACY_DETAILS: Synthetic test privacy disclosure
+          ADSENSE_ENABLED: 'false'
+          ADSENSE_VERIFY_SELLER: 'true'
+          ADSENSE_ALLOWED_ORIGIN: https://build-prep-kit.example
+          ADSENSE_PUBLISHER: ca-pub-0000000000000000
+        run: |
+          npm run build
+          python3 - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+          root = Path('dist')
+          origin = 'https://build-prep-kit.example'
+          paths = ['', 'about/', 'how-it-works/', 'limitations/', 'privacy/', 'contact/', 'legal/', 'guides/']
+          paths += ['calculators/'+slug+'/' for slug in ['brick','concrete','flooring','gravel','paint','pavers','tile','wallpaper']]
+          paths += ['guides/'+slug+'/' for slug in ['concrete-bags','flooring-boxes','gravel-volume','paint-cans','tile-boxes']]
+          for path in paths:
+              html = (root/path/'index.html').read_text()
+              assert f'href="{origin}/{path}"' in html, path
+              assert 'name="robots" content="noindex"' not in html, path
+              assert 'googlesyndication.com' not in html and 'class="adsbygoogle"' not in html, path
+          urls = [x.text for x in ET.parse(root/'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+          assert sorted(urls) == sorted(origin+'/'+p for p in paths), urls
+          assert 'Sitemap: '+origin+'/sitemap.xml' in (root/'robots.txt').read_text()
+          headers = (root/'_headers').read_text()
+          assert 'X-Robots-Tag: noindex' not in headers
+          assert 'X-Content-Type-Options: nosniff' in headers
+          assert 'X-Frame-Options: DENY' in headers
+          assert 'name="robots" content="noindex"' in (root/'projects/index.html').read_text()
+          assert (root/'ads.txt').read_text().strip() == 'google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0'
+          assert 'Synthetic test operator' in (root/'legal/index.html').read_text()
+          assert 'Synthetic test privacy disclosure' in (root/'privacy/index.html').read_text()
+          print(f'PASS: {len(paths)} canonical indexable pages, exact sitemap, seller file, projects noindex, ads disabled. Synthetic data only.')
+          PY
+          rm -rf dist

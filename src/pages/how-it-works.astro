@@ -1,0 +1,27 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import ToolCards from '../components/ToolCards.astro';
+---
+<SiteLayout title="How material estimates work" description="Learn how Build Prep Kit handles measurements, waste, full packs, material pricing and shopping-list exports.">
+  <article class="shell info-page">
+    <h1>How material estimates work</h1>
+    <p class="lede">Measure the surface, allow for waste and round up to the packs your supplier sells.</p>
+    <div class="reading">
+      <h2>Measure the part you will cover</h2>
+      <p>Start with the rectangle around your floor or tiled surface. Subtract the area of any openings or parts you will leave uncovered. The paint calculator uses the perimeter and wall height to estimate the wall area of one rectangular room.</p>
+      <h2>Allow for cuts and round up</h2>
+      <p>For packaged materials, the calculators round up after allowing for waste or cuts. Wallpaper uses full-height drops with trim and pattern repeat. Concrete and gravel can also be ordered loose, in which case you should check the supplier’s order increments.</p>
+      <h2>Use your supplier's price</h2>
+      <p>Enter a price in the displayed purchase unit and currency. Add labour, delivery, tax and other materials that your prices do not cover. Changing the currency does not apply an exchange rate. Project shopping lists keep known costs separate by currency and identify unpriced items.</p>
+      <h2>Download the shopping list</h2>
+      <p>The CSV includes pack counts, purchased and pending quantities and any prices you entered. Use Pending only to export the quantities you still need and their estimated cost. It uses commas between columns and a dot for decimals. If your spreadsheet uses different regional settings, import it as a UTF-8 comma-delimited file.</p>
+      <h2>Keep estimates together</h2>
+      <p>Save an estimate to <a href="/projects/">My Projects</a> to reopen its measurements and organise purchases by room. Duplicate a room to reuse its estimates and materials. The copied materials start pending. Use the same product reference to combine lines with matching material, pack size, currency and price.</p>
+      <h2>Plan a flooring purchase</h2>
+      <p>Follow the <a href="/guides/flooring-boxes/">flooring box buying guide</a> for a worked example of full boxes and partial purchases.</p>
+      <h2>Record what you bought</h2>
+      <p>Use Record purchase to enter a quantity for one estimate or manual material. The recorded amount is kept when you change the required quantity for the same product. If the reference or purchase unit changes, review the new line before ordering. Download a JSON backup before switching devices.</p>
+    </div>
+    <ToolCards />
+  </article>
+</SiteLayout>

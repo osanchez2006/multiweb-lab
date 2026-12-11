@@ -1,0 +1,35 @@
+---
+import { catalog, toolPath } from '../content/catalog';
+import { categories, directoryData } from '../content/directory';
+import { slugs, tools, type Slug } from '../lib/tools';
+import ToolkitIcon from './ToolkitIcon.astro';
+
+interface Props { items?: readonly Slug[]; directory?: boolean }
+const { items = slugs, directory = false } = Astro.props;
+---
+<ul class="tool-cards">
+  {items.map((slug) => (
+    <li data-tool-category={directory ? directoryData[slug].category : undefined} data-tool-terms={directory ? directoryData[slug].terms : undefined}>
+      <a class="tool-card" href={toolPath(slug)}>
+        <ToolkitIcon kind={slug} />
+        <span class="tool-card-copy">
+          <strong>{tools[slug].name}</strong>
+          <span>{catalog[slug].tagline}</span>
+          {directory && <small>{categories[directoryData[slug].category]}</small>}
+        </span>
+      </a>
+    </li>
+  ))}
+  {directory && (
+    <li data-tool-category="planning" data-tool-terms="save estimates zones rooms budget purchase shopping csv json">
+      <a class="tool-card" href="/projects/">
+        <ToolkitIcon kind="room-planner" />
+        <span class="tool-card-copy">
+          <strong>My Projects</strong>
+          <span>Save estimates and consolidate your shopping list.</span>
+          <small>{categories.planning}</small>
+        </span>
+      </a>
+    </li>
+  )}
+</ul>

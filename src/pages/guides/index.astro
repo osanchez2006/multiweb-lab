@@ -1,0 +1,15 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { guides } from '../../content/guides';
+---
+<SiteLayout title="Material buying guides" description="Practical worked examples for estimating full flooring boxes, paint cans, tiles, concrete bags and gravel for home projects.">
+  <article class="shell info-page">
+    <h1>Material buying guides</h1>
+    <p class="lede">Use practical examples to turn measurements into quantities and compare supplier packs. All calculators are free and work without an account.</p>
+    <div class="reading">
+      <h2><a href="/guides/flooring-boxes/">How many flooring boxes do I need?</a></h2>
+      <p>Calculate full flooring boxes, compare package sizes and track partial purchases.</p>
+      {guides.map((guide) => <section><h2><a href={`/guides/${guide.slug}/`}>{guide.title}</a></h2><p>{guide.description}</p></section>)}
+    </div>
+  </article>
+</SiteLayout>

@@ -1,0 +1,21 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { verifiedContact, legalProfile } from '../lib/legal-profile.mjs';
+export function getStaticPaths() {
+  const address = verifiedContact(process.env);
+  const legal = legalProfile(process.env);
+  return [
+    ...(address ? [{ params: { support: 'contact' }, props: { address, legal: undefined } }] : []),
+    ...(legal ? [{ params: { support: 'legal' }, props: { address: legal.email, legal } }] : []),
+  ];
+}
+const { address, legal } = Astro.props;
+---
+<SiteLayout title={legal ? 'Legal notice' : 'Contact Build Prep Kit'} description={legal ? 'Information about the operator and use of Build Prep Kit’s free construction calculators.' : 'Contact Build Prep Kit about a calculator, a documentation issue or an accessibility problem.'}>
+  <article class="shell info-page">
+    <h1>{legal ? 'Legal notice' : 'Contact'}</h1>
+    <div class="reading">
+      {legal ? <><h2>Site operator</h2><p>{legal.owner}</p><p>{legal.address}</p><p>Tax identification: {legal.taxId}</p><p>Email: <a href={`mailto:${address}`}>{address}</a></p><h2>Use of the website</h2><p>Free estimates and local project tools are provided without user accounts. See the <a href="/limitations/">terms and limitations</a> and <a href="/privacy/">privacy policy</a>.</p></> : <><p>For a calculator, documentation or accessibility issue, email <a href={`mailto:${address}`}>{address}</a>. Include the page address and a brief description. Use sample values when measurements or pricing are private.</p><p>Read our <a href="/privacy/">privacy information</a> before sending a message. Do not send sensitive files or personal measurements.</p></>}
+    </div>
+  </article>
+</SiteLayout>

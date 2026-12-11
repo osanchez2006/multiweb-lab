@@ -1,0 +1,20 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { guides } from '../../content/guides';
+export function getStaticPaths() {
+  return guides.map((guide) => ({ params: { guide: guide.slug }, props: { guide } }));
+}
+const { guide } = Astro.props;
+---
+<SiteLayout title={guide.title} description={guide.description}>
+  <article class="shell info-page">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="/#calculators">Calculators</a> <span aria-hidden="true">/</span> <a href="/guides/">Buying guides</a></nav>
+    <h1>{guide.title}</h1>
+    <p class="lede">{guide.description}</p>
+    <a class="button button-primary" href={`/calculators/${guide.tool}/`}>Open the calculator</a>
+    <div class="reading">
+      {guide.sections.map(([heading, paragraph]) => <section><h2>{heading}</h2><p>{paragraph}</p></section>)}
+      <p><a href="/guides/">More buying guides</a> · <a href={`/calculators/${guide.tool}/`}>Calculate your own materials</a></p>
+    </div>
+  </article>
+</SiteLayout>
