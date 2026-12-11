@@ -45,12 +45,19 @@ jobs:
               except Exception as e:
                   rows.append({'path':path,'error_type':type(e).__name__})
                   errors.append(path+' request failed')
+          assets.update(['/_astro/projects.DzwbjwAd.js','/fonts/IBMPlexSans-Regular-Latin1.woff2','/fonts/IBMPlexSans-SemiBold-Latin1.woff2','/fonts/IBMPlexMono-Regular-Latin1.woff2'])
           for path in sorted(assets):
               try:
-                  with urllib.request.urlopen(origin+path,timeout=12) as r:
-                      rows.append({'asset':path,'http':r.status,'bytes':len(r.read())})
-                      if r.status!=200: errors.append(path+' asset')
-              except Exception: errors.append(path+' asset failed')
+                  try:
+                      r=urllib.request.urlopen(urllib.request.Request(origin+path,headers={'Accept-Encoding':'identity','User-Agent':'Multiweb-Public-Status/1.0','Cache-Control':'no-cache'}),timeout=12)
+                  except urllib.error.HTTPError as e: r=e
+                  with r:
+                      data=r.read()
+                      rows.append({'asset':path,'http':r.status,'bytes':len(data),'type':r.headers.get('Content-Type','')})
+                      if r.status!=200 or 'text/html' in r.headers.get('Content-Type',''): errors.append(path+' asset')
+              except Exception as e:
+                  rows.append({'asset':path,'error_type':type(e).__name__})
+                  errors.append(path+' asset failed')
           print(json.dumps({'checks':rows,'assets_checked':len(assets),'errors':errors},indent=2))
           assert not errors,errors
           PY
