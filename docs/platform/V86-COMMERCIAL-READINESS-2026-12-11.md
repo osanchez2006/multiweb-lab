@@ -10,7 +10,7 @@
 
 ## Release verification
 
-Build branch workflow-only commit ddef04978e14ae66d56be9d4ac53f1471a9595e5 adds synthetic indexed build validation: 21 canonical URLs and exact sitemap, robots, projects noindex, headers, exact synthetic seller file, rendered legal/privacy, ads disabled. Run https://github.com/osanchez2006/multiweb-lab/actions/runs/48805051872 was started; confirm terminal conclusion before release. No real owner data in CI or artifacts. Existing product code includes gated legal/contact, publication, seller verification.
+Build branch workflow-only commit ddef04978e14ae66d56be9d4ac53f1471a9595e5 adds synthetic indexed build validation: 21 canonical URLs and exact sitemap, robots, projects noindex, headers, exact synthetic seller file, rendered legal/privacy, ads disabled. Run https://github.com/osanchez2006/multiweb-lab/actions/runs/48805051872 completed successfully, job 150053024368. Logs confirm 72 Playwright tests passed, zero npm audit vulnerabilities, synthetic legal/contact beta tests passed, and 21 canonical pages plus exact sitemap, seller file, projects noindex and ads disabled passed. This validates only synthetic release configuration, not the live commercial release. No real owner data in CI or artifacts. Existing product code includes gated legal/contact, publication, seller verification.
 
 ## Release gates and owner decisions
 
