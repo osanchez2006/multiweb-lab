@@ -1,10 +1,19 @@
 import { legalProfile } from './legal-profile.mjs';
 
+/** Explicit local promotion, never a development preview. */
+/** @param {Readonly<Record<string, string | undefined>>} env */
+export function approvedReleaseContext(env) {
+  return env.WORKERS_CI_BRANCH === 'release/build-prep-kit' &&
+    env.SITE_RELEASE_APPROVED === 'true' &&
+    env.SITE_URL === 'https://buildprepkit.com' &&
+    env.SITE_PUBLISH_ORIGIN === 'https://buildprepkit.com';
+}
+
 /** Deny indexation unless production has been explicitly approved.
  * @param {Readonly<Record<string, string | undefined>>} env
  */
 export function approvedOrigin(env) {
-  if (env.SITE_INDEXABLE !== 'true' || env.WORKERS_CI_BRANCH !== 'main') return undefined;
+  if (env.SITE_INDEXABLE !== 'true' || (env.WORKERS_CI_BRANCH !== 'main' && !approvedReleaseContext(env))) return undefined;
   const raw = env.SITE_URL ?? '';
   const url = new URL(raw);
   if (url.protocol !== 'https:' || url.origin !== raw || url.port ||

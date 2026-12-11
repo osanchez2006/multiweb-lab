@@ -16,3 +16,10 @@ test('production approval must be complete', () => {
 test('preview and malformed domains cannot index', () => {
   for (const url of ['https://build.workers.dev','https://build.pages.dev','https://localhost','https://127.0.0.1','https://example.com/','https://example.com/path','https://example.com:8443','http://example.com','https://user@example.com']) assert.throws(() => approvedOrigin({...approved,SITE_URL:url,SITE_PUBLISH_ORIGIN:url}));
 });
+
+test('explicit named release promotion is limited to the exact production origin', () => {
+  const release = {...approved, WORKERS_CI_BRANCH:'release/build-prep-kit', SITE_RELEASE_APPROVED:'true', SITE_URL:'https://buildprepkit.com', SITE_PUBLISH_ORIGIN:'https://buildprepkit.com'};
+  assert.equal(approvedOrigin(release), release.SITE_URL);
+  for (const patch of [{SITE_RELEASE_APPROVED:'false'}, {SITE_RELEASE_APPROVED:undefined}, {WORKERS_CI_BRANCH:'develop/build-toolkit'}, {SITE_URL:'https://other.example', SITE_PUBLISH_ORIGIN:'https://other.example'}, {SITE_INDEXABLE:'false'}]) assert.equal(approvedOrigin({...release,...patch}), undefined);
+  assert.throws(() => approvedOrigin({...release,SITE_LEGAL_APPROVED:'false'}));
+});

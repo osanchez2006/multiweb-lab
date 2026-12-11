@@ -1,3 +1,4 @@
+import { approvedReleaseContext, approvedOrigin } from './publication.mjs';
 type Environment = Readonly<Record<string, string | undefined>>;
 export type AdPlacement = 'directory' | 'calculator';
 
@@ -23,6 +24,16 @@ export function authorizedAds(site: string | undefined, env: Environment) {
 }
 
 export function authorizedAdsTxt(site: string | undefined, env: Environment): string | undefined {
+  // This separately approved release path authorizes only the seller file, never ads.
+  if (env.ADSENSE_VERIFY_SELLER === 'true' && env.ADSENSE_ENABLED === 'false' &&
+      approvedReleaseContext(env) && site && URL.canParse(site) &&
+      new URL(site).origin === approvedOrigin(env)) {
+    const publisher = env.ADSENSE_PUBLISHER;
+    if (env.ADSENSE_ALLOWED_ORIGIN === 'https://buildprepkit.com' && publisher && /^ca-pub-\d{16}$/.test(publisher)) {
+      return authorizedSeller(publisher);
+    }
+    return undefined;
+  }
   const config = env.ADSENSE_VERIFY_SELLER === 'true' ? authorizedPublisher(site, env) : authorizedAds(site, env);
   return config && authorizedSeller(config.publisher);
 }

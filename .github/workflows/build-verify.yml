@@ -47,9 +47,10 @@ jobs:
 
       - name: Verify indexable release with synthetic data and seller verification only
         env:
-          WORKERS_CI_BRANCH: main
-          SITE_URL: https://build-prep-kit.example
-          SITE_PUBLISH_ORIGIN: https://build-prep-kit.example
+          WORKERS_CI_BRANCH: release/build-prep-kit
+          SITE_RELEASE_APPROVED: 'true'
+          SITE_URL: https://buildprepkit.com
+          SITE_PUBLISH_ORIGIN: https://buildprepkit.com
           SITE_INDEXABLE: 'true'
           SITE_CONTENT_REVIEWED: 'true'
           SITE_PUBLIC_DOMAIN_BUILD: 'true'
@@ -62,7 +63,7 @@ jobs:
           SITE_PRIVACY_DETAILS: Synthetic test privacy disclosure
           ADSENSE_ENABLED: 'false'
           ADSENSE_VERIFY_SELLER: 'true'
-          ADSENSE_ALLOWED_ORIGIN: https://build-prep-kit.example
+          ADSENSE_ALLOWED_ORIGIN: https://buildprepkit.com
           ADSENSE_PUBLISHER: ca-pub-0000000000000000
         run: |
           npm run build
@@ -70,7 +71,7 @@ jobs:
           from pathlib import Path
           from xml.etree import ElementTree as ET
           root = Path('dist')
-          origin = 'https://build-prep-kit.example'
+          origin = 'https://buildprepkit.com'
           paths = ['', 'about/', 'how-it-works/', 'limitations/', 'privacy/', 'contact/', 'legal/', 'guides/']
           paths += ['calculators/'+slug+'/' for slug in ['brick','concrete','flooring','gravel','paint','pavers','tile','wallpaper']]
           paths += ['guides/'+slug+'/' for slug in ['concrete-bags','flooring-boxes','gravel-volume','paint-cans','tile-boxes']]
