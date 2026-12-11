@@ -15,7 +15,9 @@ jobs:
           python3 - <<'PY'
           import urllib.request, urllib.error, json, re
           origin='https://buildprepkit.com'
-          paths=['/','/calculators/flooring/','/guides/','/privacy/','/contact/','/legal/','/sitemap.xml','/robots.txt','/ads.txt']
+          paths=['/','/about/','/how-it-works/','/limitations/','/projects/','/privacy/','/contact/','/legal/','/guides/','/sitemap.xml','/robots.txt','/ads.txt','/favicon.svg','/__adsense_audit_missing__/']+['/calculators/'+x+'/' for x in ['brick','concrete','flooring','gravel','paint','pavers','tile','wallpaper']]+['/guides/'+x+'/' for x in ['concrete-bags','flooring-boxes','gravel-volume','paint-cans','tile-boxes']]
+          assets=set()
+          errors=[]
           rows=[]
           for path in paths:
               try:
@@ -26,10 +28,29 @@ jobs:
                       body=r.read()
                       row={'path':path,'http':r.status,'noindex_header':'noindex' in r.headers.get('X-Robots-Tag','').lower(),'noindex_html':bool(re.search(rb'<meta[^>]+name=["\']robots["\'][^>]+content=["\'][^"\']*noindex',body,re.I)),'rum_beacon':b'static.cloudflareinsights.com/beacon' in body,'ads_script':bool(re.search(rb'<script[^>]+src=["\'][^"\']*googlesyndication',body,re.I))}
                       if path=='/contact/': row['public_alias_present']=b'contact@buildprepkit.com' in body
+                      if path=='/ads.txt':
+                          row['seller_exact']=body.strip()==b'google.com, pub-6547043452427776, DIRECT, f08c47fec0942fa0'
+                          row['plain_text']='text/plain' in r.headers.get('Content-Type','')
+                          if not row['seller_exact'] or not row['plain_text']: errors.append('ads.txt content or type')
+                      expected=404 if path in ['/legal/','/__adsense_audit_missing__/'] else 200
+                      if r.status!=expected: errors.append(path+' status')
+                      if path.endswith('/') and path!='/legal/':
+                          row['security_headers']=all(value in r.headers.get(key,'') for key,value in [('X-Content-Type-Options','nosniff'),('X-Frame-Options','DENY'),('Referrer-Policy','strict-origin-when-cross-origin'),('Permissions-Policy','camera=()'),('Content-Security-Policy-Report-Only',"default-src 'self'")])
+                          if not row['security_headers'] or not row['noindex_header'] or not row['noindex_html'] or row['rum_beacon'] or row['ads_script']: errors.append(path+' protections')
+                          assets.update(m.decode() for m in re.findall(rb'(?:src|href)=["\'](/_astro/[^"\']+)["\']',body))
+                      if path=='/contact/' and not row['public_alias_present']: errors.append('contact alias')
                       if path=='/sitemap.xml': row['urls']=len(re.findall(rb'<loc>',body))
                       if path=='/robots.txt': row['sitemap_declared']=b'Sitemap:' in body
                       rows.append(row)
               except Exception as e:
                   rows.append({'path':path,'error_type':type(e).__name__})
-          print(json.dumps(rows,indent=2))
+                  errors.append(path+' request failed')
+          for path in sorted(assets):
+              try:
+                  with urllib.request.urlopen(origin+path,timeout=12) as r:
+                      rows.append({'asset':path,'http':r.status,'bytes':len(r.read())})
+                      if r.status!=200: errors.append(path+' asset')
+              except Exception: errors.append(path+' asset failed')
+          print(json.dumps({'checks':rows,'assets_checked':len(assets),'errors':errors},indent=2))
+          assert not errors,errors
           PY
