@@ -1,4 +1,4 @@
-name: V92 Build Prep Kit V91 public SEO audit
+name: V97 Build Prep Kit post-IndexNow public SEO audit
 on:
   push:
     branches: [develop/multiweb-platform]
@@ -29,6 +29,10 @@ jobs:
                   with r:
                       body=r.read()
                       row={'path':path,'http':r.status,'noindex_header':'noindex' in r.headers.get('X-Robots-Tag','').lower(),'noindex_html':bool(re.search(rb'<meta[^>]+name=["\']robots["\'][^>]+content=["\'][^"\']*noindex',body,re.I)),'rum_beacon':b'static.cloudflareinsights.com/beacon' in body,'ads_script':bool(re.search(rb'<script[^>]+src=["\'][^"\']*googlesyndication',body,re.I))}
+                      if path in ['/guides/flooring-boxes/','/guides/wallpaper-rolls-pattern-repeat/']:
+                          import html
+                          title=re.search(rb'<title>(.*?)</title>',body,re.S|re.I)
+                          row['title_length']=len(html.unescape(title.group(1).decode())) if title else None
                       if path in ['/calculators/brick/','/calculators/pavers/','/calculators/flooring/']:
                           markers={'/calculators/brick/':b'Bricks per Wall, Packs','/calculators/pavers/':b'Patio Pavers, Packs','/calculators/flooring/':b'Laminate, Vinyl'}
                           row['seo_v91_present']=markers[path] in body
@@ -108,7 +112,7 @@ jobs:
                       body=r.read()
                       ok=r.status==200 and (body.strip()==b'google.com, pub-6547043452427776, DIRECT, f08c47fec0942fa0' if path=='/ads.txt' else b'Build Prep Kit' in body and b'cloudflareaccess.com' not in body)
                       rows.append({'www_path':path,'http':r.status,'public_ok':ok,'final_host':urlsplit(r.url).hostname})
-                      if not ok: errors.append('www public check '+path)
+                      if not ok or urlsplit(r.url).hostname!='buildprepkit.com': errors.append('www public check '+path)
               except Exception as e:
                   rows.append({'www_path':path,'error_type':type(e).__name__})
                   errors.append('www request failed')
