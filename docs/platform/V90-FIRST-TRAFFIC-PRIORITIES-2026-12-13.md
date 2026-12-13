@@ -1,0 +1,20 @@
+# V90 — First traffic priorities — 2026-12-13
+
+## Observed launch baseline
+Owner's Search Console screenshots: sitemap correct, 21 discovered URLs on 13 Dec; live homepage inspection permits crawling/indexing and declares the apex canonical. Homepage priority indexing request accepted, not evidence of actual indexation. Erroneous homepage-as-sitemap submission removed. AdSense screenshot: Preparing, seller file Authorized, last updated 11 Dec. No ads or revenue yet; provider legal assessment and consent remain pending before ads.
+
+## Existing demand data, not a traffic forecast
+Read consolidated Multiweb_Base_palabras_G32-G66.csv (45,551 unique rows). Exact stored estimated volume: brick calculator 50,000; brick calculator for wall 5,000; brick calculator square feet 500; paver calculator 50,000; patio paver calculator 500; 4x8 paver calculator 500; calculate how many pavers i need 500; laminate flooring calculator 5,000; wood flooring calculator 5,000; laminate flooring calculator how many packs 50. Filters/geographies unverified per V49; bucketed values, related terms may overlap, no addition as independent demand. Paid-search competition/bids not organic difficulty or publisher RPM. Absence of wallpaper calculator in this export does not imply no demand.
+
+Reviewed release catalog: brick handles single leaf, openings, joints and packs (NOT mortar volume); pavers rectangular area, joints, packs; flooring laminate/vinyl/wood, boxes, underlay, exclusions. Existing pages already have method, worked examples and FAQ, project saving/CSV. Candidate priority 1 brick/paver, 2 flooring, 3 other current tools after actual data. Competitive references: https://www.omnicalculator.com/construction/paver (size table), https://numberbench.com/paver-calculator (common US sizes), https://www.calcist.com/brick-calculator/ (brick and mortar), https://ezfloorplanner.com/calculator/flooring-calculator (boxes and waste). Search results are exploratory; not a controlled top-ten US/UK ranking audit. Do not promise mortar/base estimation where unsupported.
+
+## Proposed next actions, without new spend
+- First 7–14 days: keep baseline and monitor Search Console Pages and Performance (queries/pages/countries); no duplicate index requests or paid traffic. Review AdSense status separately. Investigate persistent crawl issues rather than repeatedly changing site.
+- Prepare content improvements for existing URLs: brick count per square foot/metre with actual brick dimensions/joints, paver count for rectangular patio with 4x8 or other actual dimensions and packs, laminate/wood box calculation; metric/US examples, clear assumptions, downloadable shopping list. No thin near-duplicate pages or unsupported features. Implement only material improvements after review, not a redesign.
+- Organic distribution: useful construction/DIY resources, genuine feedback and voluntary editorial mentions; no paid links, bots, spam or incentives for ad clicks. Google policies https://developers.google.com/search/docs/essentials/spam-policies.
+- Days 15–30: use actual impressions/queries/CTR to select next optimizations and genuinely useful guides; review after 30 and 60 days. Timelines are checkpoints, not forecasts.
+
+## Unit economics (illustrative, gross revenue before expenses/tax)
+Google page RPM = estimated revenue / pageviews * 1,000 (https://support.google.com/adsense/answer/112030?hl=es-es). At assumed RPM EUR 2/5/10, EUR 100 requires 50,000/20,000/10,000 monthly pageviews; EUR 500 requires 250,000/100,000/50,000; EUR 2,000 requires 1,000,000/400,000/200,000. EUR 0 while not monetized, no guaranteed RPM or traffic. Existing domain reported USD 11.17/year; no new recurring cost. Reinvest only real settled net income after reserves, do not rely on first site's income for near-term bills. No further domains/services until evidence warrants.
+
+No changes to product, production, DNS, main or ads, no Codex use. This is a preliminary SEO and economics round, not a claim of rankings or actual revenue.
