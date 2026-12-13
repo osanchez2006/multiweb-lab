@@ -105,11 +105,11 @@ export const guides = [
     "sections": [
       [
         "Work out the brick module",
-        "Measure the visible horizontal length and height of a brick, then add one mortar joint to each dimension. For a face of 7⅝ × 2⅝ in and a ⅜ in joint, the module is 8 × 3 in = 24 in². There are 144 in² in one square foot, so this example needs six bricks per ft² before waste. A different brick face or joint changes the answer."
+        "Measure the visible horizontal length and height of a brick, then add one mortar joint to each dimension. For a face of 7⅝ × 2⅝ in and a ⅜ in joint, the module is 8 × 3 in = 24 in². There are 144 in² in one square foot, so this example needs six bricks per ft² before waste. A different brick face or joint changes the answer. For example, a 7⅝ × 2¼ in face with ⅜ in joints gives an 8 × 2⅝ in module: 144 ÷ 21 ≈ 6.86 bricks per ft² by this area method. This is not a supplier's course-count table; use the actual face and project joint."
       ],
       [
         "Use metric measurements when appropriate",
-        "For a 215 × 65 mm face with 10 mm joints, the module is 225 × 75 mm = 0.016875 m². Divide 1 m² by that value: about 59.26 bricks per m² before waste. Do not assume the same count for every brick size. Keep the unrounded rate until the total quantity is calculated."
+        "For a 215 × 65 mm face with 10 mm joints, the module is 225 × 75 mm = 0.016875 m². Divide 1 m² by that value: about 59.26 bricks per m² before waste. Do not assume the same count for every brick size. Keep the unrounded rate until the total quantity is calculated. For a net 12 m² single-leaf wall, 12 ÷ 0.016875 ≈ 711.11; with an illustrative 5% allowance, round up to 747 bricks. If a pack contains 100, buy eight packs."
       ],
       [
         "Allow for openings and spare bricks",
@@ -141,7 +141,7 @@ export const guides = [
       ],
       [
         "Plan the remaining layers separately",
-        "Check boundaries, pattern direction, edging and drainage with the installation specification. Bedding sand, base material, labour and structural preparation are not included. If your project specifies a gravel layer, estimate its volume and supplier weight separately with the gravel calculator."
+        "Check boundaries, pattern direction, edging and drainage with the installation specification. Bedding sand, base material, labour and structural preparation are not included. If your project specifies a gravel layer, estimate its volume and supplier weight separately with the gravel calculator. Bedding sand volume must be calculated separately."
       ]
     ]
   },
@@ -166,6 +166,34 @@ export const guides = [
       [
         "Compare the roll sizes and total cost",
         "Enter the actual usable roll length, width, height, trim and straight repeat into the calculator. At an illustrative $35 per roll, nine rolls cost $315, while thirteen cost $455. Save separate estimates for rooms with different wallpaper or pattern repeats."
+      ]
+    ]
+  },
+  {
+    "slug": "paver-base-and-sand",
+    "tool": "pavers",
+    "title": "Paver Base and Bedding Sand: Volume Guide",
+    "description": "Estimate separate gravel base and bedding sand quantities from a patio area and specified layer depths, in cubic yards or cubic metres.",
+    "sections": [
+      [
+        "Start with the approved installation dimensions",
+        "Measure the rectangular paved area. Obtain the required base and bedding depths from the installation specification for the site, paver and expected load. The numbers below are worked arithmetic examples only, not recommendations for layer depth, drainage, compaction or structural design."
+      ],
+      [
+        "Calculate gravel and bedding sand separately",
+        "For a 12 × 12 ft patio, the area is 144 ft². If the specification calls for a 4 in base and a 1 in bedding layer, the finished geometric volumes are 144 × 4 ÷ 12 = 48 ft³ (1.78 yd³) of base and 144 × 1 ÷ 12 = 12 ft³ (0.44 yd³) of bedding. Divide cubic feet by 27 to obtain cubic yards. Do not combine these materials or confuse bedding sand with jointing sand."
+      ],
+      [
+        "Metric example for a different patio",
+        "For a 4 × 3 m area, a specified 100 mm base gives 12 × 0.1 = 1.2 m³ and a specified 25 mm bedding layer gives 12 × 0.025 = 0.3 m³. Convert millimetres to metres before multiplying. Measure each separately for irregular shapes."
+      ],
+      [
+        "Convert measured volume to an order quantity",
+        "Finished geometric volume is not automatically loose delivered volume. Ask the supplier how to convert the required compacted volume for that material, and whether its quoted density or bag yield is for loose or compacted material. If the supplier confirms an order quantity of 1.6 m³ and sells 25 L bags of the same volume basis, divide 1,600 by 25: 64 bags. Do not add a universal compaction factor. Compare full packs, delivery minimums and prices."
+      ],
+      [
+        "Make a material list",
+        "Use the paver calculator for surface pieces and packs, and the gravel calculator for a separately specified layer and supplier density or yield. For sand, use the volume arithmetic above and supplier information; there is no dedicated bedding sand or jointing sand calculator here. Check the actual site, excavation and edging separately. Save separate estimates rather than treating the entire patio as one material."
       ]
     ]
   }
