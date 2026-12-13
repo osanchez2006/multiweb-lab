@@ -6,7 +6,7 @@ export function getStaticPaths() {
 }
 const { guide } = Astro.props;
 ---
-<SiteLayout title={guide.title} description={guide.description}>
+<SiteLayout title={guide.slug === 'wallpaper-rolls-pattern-repeat' ? 'Wallpaper Rolls: Pattern Repeat Guide' : guide.title} description={guide.description}>
   <article class="shell info-page">
     <nav class="crumb" aria-label="Breadcrumb"><a href="/#calculators">Calculators</a> <span aria-hidden="true">/</span> <a href="/guides/">Buying guides</a></nav>
     <h1>{guide.title}</h1>
