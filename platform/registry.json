@@ -66,7 +66,7 @@
       },
       "next": [
         "Check IndexNow confirmation without repeating the batch.",
-        "Review CI of develop/build-toolkit-seo-v96; bundle next approved deployment, preserving private IndexNow key and submitting only changed URLs.",
+        "Bundle validated V96 candidate into next approved deployment, preserving private IndexNow key and submitting only changed URLs.",
         "Check GSC sitemap reread, indexing and search performance; Bing performance after processing.",
         "Continue keyword research and organic distribution; no spend or spam.",
         "Keep ads disabled until approval and applicable privacy/consent gates are resolved."
@@ -106,7 +106,8 @@
       "candidate": {
         "branch": "develop/build-toolkit-seo-v96",
         "sha": "74188715018c79a8906ed176e0c9b95df396c438",
-        "status": "CI not yet confirmed; not deployed"
+        "status": "CI success (54 unit, 76 Chromium); not deployed",
+        "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49150604747"
       }
     },
     {
