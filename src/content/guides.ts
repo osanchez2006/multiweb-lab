@@ -95,5 +95,78 @@ export const guides = [
         "Check loose-delivery minimums, bag volume, shipping and handling. Treat layer depth as an input, not a recommendation for drainage, load-bearing or construction design."
       ]
     ]
+  },
+
+  {
+    "slug": "bricks-per-square-foot",
+    "tool": "brick",
+    "title": "How many bricks per square foot or square metre?",
+    "description": "Calculate bricks per square foot or square metre using actual brick faces and mortar joints, then work out your order quantity and full packs.",
+    "sections": [
+      [
+        "Work out the brick module",
+        "Measure the visible horizontal length and height of a brick, then add one mortar joint to each dimension. For a face of 7⅝ × 2⅝ in and a ⅜ in joint, the module is 8 × 3 in = 24 in². There are 144 in² in one square foot, so this example needs six bricks per ft² before waste. A different brick face or joint changes the answer."
+      ],
+      [
+        "Use metric measurements when appropriate",
+        "For a 215 × 65 mm face with 10 mm joints, the module is 225 × 75 mm = 0.016875 m². Divide 1 m² by that value: about 59.26 bricks per m² before waste. Do not assume the same count for every brick size. Keep the unrounded rate until the total quantity is calculated."
+      ],
+      [
+        "Allow for openings and spare bricks",
+        "For a 10 × 8 ft wall with a 10 ft² opening, use 70 ft² of net wall. At six bricks per ft², the base quantity is 420. A 10% illustrative allowance gives 462 bricks. If a pack contains 100, purchase five packs (500 bricks). At an assumed $75 per pack, the brick-only cost is $375."
+      ],
+      [
+        "Check the scope before ordering",
+        "This method estimates one rectangular wall leaf in running bond, not mortar volume, multiple leaves, returns, structural suitability or labour. Review the actual bond and cuts with your installer. Enter actual pack quantity and price, then save the estimate or download the shopping list."
+      ]
+    ]
+  },
+  {
+    "slug": "pavers-12x12-patio",
+    "tool": "pavers",
+    "title": "How many pavers do I need for a 12 × 12 ft patio?",
+    "description": "Compare paver counts for a 144-square-foot patio, including actual paver sizes, joint widths, cutting allowance and full packs.",
+    "sections": [
+      [
+        "Measure the paved area",
+        "A rectangular 12 × 12 ft patio is 144 ft², or 20,736 in². Subtract permanent uncovered areas only after checking the actual layout. Use the actual paver face dimensions and a joint width; if a nominal module already includes the joint, do not add it again."
+      ],
+      [
+        "Compare two paver sizes",
+        "With an illustrative 4 × 8 in joint-inclusive module, divide 20,736 by 32: 648 pavers. For a 12 × 12 in joint-inclusive module, divide by 144: 144 pavers. With 10% extra, round up to 713 and 159 pieces respectively. These are area estimates, not an installation pattern or an exact cutting plan."
+      ],
+      [
+        "Turn loose pieces into packs",
+        "If the first example is sold in packs of 50, round 713 ÷ 50 up to 15 packs (750 pavers). At an illustrative $40 per pack, material costs $600. Compare the total price of whole packs and check return policies for unopened packs."
+      ],
+      [
+        "Plan the remaining layers separately",
+        "Check boundaries, pattern direction, edging and drainage with the installation specification. Bedding sand, base material, labour and structural preparation are not included. If your project specifies a gravel layer, estimate its volume and supplier weight separately with the gravel calculator."
+      ]
+    ]
+  },
+  {
+    "slug": "wallpaper-rolls-pattern-repeat",
+    "tool": "wallpaper",
+    "title": "How many wallpaper rolls do I need with a pattern repeat?",
+    "description": "Calculate drops per wall and rolls to buy, then compare free-match and straight pattern repeat using a worked room example.",
+    "sections": [
+      [
+        "Count full-height drops rather than wall area",
+        "For a 12 × 10 ft room and 21 in wide wallpaper, each 12 ft wall needs ceil(144 ÷ 21) = 7 drops; each 10 ft wall needs ceil(120 ÷ 21) = 6. Four walls require 26 drops. The area-only method can miss unusable offcuts because each drop must reach the full wall height."
+      ],
+      [
+        "Compare free match with straight repeat",
+        "For an 8 ft wall, 4 in total trimming makes a 100 in drop. A 33 ft roll (396 in) yields three complete free-match drops, so buy nine rolls. With a 27 in straight repeat, each drop rounds up to 108 in and the roll still yields three drops. A 44 in straight repeat rounds each drop up to 132 in, again three drops before any start alignment loss. With a 48 in repeat, each cut is 144 in, leaving only two drops per roll, so the estimate rises to 13 rolls."
+      ],
+      [
+        "Review start alignment and tricky openings",
+        "Straight matching can require extra material to align the first drop, and half-drop or offset patterns require a different layout. Do not simply deduct doors and windows by area: check whether the offcuts can supply the pieces above and below openings. Confirm batch numbers, supplier advice and return terms."
+      ],
+      [
+        "Compare the roll sizes and total cost",
+        "Enter the actual usable roll length, width, height, trim and straight repeat into the calculator. At an illustrative $35 per roll, nine rolls cost $315, while thirteen cost $455. Save separate estimates for rooms with different wallpaper or pattern repeats."
+      ]
+    ]
   }
 ] as const satisfies readonly { slug: string; tool: Slug; title: string; description: string; sections: readonly (readonly [string,string])[] }[];

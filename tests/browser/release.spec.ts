@@ -10,7 +10,7 @@ test('development metadata is unique and no preview page creates advertising req
     externalRequests.push(route.request().url());
     return route.abort();
   });
-  for (const route of ['/', ...tools.map((slug) => `/calculators/${slug}/`), '/projects/', '/about/', '/how-it-works/', '/limitations/', '/privacy/', '/guides/flooring-boxes/', '/guides/', '/guides/paint-cans/', '/guides/tile-boxes/', '/guides/concrete-bags/', '/guides/gravel-volume/']) {
+  for (const route of ['/', ...tools.map((slug) => `/calculators/${slug}/`), '/projects/', '/about/', '/how-it-works/', '/limitations/', '/privacy/', '/guides/flooring-boxes/', '/guides/', '/guides/paint-cans/', '/guides/tile-boxes/', '/guides/concrete-bags/', '/guides/gravel-volume/', '/guides/bricks-per-square-foot/', '/guides/pavers-12x12-patio/', '/guides/wallpaper-rolls-pattern-repeat/']) {
     expect((await page.goto(route))?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     const description = await page.locator('meta[name="description"]').getAttribute('content');
@@ -65,11 +65,25 @@ test('small screens can jump to the estimate without changing the inputs', async
 
 test('all buying guides link to free calculators without accounts', async ({ page }) => {
   await page.goto('/guides/');
-  for (const [guide, tool] of [['paint-cans','paint'],['tile-boxes','tile'],['concrete-bags','concrete'],['gravel-volume','gravel']]) {
+  for (const [guide, tool] of [['paint-cans','paint'],['tile-boxes','tile'],['concrete-bags','concrete'],['gravel-volume','gravel'],['bricks-per-square-foot','brick'],['pavers-12x12-patio','pavers'],['wallpaper-rolls-pattern-repeat','wallpaper']]) {
     await page.locator(`a[href="/guides/${guide}/"]`).click();
     await expect(page.getByRole('link', {name:'Open the calculator'})).toHaveAttribute('href', `/calculators/${tool}/`);
     await page.getByRole('link', {name:'Open the calculator'}).click();
     await expect(page.locator('[data-calculator]')).toBeVisible();
     await page.goto('/guides/');
   }
+});
+
+
+test('all eight calculators provide an additional worked example for English-speaking users', async ({page}) => {
+  for (const [slug, heading] of [["paint","How much paint do I need for a 12 × 10 ft room?"],["flooring","How many boxes of flooring for a 12 × 15 ft room?"],["tile","How many 12 × 24 inch tiles for an 8 × 10 ft floor?"],["concrete","How many bags of concrete for a 10 × 10 ft slab?"],["pavers","How many 4 × 8 inch pavers for a 12 × 12 ft patio?"],["brick","How many bricks per square foot of wall?"],["gravel","How much gravel for a 12 × 10 ft area?"],["wallpaper","How many wallpaper rolls for a 12 × 10 ft room?"]]) {
+    await page.goto('/calculators/'+slug+'/');
+    await expect(page.getByRole('heading',{name:heading,exact:true})).toBeVisible();
+  }
+  await page.goto('/guides/bricks-per-square-foot/');
+  await expect(page.getByText('59.26 bricks per m²',{exact:false})).toBeVisible();
+  await page.goto('/guides/pavers-12x12-patio/');
+  await expect(page.getByText('713 and 159 pieces',{exact:false})).toBeVisible();
+  await page.goto('/guides/wallpaper-rolls-pattern-repeat/');
+  await expect(page.getByText('13 rolls',{exact:false})).toBeVisible();
 });

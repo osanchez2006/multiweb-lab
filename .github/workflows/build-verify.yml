@@ -1,7 +1,7 @@
 name: Build Prep Kit verification
 on:
   push:
-    branches: [develop/build-toolkit]
+    branches: [develop/build-toolkit, develop/build-toolkit-seo-v91]
 permissions:
   contents: read
 jobs:
@@ -74,7 +74,7 @@ jobs:
           origin = 'https://buildprepkit.com'
           paths = ['', 'about/', 'how-it-works/', 'limitations/', 'privacy/', 'contact/', 'legal/', 'guides/']
           paths += ['calculators/'+slug+'/' for slug in ['brick','concrete','flooring','gravel','paint','pavers','tile','wallpaper']]
-          paths += ['guides/'+slug+'/' for slug in ['concrete-bags','flooring-boxes','gravel-volume','paint-cans','tile-boxes']]
+          paths += ['guides/'+slug+'/' for slug in ['concrete-bags','flooring-boxes','gravel-volume','paint-cans','tile-boxes','bricks-per-square-foot','pavers-12x12-patio','wallpaper-rolls-pattern-repeat']]
           for path in paths:
               html = (root/path/'index.html').read_text()
               assert f'href="{origin}/{path}"' in html, path
