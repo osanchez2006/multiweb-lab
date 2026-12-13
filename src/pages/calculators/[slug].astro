@@ -17,7 +17,7 @@ export function getStaticPaths() {
 const slug = Astro.params.slug as Slug;
 const copy = catalog[slug];
 const title = tools[slug].name;
-const guide = guides.find((entry) => entry.tool === slug);
+const relatedGuides = guides.filter((entry) => entry.tool === slug);
 const searchCopy = seo[slug];
 const breadcrumbs = Astro.site ? {
   '@context': 'https://schema.org',
@@ -50,10 +50,10 @@ const breadcrumbs = Astro.site ? {
           <h2>{searchCopy.heading}</h2>
           <p>{searchCopy.example}</p>
           <p>{searchCopy.purchase}</p>
-          {slug === 'pavers' && <p><a href="/calculators/gravel/">Estimate the specified gravel base separately</a>.</p>}
+          {slug === 'pavers' && <p><a href="/calculators/gravel/">Estimate the specified gravel base separately</a>.</p>}{slug === 'gravel' && <p><a href="/guides/paver-base-and-sand/">Calculate patio base and bedding volumes separately</a>.</p>}
         </section>
         {slug === 'flooring' && <p><a href="/guides/flooring-boxes/">How many flooring boxes do I need? Read the step-by-step buying guide.</a></p>}
-        {guide && <p><a href={`/guides/${guide.slug}/`}>{guide.title}</a></p>}
+        {relatedGuides.map((guide) => <p><a href={`/guides/${guide.slug}/`}>{guide.title}</a></p>)}
         <h2>Common questions</h2>
         {copy.questions.map(([question, answer]) => (
           <details>
