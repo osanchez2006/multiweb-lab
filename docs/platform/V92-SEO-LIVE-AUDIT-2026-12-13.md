@@ -1,0 +1,9 @@
+# V92 — SEO release public validation — 2026-12-13
+
+Codex reports Worker build-prep-kit version 64d0dfe7 at 100% traffic, rollback 061dd04f and verified ZIP, 38 resources byte-identical to approved package, previews disabled. ChatGPT independently confirmed release/build-prep-kit identical to af3f0fbfcd4d2c82b9f4d0d1f850eb3f639502c2 via GitHub compare.
+
+Direct web fetch unavailable; independent GitHub Actions HTTP audit succeeded: https://github.com/osanchez2006/multiweb-lab/actions/runs/49138273633 (job 151156995493, 17:06 UTC). 44 checks: 30 public paths, 6 CSS/JS/font assets, 6 technical Access paths and 2 www redirects. Exact 24-URL canonical sitemap; 21 originals preserved and 3 new guides return 200. V91 SEO title markers in brick, pavers and flooring verified. Canonical and robots/noindex assertions passed, seller file exact, public legal/privacy/contact structure and security headers checked without logging private details. No ads or RUM markers detected. Technical alias Access and www-to-apex checks passed. Workflow update c76c831a9bdfe344e1acc041a50c1fbc3c2d3d3c, platform branch only. No production modification by ChatGPT.
+
+This verifies public HTTP/static output, not fresh full browser testing, actual Google indexing, commercial traffic, revenue, legal compliance or Cloudflare private version/preview settings independently. Prior V91 CI: 54 unit and 74 browser tests.
+
+Next: import existing Search Console domain property into Bing Webmaster Tools using owner account; no second Google sitemap submission needed (same URL; check last read and discovered pages after recrawl). Continue organic distribution after account access; no spend, no paid links or traffic. Google/AdSense review and indexing pending actual evidence. Keep ads disabled until approval and consent/privacy gates resolved. OpenSEO optional if free and user authorizes. No further Codex deployment required for this validated release.
