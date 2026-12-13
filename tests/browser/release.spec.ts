@@ -10,7 +10,7 @@ test('development metadata is unique and no preview page creates advertising req
     externalRequests.push(route.request().url());
     return route.abort();
   });
-  for (const route of ['/', ...tools.map((slug) => `/calculators/${slug}/`), '/projects/', '/about/', '/how-it-works/', '/limitations/', '/privacy/', '/guides/flooring-boxes/', '/guides/', '/guides/paint-cans/', '/guides/tile-boxes/', '/guides/concrete-bags/', '/guides/gravel-volume/', '/guides/bricks-per-square-foot/', '/guides/pavers-12x12-patio/', '/guides/wallpaper-rolls-pattern-repeat/']) {
+  for (const route of ['/', ...tools.map((slug) => `/calculators/${slug}/`), '/projects/', '/about/', '/how-it-works/', '/limitations/', '/privacy/', '/guides/flooring-boxes/', '/guides/', '/guides/paint-cans/', '/guides/tile-boxes/', '/guides/concrete-bags/', '/guides/gravel-volume/', '/guides/bricks-per-square-foot/', '/guides/pavers-12x12-patio/', '/guides/wallpaper-rolls-pattern-repeat/', '/guides/paver-base-and-sand/']) {
     expect((await page.goto(route))?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     const description = await page.locator('meta[name="description"]').getAttribute('content');
@@ -65,7 +65,7 @@ test('small screens can jump to the estimate without changing the inputs', async
 
 test('all buying guides link to free calculators without accounts', async ({ page }) => {
   await page.goto('/guides/');
-  for (const [guide, tool] of [['paint-cans','paint'],['tile-boxes','tile'],['concrete-bags','concrete'],['gravel-volume','gravel'],['bricks-per-square-foot','brick'],['pavers-12x12-patio','pavers'],['wallpaper-rolls-pattern-repeat','wallpaper']]) {
+  for (const [guide, tool] of [['paint-cans','paint'],['tile-boxes','tile'],['concrete-bags','concrete'],['gravel-volume','gravel'],['bricks-per-square-foot','brick'],['pavers-12x12-patio','pavers'],['wallpaper-rolls-pattern-repeat','wallpaper'],['paver-base-and-sand','pavers']]) {
     await page.locator(`a[href="/guides/${guide}/"]`).click();
     await expect(page.getByRole('link', {name:'Open the calculator'})).toHaveAttribute('href', `/calculators/${tool}/`);
     await page.getByRole('link', {name:'Open the calculator'}).click();
@@ -99,4 +99,19 @@ test('Bing title warnings are addressed and flooring cost example is visible', a
   await expect(page).toHaveTitle('Wallpaper Rolls: Pattern Repeat Guide | Build Prep Kit');
   await expect(page.getByRole('heading',{level:1})).toHaveText('How many wallpaper rolls do I need with a pattern repeat?');
   expect((await page.title()).length).toBeLessThanOrEqual(70);
+});
+
+
+test('patio layer guide is discoverable, scoped and links to the gravel tool', async ({page}) => {
+  await page.goto('/calculators/pavers/');
+  await page.getByRole('link',{name:'Paver Base and Bedding Sand: Volume Guide'}).click();
+  await expect(page.getByText('48 ft³ (1.78 yd³)',{exact:false})).toBeVisible();
+  await expect(page.getByText('64 bags',{exact:false})).toBeVisible();
+  await expect(page.getByText('no dedicated bedding sand',{exact:false})).toBeVisible();
+  await page.getByRole('link',{name:'Open the gravel calculator'}).click();
+  await expect(page).toHaveURL(/\/calculators\/gravel\/$/);
+  await expect(page.getByRole('link',{name:'Calculate patio base and bedding volumes separately'})).toBeVisible();
+  await page.goto('/guides/bricks-per-square-foot/');
+  await expect(page.getByText('6.86 bricks per ft²',{exact:false})).toBeVisible();
+  await expect(page.getByText('747 bricks',{exact:false})).toBeVisible();
 });
