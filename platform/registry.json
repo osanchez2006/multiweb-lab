@@ -7,15 +7,15 @@
       "targetVersion": "V4",
       "branch": "develop/build-toolkit",
       "delivery": {
-        "version": "V91 SEO (audited V92, Bing V93)",
+        "version": "V91 SEO + IndexNow (Codex V95 report)",
         "commit": "af3f0fbfcd4d2c82b9f4d0d1f850eb3f639502c2",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/1",
         "preview": "https://faca01a9-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
         "domain": "https://buildprepkit.com/",
         "previewCommit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0",
         "releaseBranch": "release/build-prep-kit",
-        "cloudflareVersionReported": "64d0dfe7",
-        "rollbackVersionReported": "061dd04f",
+        "cloudflareVersionReported": "5b9b2a24",
+        "rollbackVersionReported": "64d0dfe7",
         "canonicalPages": 24
       },
       "lastKnownReference": {
@@ -46,13 +46,29 @@
           "google": "Sitemap accepted with 21 URLs before SEO release; 24 URL reread pending; homepage indexing request accepted.",
           "bing": "Owner screenshot: imported property, sitemap Success, 24 discovered, 0 errors/warnings.",
           "indexingConfirmed": false,
-          "trafficConfirmed": false
+          "trafficConfirmed": false,
+          "indexNow": {
+            "date": "2026-12-13",
+            "timeMadrid": "19:33",
+            "submitted": 13,
+            "http": 202,
+            "validation": "pending",
+            "source": "Codex report supplied by owner"
+          },
+          "bingScan": {
+            "pages": 24,
+            "errors": 0,
+            "warnings": 2,
+            "source": "Codex report supplied by owner"
+          },
+          "bingIndex": "Homepage live test indexable; old crawl noindex; selected calculators and three new guides discovered, pending crawl."
         }
       },
       "next": [
-        "Prepare optional IndexNow for next approved content release; no repeat submission of unchanged URLs.",
-        "Check GSC sitemap reread, indexing and search performance; Bing performance and inspection.",
-        "Review keyword map and organic distribution; no spend or spam.",
+        "Check IndexNow confirmation without repeating the batch.",
+        "Review CI of develop/build-toolkit-seo-v96; bundle next approved deployment, preserving private IndexNow key and submitting only changed URLs.",
+        "Check GSC sitemap reread, indexing and search performance; Bing performance after processing.",
+        "Continue keyword research and organic distribution; no spend or spam.",
         "Keep ads disabled until approval and applicable privacy/consent gates are resolved."
       ],
       "previousRegistrySnapshot": {
@@ -86,7 +102,12 @@
           "Mantener noindex y AdSense desactivado hasta autorización del titular"
         ]
       },
-      "statusAsOf": "2026-12-13"
+      "statusAsOf": "2026-12-13",
+      "candidate": {
+        "branch": "develop/build-toolkit-seo-v96",
+        "sha": "74188715018c79a8906ed176e0c9b95df396c438",
+        "status": "CI not yet confirmed; not deployed"
+      }
     },
     {
       "slug": "work-toolkit",
