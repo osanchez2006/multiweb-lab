@@ -1,4 +1,4 @@
-name: V85 Build Prep Kit public status
+name: V89 Build Prep Kit commercial public audit
 on:
   push:
     branches: [develop/multiweb-platform]
@@ -16,6 +16,8 @@ jobs:
           import urllib.request, urllib.error, json, re
           origin='https://buildprepkit.com'
           paths=['/','/about/','/how-it-works/','/limitations/','/projects/','/privacy/','/contact/','/legal/','/guides/','/sitemap.xml','/robots.txt','/ads.txt','/favicon.svg','/__adsense_audit_missing__/']+['/calculators/'+x+'/' for x in ['brick','concrete','flooring','gravel','paint','pavers','tile','wallpaper']]+['/guides/'+x+'/' for x in ['concrete-bags','flooring-boxes','gravel-volume','paint-cans','tile-boxes']]
+          from xml.etree import ElementTree as ET
+          indexable={p for p in paths if p.endswith('/') and p not in ['/projects/','/__adsense_audit_missing__/']}
           assets=set()
           errors=[]
           rows=[]
@@ -32,15 +34,84 @@ jobs:
                           row['seller_exact']=body.strip()==b'google.com, pub-6547043452427776, DIRECT, f08c47fec0942fa0'
                           row['plain_text']='text/plain' in r.headers.get('Content-Type','')
                           if not row['seller_exact'] or not row['plain_text']: errors.append('ads.txt content or type')
-                      expected=404 if path in ['/legal/','/__adsense_audit_missing__/'] else 200
+                      expected=404 if path=='/__adsense_audit_missing__/' else 200
                       if r.status!=expected: errors.append(path+' status')
-                      if path.endswith('/') and path!='/legal/':
-                          row['security_headers']=all(value in r.headers.get(key,'') for key,value in [('X-Content-Type-Options','nosniff'),('X-Frame-Options','DENY'),('Referrer-Policy','strict-origin-when-cross-origin'),('Permissions-Policy','camera=()'),('Content-Security-Policy-Report-Only',"default-src 'self'")])
-                          if not row['security_headers'] or not row['noindex_header'] or not row['noindex_html'] or row['rum_beacon'] or row['ads_script']: errors.append(path+' protections')
+                      if path.endswith('/'):
+                          row['security_headers']=all(value in r.headers.get(key,'') for key,value in [('X-Content-Type-Options','nosniff'),('X-Frame-Options','DENY'),('Referrer-Policy','strict-origin-when-cross-origin'),('Permissions-Policy','camera=()')])
+                          if not row['security_headers'] or row['rum_beacon'] or row['ads_script']: errors.append(path+' protections')
+                          if path in indexable:
+                              row['canonical_ok']=bool(re.search(rb'<link[^>]+rel=["\']canonical["\'][^>]+href=["\']'+re.escape((origin+path).encode())+rb'["\']',body,re.I))
+                              if row['noindex_header'] or row['noindex_html'] or not row['canonical_ok']: errors.append(path+' indexability')
+                          elif not (row['noindex_header'] or row['noindex_html']): errors.append(path+' expected noindex')
+                          if path=='/legal/':
+                              row['legal_present']=b'Legal notice' in body and b'Tax identification' in body and b'contact@buildprepkit.com' in body
+                              if not row['legal_present']: errors.append('legal structure')
+                          if path=='/privacy/':
+                              row['privacy_present']=b'Contact messages' in body and b'Gmail' in body
+                              if not row['privacy_present']: errors.append('privacy structure')
                           assets.update(m.decode() for m in re.findall(rb'(?:src|href)=["\'](/_astro/[^"\']+)["\']',body))
                       if path=='/contact/' and not row['public_alias_present']: errors.append('contact alias')
-                      if path=='/sitemap.xml': row['urls']=len(re.findall(rb'<loc>',body))
-                      if path=='/robots.txt': row['sitemap_declared']=b'Sitemap:' in body
+                      if path=='/sitemap.xml':
+                          urls=[x.text for x in ET.fromstring(body).iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+                          row['urls']=len(urls)
+                          row['exact_sitemap']=sorted(urls)==sorted(origin+p for p in indexable)
+                          if not row['exact_sitemap']: errors.append('sitemap mismatch')
+                      if path=='/robots.txt':
+                          row['sitemap_declared']=('Sitemap: '+origin+'/sitemap.xml').encode() in body
+                          row['crawl_allowed']=not bool(re.search(rb'^Disallow:\s*/\s*
+                      rows.append(row)
+              except Exception as e:
+                  rows.append({'path':path,'error_type':type(e).__name__})
+                  errors.append(path+' request failed')
+          assets.update(['/fonts/IBMPlexSans-Regular-Latin1.woff2','/fonts/IBMPlexSans-SemiBold-Latin1.woff2','/fonts/IBMPlexMono-Regular-Latin1.woff2'])
+          for path in sorted(assets):
+              try:
+                  try:
+                      r=urllib.request.urlopen(urllib.request.Request(origin+path,headers={'Accept-Encoding':'identity','User-Agent':'Multiweb-Public-Status/1.0','Cache-Control':'no-cache'}),timeout=12)
+                  except urllib.error.HTTPError as e: r=e
+                  with r:
+                      data=r.read()
+                      rows.append({'asset':path,'http':r.status,'bytes':len(data),'type':r.headers.get('Content-Type','')})
+                      if r.status!=200 or 'text/html' in r.headers.get('Content-Type',''): errors.append(path+' asset')
+              except Exception as e:
+                  rows.append({'asset':path,'error_type':type(e).__name__})
+                  errors.append(path+' asset failed')
+          # Verify Access after release; do not log response content.
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          direct=urllib.request.build_opener(NoRedirect())
+          from urllib.parse import urlsplit
+          technical='https://build-prep-kit.oscarsnzz2006-0ed.workers.dev'
+          for path in ['/', '/privacy/', '/legal/', '/ads.txt', '/index.html', '/legal/index.html']:
+              try:
+                  try:
+                      r=direct.open(urllib.request.Request(technical+path,headers={'User-Agent':'Multiweb-Public-Status/1.0','Cache-Control':'no-cache'}),timeout=12)
+                  except urllib.error.HTTPError as e: r=e
+                  with r:
+                      dest=urlsplit(r.headers.get('Location',''))
+                      access_redirect=r.status in (301,302,303,307,308) and bool(dest.hostname and dest.hostname.endswith('.cloudflareaccess.com'))
+                      denied=r.status in (401,403) and ('cloudflare' in r.headers.get('Server','').lower())
+                      rows.append({'technical_path':path,'http':r.status,'access_redirect':access_redirect,'denied':denied})
+                      if not (access_redirect or denied): errors.append('technical alias not verified protected: '+path)
+              except Exception as e:
+                  rows.append({'technical_path':path,'error_type':type(e).__name__})
+                  errors.append('technical alias request failed')
+          for path in ['/','/ads.txt']:
+              try:
+                  with urllib.request.urlopen(urllib.request.Request('https://www.buildprepkit.com'+path,headers={'User-Agent':'Multiweb-Public-Status/1.0','Cache-Control':'no-cache'}),timeout=12) as r:
+                      body=r.read()
+                      ok=r.status==200 and (body.strip()==b'google.com, pub-6547043452427776, DIRECT, f08c47fec0942fa0' if path=='/ads.txt' else b'Build Prep Kit' in body and b'cloudflareaccess.com' not in body)
+                      rows.append({'www_path':path,'http':r.status,'public_ok':ok,'final_host':urlsplit(r.url).hostname})
+                      if not ok: errors.append('www public check '+path)
+              except Exception as e:
+                  rows.append({'www_path':path,'error_type':type(e).__name__})
+                  errors.append('www request failed')
+          print(json.dumps({'checks':rows,'assets_checked':len(assets),'errors':errors},indent=2))
+          assert not errors,errors
+          PY
+,body,re.M))
+                          if not row['sitemap_declared'] or not row['crawl_allowed']: errors.append('robots configuration')
                       rows.append(row)
               except Exception as e:
                   rows.append({'path':path,'error_type':type(e).__name__})
