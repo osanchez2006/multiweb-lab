@@ -87,3 +87,16 @@ test('all eight calculators provide an additional worked example for English-spe
   await page.goto('/guides/wallpaper-rolls-pattern-repeat/');
   await expect(page.getByText('13 rolls',{exact:false})).toBeVisible();
 });
+
+
+test('Bing title warnings are addressed and flooring cost example is visible', async ({page}) => {
+  await page.goto('/guides/flooring-boxes/');
+  await expect(page).toHaveTitle('Flooring Boxes & Material Cost Guide | Build Prep Kit');
+  await expect(page.getByText('nine boxes cost $378',{exact:false})).toBeVisible();
+  await expect(page.getByText('eleven boxes cost $396',{exact:false})).toBeVisible();
+  expect((await page.title()).length).toBeLessThanOrEqual(70);
+  await page.goto('/guides/wallpaper-rolls-pattern-repeat/');
+  await expect(page).toHaveTitle('Wallpaper Rolls: Pattern Repeat Guide | Build Prep Kit');
+  await expect(page.getByRole('heading',{level:1})).toHaveText('How many wallpaper rolls do I need with a pattern repeat?');
+  expect((await page.title()).length).toBeLessThanOrEqual(70);
+});
