@@ -7,12 +7,16 @@
       "targetVersion": "V4",
       "branch": "develop/build-toolkit",
       "delivery": {
-        "version": "V83",
-        "commit": "365d08746d86ae432f109f6533b0d495d7969ec8",
+        "version": "V91 SEO (audited V92, Bing V93)",
+        "commit": "af3f0fbfcd4d2c82b9f4d0d1f850eb3f639502c2",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/1",
         "preview": "https://faca01a9-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
         "domain": "https://buildprepkit.com/",
-        "previewCommit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0"
+        "previewCommit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0",
+        "releaseBranch": "release/build-prep-kit",
+        "cloudflareVersionReported": "64d0dfe7",
+        "rollbackVersionReported": "061dd04f",
+        "canonicalPages": 24
       },
       "lastKnownReference": {
         "version": "V3.1",
@@ -22,24 +26,67 @@
       },
       "evidence": {
         "technical": {
-          "date": "2026-12-10",
-          "summary": "CI del SHA 365d087 superada. Tipos sin diagnósticos, 52 pruebas unitarias y 72 Chromium de V83 sobre el dominio. V84 repite 2 comprobaciones de navegador sobre metadatos y solicitudes externas.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/48644631955"
+          "date": "2026-12-13",
+          "summary": "V91 candidate 54 unit and 74 Chromium tests; typecheck/build/dry-run. V92 public audit 44/44 HTTP checks.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49138273633"
         },
         "deployment": {
-          "date": "2026-12-10",
-          "summary": "buildprepkit.com sigue en noindex, Worker build-prep-kit, versión Cloudflare 5c515e12 y reversión V81 b887e459. RUM desactivado. 32 recursos públicos con coincidencia exacta en cada una de dos modalidades de acceso. Preview histórica 2a4e8db conservada.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V84-BUILD-PREP-KIT-LIVE-AUDIT-2026-12-10.md"
+          "date": "2026-12-13",
+          "summary": "Public indexable production; exact 24 canonical URLs, protected technical alias, www redirect, no ads; Cloudflare version and rollback reported by Codex.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V92-SEO-LIVE-AUDIT-2026-12-13.md"
         },
         "users": null,
-        "monetization": null,
-        "profit": null
+        "monetization": {
+          "date": "2026-12-13",
+          "summary": "Owner screenshot: AdSense Preparing, ads.txt Authorized. Ads disabled; consent/privacy and Gmail role assessment pending. No confirmed revenue."
+        },
+        "profit": null,
+        "search": {
+          "date": "2026-12-13",
+          "google": "Sitemap accepted with 21 URLs before SEO release; 24 URL reread pending; homepage indexing request accepted.",
+          "bing": "Owner screenshot: imported property, sitemap Success, 24 discovered, 0 errors/warnings.",
+          "indexingConfirmed": false,
+          "trafficConfirmed": false
+        }
       },
       "next": [
-        "Verificar un buzón de destino autorizado y comprobar la recepción en contact@buildprepkit.com",
-        "Completar y publicar el aviso legal y la privacidad ampliada con datos autorizados",
-        "Mantener noindex y AdSense desactivado hasta autorización del titular"
-      ]
+        "Prepare optional IndexNow for next approved content release; no repeat submission of unchanged URLs.",
+        "Check GSC sitemap reread, indexing and search performance; Bing performance and inspection.",
+        "Review keyword map and organic distribution; no spend or spam.",
+        "Keep ads disabled until approval and applicable privacy/consent gates are resolved."
+      ],
+      "previousRegistrySnapshot": {
+        "asOf": "2026-12-10",
+        "delivery": {
+          "version": "V83",
+          "commit": "365d08746d86ae432f109f6533b0d495d7969ec8",
+          "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/1",
+          "preview": "https://faca01a9-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
+          "domain": "https://buildprepkit.com/",
+          "previewCommit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0"
+        },
+        "evidence": {
+          "technical": {
+            "date": "2026-12-10",
+            "summary": "CI del SHA 365d087 superada. Tipos sin diagnósticos, 52 pruebas unitarias y 72 Chromium de V83 sobre el dominio. V84 repite 2 comprobaciones de navegador sobre metadatos y solicitudes externas.",
+            "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/48644631955"
+          },
+          "deployment": {
+            "date": "2026-12-10",
+            "summary": "buildprepkit.com sigue en noindex, Worker build-prep-kit, versión Cloudflare 5c515e12 y reversión V81 b887e459. RUM desactivado. 32 recursos públicos con coincidencia exacta en cada una de dos modalidades de acceso. Preview histórica 2a4e8db conservada.",
+            "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V84-BUILD-PREP-KIT-LIVE-AUDIT-2026-12-10.md"
+          },
+          "users": null,
+          "monetization": null,
+          "profit": null
+        },
+        "next": [
+          "Verificar un buzón de destino autorizado y comprobar la recepción en contact@buildprepkit.com",
+          "Completar y publicar el aviso legal y la privacidad ampliada con datos autorizados",
+          "Mantener noindex y AdSense desactivado hasta autorización del titular"
+        ]
+      },
+      "statusAsOf": "2026-12-13"
     },
     {
       "slug": "work-toolkit",
