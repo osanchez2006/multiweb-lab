@@ -10,8 +10,8 @@ export const seo = {
     "purchase": "Compare full-can costs, not just price per gallon or litre. Save a separate estimate for each paint product."
   },
   "flooring": {
-    "title": "Flooring Calculator: Laminate, Vinyl & Wood Boxes",
-    "description": "Estimate laminate, vinyl plank or wood flooring boxes from square feet or metres, pack coverage and cutting waste. Compare material and underlay costs.",
+    "title": "Flooring Calculator: Boxes & Material Cost",
+    "description": "Estimate laminate, vinyl plank or wood flooring boxes from square feet or metres, pack coverage and cutting waste. Compare laminate, vinyl or wood material and underlay costs.",
     "heading": "How many boxes of flooring for a 12 × 15 ft room?",
     "example": "A rectangular room of 180 ft² needs 198 ft² with an illustrative 10% cutting allowance. At 22 ft² per box, buy nine boxes. At $42 per box, the flooring material costs $378 before any underlay, delivery or labour. Enter the actual box coverage rather than the size of one board.",
     "purchase": "Use the same method for laminate packs, engineered wood and boxed luxury vinyl plank (LVP/LVT). Sheet vinyl, carpet seams and plank-by-plank layouts need different calculations."
