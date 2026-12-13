@@ -36,10 +36,7 @@
           "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V92-SEO-LIVE-AUDIT-2026-12-13.md"
         },
         "users": null,
-        "monetization": {
-          "date": "2026-12-13",
-          "summary": "Owner screenshot: AdSense Preparing, ads.txt Authorized. Ads disabled; consent/privacy and Gmail role assessment pending. No confirmed revenue."
-        },
+        "monetization": null,
         "profit": null,
         "search": {
           "date": "2026-12-13",
@@ -62,11 +59,16 @@
             "source": "Codex report supplied by owner"
           },
           "bingIndex": "Homepage live test indexable; old crawl noindex; selected calculators and three new guides discovered, pending crawl."
+        },
+        "adsenseReview": {
+          "date": "2026-12-13",
+          "summary": "Owner screenshot: AdSense Preparing, ads.txt Authorized. Ads disabled; consent/privacy and Gmail role assessment pending. No confirmed revenue.",
+          "source": "V93 owner screenshot as documented in master; approval not confirmed"
         }
       },
       "next": [
         "Check IndexNow confirmation without repeating the batch.",
-        "Bundle validated V96 candidate into next approved deployment, preserving private IndexNow key and submitting only changed URLs.",
+        "Bundle validated V97 candidate into next approved deployment, preserving private IndexNow key and submitting only changed URLs.",
         "Check GSC sitemap reread, indexing and search performance; Bing performance after processing.",
         "Continue keyword research and organic distribution; no spend or spam.",
         "Keep ads disabled until approval and applicable privacy/consent gates are resolved."
@@ -104,10 +106,10 @@
       },
       "statusAsOf": "2026-12-13",
       "candidate": {
-        "branch": "develop/build-toolkit-seo-v96",
-        "sha": "74188715018c79a8906ed176e0c9b95df396c438",
-        "status": "CI success (54 unit, 76 Chromium); not deployed",
-        "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49150604747"
+        "branch": "develop/build-toolkit-seo-v97",
+        "sha": "c1c2d2eb5421a23c2ce47e943c02505fd725b5c7",
+        "status": "CI pending; not deployed",
+        "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49152113590"
       }
     },
     {
