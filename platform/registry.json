@@ -32,8 +32,8 @@
         },
         "deployment": {
           "date": "2026-12-13",
-          "summary": "Public indexable production; exact 24 canonical URLs, protected technical alias, www redirect, no ads; Cloudflare version and rollback reported by Codex.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V92-SEO-LIVE-AUDIT-2026-12-13.md"
+          "summary": "V97 post-IndexNow read-only audit 44/44; 24 canonical live URLs, protected technical alias, www redirect, no ads; Cloudflare version reported by Codex. Separate graph audit 24/24 reachable, no duplicates or unknown internal link targets; two title length warnings remain live until V97 deployment.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49152238542"
         },
         "users": null,
         "monetization": null,
@@ -58,7 +58,8 @@
             "warnings": 2,
             "source": "Codex report supplied by owner"
           },
-          "bingIndex": "Homepage live test indexable; old crawl noindex; selected calculators and three new guides discovered, pending crawl."
+          "bingIndex": "Homepage live test indexable; old crawl noindex; selected calculators and three new guides discovered, pending crawl.",
+          "graphAudit": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49152587735"
         },
         "adsenseReview": {
           "date": "2026-12-13",
@@ -67,11 +68,11 @@
         }
       },
       "next": [
-        "Check IndexNow confirmation without repeating the batch.",
-        "Bundle validated V97 candidate into next approved deployment, preserving private IndexNow key and submitting only changed URLs.",
-        "Check GSC sitemap reread, indexing and search performance; Bing performance after processing.",
-        "Continue keyword research and organic distribution; no spend or spam.",
-        "Keep ads disabled until approval and applicable privacy/consent gates are resolved."
+        "Promote only approved tested V97 through local private build and Cloudflare; preserve IndexNow key, no ads, 25 canonical URLs. Audit public after deployment.",
+        "Bing: verify old batch status, submit only V97 changed URLs once; complete 8 outstanding research seeds if quota allows.",
+        "Google Search Console: check actual indexing, sitemap reread and performance; AdSense: status and consent preparation only.",
+        "Publish prepared English assets via authorized accounts and eligible editorial submission routes; measure organic results, no paid promotion.",
+        "Resolve privacy/Gmail processor assessment and certified CMP before ad activation; do not mark monetization observed without evidence."
       ],
       "previousRegistrySnapshot": {
         "asOf": "2026-12-10",
@@ -108,7 +109,7 @@
       "candidate": {
         "branch": "develop/build-toolkit-seo-v97",
         "sha": "c1c2d2eb5421a23c2ce47e943c02505fd725b5c7",
-        "status": "CI pending; not deployed",
+        "status": "CI success (54 unit, 78 Chromium), 25 canonical synthetic release pages; not deployed",
         "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49152113590"
       }
     },
