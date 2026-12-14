@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { slugs } from '../../src/lib/tools';
 
 test('filters the HTML tool catalog by search terms and category', async ({ page }) => {
   await page.goto('/');
@@ -16,11 +17,11 @@ test('filters the HTML tool catalog by search terms and category', async ({ page
   await expect(page.getByRole('link', { name: /Paver calculator/ })).toBeHidden();
 });
 
-test('all eight calculators remain linked with JavaScript disabled', async ({ browser, baseURL }) => {
+test('all calculators remain linked with JavaScript disabled', async ({ browser, baseURL }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
   try {
     await page.goto('/');
-    await expect(page.locator('.tool-cards').getByRole('link')).toHaveCount(11);
+    await expect(page.locator('.tool-cards').getByRole('link')).toHaveCount(slugs.length + 1);
     await expect(page.getByLabel('Search tools')).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   } finally { await page.close(); }
