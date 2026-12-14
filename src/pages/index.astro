@@ -2,19 +2,20 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import AdSlot from '../components/AdSlot.astro';
 import ToolCards from '../components/ToolCards.astro';
+import { slugs } from '../lib/tools';
 import { categories } from '../content/directory';
 ---
-<SiteLayout title="Free Construction & Home Improvement Calculators" description="Estimate materials for DIY and renovation: bricks, pavers, flooring, paint, tiles, concrete, gravel, mulch, insulation and wallpaper. Calculate full packs, cost and shopping lists.">
+<SiteLayout title="Free Construction & Home Improvement Calculators" description="Free DIY and construction calculators for flooring, masonry, paint, decking, roofing, insulation and landscaping. Estimate quantities, full packs and material costs.">
   <div class="shell">
     <section id="calculators" class="home-directory" aria-labelledby="calculators-title">
       <header class="directory-header">
         <h1 id="calculators-title">Construction and DIY material calculators</h1>
-        <p class="lede">Estimate materials for renovation, construction and outdoor jobs. Free calculators in metric or imperial units. No account required. Save estimates locally if you want to plan by project.</p>
+        <p class="lede">Explore {slugs.length} free calculators for renovation, construction, roofing, decking and outdoor projects. Use metric or US imperial units. No account required. Save estimates locally if you want to plan by project.</p>
       </header>
       <div class="directory-filters fields" data-directory-controls hidden>
         <div class="field">
           <label for="tool-search">Search tools</label>
-          <input id="tool-search" data-tool-search type="search" placeholder="e.g. patio or wallpaper" autocomplete="off" />
+          <input id="tool-search" data-tool-search type="search" placeholder="e.g. deck boards, drywall or sand" autocomplete="off" />
         </div>
         <div class="field">
           <label for="tool-category">Category</label>
