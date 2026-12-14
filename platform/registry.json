@@ -101,7 +101,7 @@
       },
       "next": [
         "Initial campaign scheduling complete per Codex; verify future publications when due. V100 and V102 media drafts remain held as applicable; no duplicates or paid promotion.",
-        "V102 grouped functional candidate replaces V101 and V100; only release after final visual review, exact commit confirmation and owner's authorization, preserve legal profile/IndexNow/rollback.",
+        "V102 grouped candidate replaces V101/V100, exact head CI and visual samples verified. Await owner's authorization for one grouped release, preserve legal profile/IndexNow/rollback; ads disabled.",
         "Import fresh page-level GSC/Bing exports after report dates advance; use factory planner and keep sources/markets separate.",
         "Continue bounded evidence-based expansion; no automated uncontrolled publication or fabricated volumes. No ad/CMP scripts until unresolved gates cleared."
       ],
@@ -139,11 +139,12 @@
       "statusAsOf": "2026-12-14",
       "candidate": {
         "branch": "develop/build-toolkit-factory-v102",
-        "sha": "711ac6dba038739cd82099da8de29d724df5f678",
-        "status": "Exact functional CI success (110 unit + 164 Chromium), 50 calculators, 67 synthetic canonical pages, category-first responsive directory and 16 new rectangular sketches. Not deployed. Later test-only visual review head 61a3b5815862fa3bb0bf08aabaa0d9eda8f349f2 pending verification.",
-        "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49354128999",
+        "sha": "61a3b5815862fa3bb0bf08aabaa0d9eda8f349f2",
+        "status": "Exact head CI success: 110 unit +164 Chromium; 50 calculators, exact 67 canonical pages in synthetic release, actual desktop/mobile screenshots reviewed. Not deployed.",
+        "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49354764630",
         "visualCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49354764630",
-        "fallbackCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49330145865"
+        "fallbackCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49330145865",
+        "functionalCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49354128999"
       },
       "previousCommercialSnapshot": {
         "delivery": {
