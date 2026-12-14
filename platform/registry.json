@@ -14,8 +14,8 @@
         "domain": "https://buildprepkit.com/",
         "previewCommit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0",
         "releaseBranch": "release/build-prep-kit",
-        "cloudflareVersionReported": null,
-        "rollbackVersionReported": null,
+        "cloudflareVersionReported": "e217e31f-f82c-4c40-a97d-5cdd0823a95a",
+        "rollbackVersionReported": "5b9b2a24",
         "canonicalPages": 25
       },
       "lastKnownReference": {
@@ -32,7 +32,7 @@
         },
         "deployment": {
           "date": "2026-12-14",
-          "summary": "Release branch equals approved V97 SHA; 45/45 live checks, 25 exact canonical pages, both flagged titles shortened, new guide and no ad/CMP scripts, Access and www verified. Graph audit 25/25 reachable, no orphan or title warnings. Worker version/rollback not provided in latest Codex summary.",
+          "summary": "Release branch equals approved V97 SHA; 45/45 live checks, 25 exact canonical pages, both flagged titles shortened, new guide and no ad/CMP scripts, Access and www verified. Graph audit 25/25 reachable, no orphan or title warnings. Worker version/rollback not provided in latest Codex summary. Codex subsequently reported active version e217e31f-f82c-4c40-a97d-5cdd0823a95a and rollback 5b9b2a24.",
           "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49259127535"
         },
         "users": null,
@@ -40,8 +40,8 @@
         "profit": null,
         "search": {
           "date": "2026-12-13",
-          "google": "Sitemap accepted with 21 URLs before SEO release; 24 URL reread pending; homepage indexing request accepted.",
-          "bing": "Owner screenshot: imported property, sitemap Success, 24 discovered, 0 errors/warnings.",
+          "google": "Codex V98: Dec 10–12 2026 CSV 0 impressions, 0 clicks, CTR/position empty. Sitemap dashboard 21 discovered; index report cutoff Dec 11: 21 historical noindex exclusions. Current 25 public canonical pages verified; effective indexing not confirmed.",
+          "bing": "Codex V98: last sitemap read 24 discovered, performance still preparing; no newer verified query volume.",
           "indexingConfirmed": false,
           "trafficConfirmed": false,
           "indexNow": {
@@ -61,27 +61,34 @@
           "bingIndex": "Homepage live test indexable; old crawl noindex; selected calculators and three new guides discovered, pending crawl.",
           "graphAudit": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49259282892",
           "latestSitemapPublicCount": 25,
-          "v97IndexNow": "Not confirmed in supplied latest Codex report; inspect local ledger before any send.",
+          "v97IndexNow": {
+            "date": "2026-12-13",
+            "timeMadrid": "20:41",
+            "submitted": 9,
+            "http": 200,
+            "source": "Codex V98 report supplied by owner",
+            "status": "Receipt confirmed; actual indexing not established. Do not repeat."
+          },
           "bingKeywordResearch": "Codex reports query limit again on Dec 14; no new verified volume."
         },
         "adsenseReview": {
           "date": "2026-12-14",
-          "summary": "Still under review, ads.txt Authorized per Codex. European and US drafts saved, old European message published in panel lacks decline, no scripts active in live audit. Consent/privacy gates remain open.",
-          "source": "Codex report supplied by owner, 2026-12-14; public audit 49259127535"
+          "summary": "Codex V98: Preparing, ads.txt Authorized. Canonical privacy URL saved and verified in draft and old European message. European explicit decline draft, no logo warning; US draft unpublished. Ads disabled. Old published message and real CMP/withdrawal and legal processor assessment remain pre-activation gates.",
+          "source": "Codex V98 report supplied by owner; independent live audit 49259127535"
         },
         "distribution": {
           "date": "2026-12-14",
-          "directory": "The Free Tools Directory received submission, editorial approval pending; no backlink confirmed.",
-          "social": "Original V97 campaign ZIP ready; not published, authorized account access pending.",
-          "github": "Curated listing proposal prepared; PR not opened.",
-          "source": "Codex report supplied by owner"
+          "directory": "Submission received, not found in public directory search, approval and backlink unconfirmed; do not resubmit.",
+          "social": "Original campaign ZIP checksum and 4 pins/3 shorts verified by Codex. Only personal sessions available; 0 published, 0 scheduled. Owner must authenticate authorized brand profiles.",
+          "github": "No duplicate brand/domain in fork data; catalog proposal pending, connector branch creation failed 403 Resource not accessible by integration; Codex reports read-only fork.",
+          "source": "Codex V98 report and ChatGPT GitHub read/write attempt"
         }
       },
       "next": [
-        "Recover local V97 release, IndexNow ledger and GSC/Bing exports; never re-submit known batch.",
-        "AdSense: correct privacy URL and safe three-choice draft/optimization settings; no ads or CMP script activation; resolve privacy and withdrawal tests before activation.",
-        "Use existing original V97 campaign ZIP with authorized brand profiles; no duplicate directory submission, optional single eligible catalog PR.",
-        "Measure real indexing, query and traffic data when available; do not treat approval or listing acceptance as controllable."
+        "Owner authenticates authorized Pinterest and YouTube brand profiles in existing Codex session; then Codex publishes prepared campaign, reports actual URLs.",
+        "Check GSC/Bing later when newer crawl/report data exists. No duplicate indexing requests or IndexNow submissions. Current data: GSC 0 impressions/0 clicks Dec 10–12.",
+        "Await AdSense review and directory moderation; do not resubmit. No ads or CMP script activation until unresolved consent and privacy gates cleared.",
+        "Optional catalog listing only with authorized fork write access; no repeated permission attempts. Continue based on measured organic results; avoid unnecessary deploys."
       ],
       "previousRegistrySnapshot": {
         "asOf": "2026-12-10",
@@ -118,7 +125,7 @@
       "candidate": {
         "branch": "develop/build-toolkit-seo-v97",
         "sha": "c1c2d2eb5421a23c2ce47e943c02505fd725b5c7",
-        "status": "V97 live content verified; private Cloudflare version and rollback evidence outstanding",
+        "status": "V97 live content verified; active Worker and rollback reported by Codex; IndexNow V97 HTTP 200 receipt reported",
         "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49152113590"
       },
       "previousCommercialSnapshot": {
