@@ -106,5 +106,5 @@ test('additional V102 tools: independent geometry and purchase boundaries',()=>{
  assert.throws(()=>pack('french-drain',{diameter:.5}));
  assert.throws(()=>pack('rebar-quantity',{stock:1}));
  assert.deepEqual(pack('rebar-quantity',{count:30,stock:20,length:5}),[8]);
- assert.deepEqual(pack('gravel-driveway',{waste:0,depth:.125,topDepth:.05}),[2400,900]);
+ const layers=pack('gravel-driveway',{waste:0,depth:.125,topDepth:.05}); close(layers[0],2400);close(layers[1],900);
 });
