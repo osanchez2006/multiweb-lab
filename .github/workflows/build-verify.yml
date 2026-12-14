@@ -1,7 +1,7 @@
 name: Build Prep Kit verification
 on:
   push:
-    branches: [develop/build-toolkit, develop/build-toolkit-seo-v91, develop/build-toolkit-seo-v96, develop/build-toolkit-seo-v97, develop/build-toolkit-factory-v100, develop/build-toolkit-factory-v100-expansion]
+    branches: [develop/build-toolkit, develop/build-toolkit-seo-v91, develop/build-toolkit-seo-v96, develop/build-toolkit-seo-v97, develop/build-toolkit-factory-v100, develop/build-toolkit-factory-v100-expansion, develop/build-toolkit-factory-v101]
 permissions:
   contents: read
 jobs:
@@ -67,14 +67,17 @@ jobs:
           ADSENSE_PUBLISHER: ca-pub-0000000000000000
         run: |
           npm run build
+          node --experimental-strip-types --input-type=module -e "import {slugs} from './src/lib/tools.ts'; process.stdout.write(JSON.stringify(slugs))" > /tmp/build-prep-kit-tool-slugs.json
           python3 - <<'PY'
+          import json
           from pathlib import Path
           from xml.etree import ElementTree as ET
           root = Path('dist')
           origin = 'https://buildprepkit.com'
           paths = ['', 'about/', 'how-it-works/', 'limitations/', 'privacy/', 'contact/', 'legal/', 'guides/']
-          paths += ['calculators/'+slug+'/' for slug in ['brick','concrete','flooring','gravel','paint','pavers','tile','wallpaper','mulch','insulation']]
+          paths += ['calculators/'+slug+'/' for slug in json.loads(Path('/tmp/build-prep-kit-tool-slugs.json').read_text())]
           paths += ['guides/'+slug+'/' for slug in ['concrete-bags','flooring-boxes','gravel-volume','paint-cans','tile-boxes','bricks-per-square-foot','pavers-12x12-patio','wallpaper-rolls-pattern-repeat','paver-base-and-sand']]
+          assert len(paths) == len(set(paths)) == 57, paths
           for path in paths:
               html = (root/path/'index.html').read_text()
               assert f'href="{origin}/{path}"' in html, path
