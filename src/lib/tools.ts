@@ -1,6 +1,7 @@
 import type { Dimension } from './units.ts';
+import { expansionSlugs, expansionTools } from './expansion.ts';
 
-export const slugs = ['paint', 'flooring', 'tile', 'concrete', 'pavers', 'brick', 'gravel', 'wallpaper', 'mulch', 'insulation'] as const;
+export const slugs = ['paint', 'flooring', 'tile', 'concrete', 'pavers', 'brick', 'gravel', 'wallpaper', 'mulch', 'insulation', ...expansionSlugs] as const;
 export type Slug = (typeof slugs)[number];
 export const currencies = ['EUR', 'USD', 'GBP', 'CAD', 'AUD', 'NZD', 'MXN', 'CHF', 'JPY', 'INR', 'BRL', 'ZAR'] as const;
 export type Currency = (typeof currencies)[number];
@@ -50,6 +51,7 @@ const bulkPrice = (id: string, label: string, priceBasis: Dimension, mode: numbe
   ({ ...price, id, label, priceBasis, when: inMode(mode) });
 
 export const tools = {
+  ...expansionTools,
   paint: {
     name: 'Paint calculator',
     fields: [
