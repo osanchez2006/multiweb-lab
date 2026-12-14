@@ -115,7 +115,7 @@ export const expansion={
     q:'Should I use the whole gap depth?',a:'No. Use only the specified sealant bead depth, not the depth of any backing material or empty cavity.',
     source:{label:'Tremco sealant calculator',url:'https://www.tremcosealants.com/resources/tools-calculators/sealant-calculator'},
     fields:[[length('length','Length of one joint',10),small('width','Specified bead width',.01),small('depth','Specified bead depth',.005),count('Identical joints'),{id:'mode',label:'Specified bead cross-section',dimension:'number',min:0,max:1,initial:0,integer:true,options:['Rectangle','Triangle']}],[qty('pack','Label cartridge volume',.0003,'yieldVolume',.00001,1),extra(0),price('price','Price per cartridge')]],
-    model:v=>{const vol=value(v,'length')*value(v,'width')*value(v,'depth')*value(v,'count')*(value(v,'mode')===1?.5:1),r=adjusted(vol,v);return order('Sealant cartridges',r,value(v,'pack'),'yieldVolume','pack',[metric('Sealant volume',r*1000,'volume'),metric('Volume before allowance',vol*1000,'volume')]);},expected:[2]
+    model:v=>{const vol=value(v,'length')*value(v,'width')*value(v,'depth')*value(v,'count')*(value(v,'mode')===1?.5:1),r=adjusted(vol,v);return order('Sealant cartridges',r,value(v,'pack'),'yieldVolume','cartridge',[metric('Sealant volume',r*1000,'volume'),metric('Volume before allowance',vol*1000,'volume')]);},expected:[2]
   }),
   'gravel-driveway':define({
     name:'Gravel driveway',material:'Driveway gravel layers',category:'garden',icon:'gravel',related:['gravel','pavers','concrete'],terms:'gravel driveway calculator driveway stone cost base surface gravel tonnage',
