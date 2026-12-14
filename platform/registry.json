@@ -87,11 +87,16 @@
           "date": "2026-12-14",
           "summary": "V100 read-only opportunity planner and strict page CSV import; platform run 49303032647 (20 tests including 9 factory; generated app 9 tests). Full historical G32–G66 bank 45,551 distinct rows scanned for 7 material families, 1,379 filtered rows, 887 review-quantity; not current demand. Mulch pilot CI 56 unit+80 browser; insulation and 9 guide quick answers expansion CI success (58 unit + 82 browser, 27 synthetic canonical pages). Original social campaign still not confirmed published. No new spend or live changes.",
           "source": "https://github.com/osanchez2006/multiweb-lab/tree/develop/multiweb-platform/platform/factory"
+        },
+        "expansion": {
+          "date": "2026-12-14",
+          "summary": "V101 adds 33 tools to V100 (35 compared with live V97). Full bank 45,551 distinct; 1,224 candidate rows across 30 material families (688 quantity-intent review, not approved keywords); three high-demand measurement tools added via separate current public KWS Trends US reports. 14 reports documented; exact site/competitor traffic unavailable. Full exact-head CI passed; no production, DNS, other product, ad or spend changes.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V101-BUILD-PREP-KIT-MASS-EXPANSION-2026-12-14.md"
         }
       },
       "next": [
         "Initial campaign scheduling complete per Codex; verify actual publication after scheduled times and collect outbound click data. No duplicates. V100 second wave only after initial campaign; hold new-route assets until canonical routes live.",
-        "V100 expansion CI confirmed; one local authorized release only if remaining private release gates pass, retain V97 rollback, exact private profile and existing IndexNow key. No deploy if CI not green.",
+        "V101 grouped candidate supersedes V100 deployment prompt; 249 tests and exact 60 synthetic canonical pages verified. No deploy yet at owner request. One later authorized local release after all private gates, preserving V97 rollback, real profile and existing key.",
         "Import fresh page-level GSC/Bing exports after report dates advance; use factory planner and keep sources/markets separate.",
         "Continue bounded evidence-based expansion; no automated uncontrolled publication or fabricated volumes. No ad/CMP scripts until unresolved gates cleared."
       ],
@@ -128,11 +133,11 @@
       },
       "statusAsOf": "2026-12-14",
       "candidate": {
-        "branch": "develop/build-toolkit-factory-v100-expansion",
-        "sha": "025893466fe1a5901b85aa9f0d81cf21bc4af10e",
-        "status": "CI success (58 unit, 82 Chromium), 27 canonical pages in synthetic release; not deployed.",
-        "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49303554964",
-        "fallbackCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49302473057"
+        "branch": "develop/build-toolkit-factory-v101",
+        "sha": "d374dbb6d757eea0176797363bacb86de61baf8c",
+        "status": "CI success (101 unit + 148 Chromium); 43 calculators, exact 60 canonical pages in synthetic release; not deployed. V100 incorporated. User requested grouped work and has not authorized Codex prompt yet.",
+        "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49330145865",
+        "fallbackCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49303554964"
       },
       "previousCommercialSnapshot": {
         "delivery": {
@@ -153,6 +158,13 @@
           "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49152238542"
         },
         "asOf": "2026-12-13"
+      },
+      "previousCandidateV100": {
+        "branch": "develop/build-toolkit-factory-v100-expansion",
+        "sha": "025893466fe1a5901b85aa9f0d81cf21bc4af10e",
+        "status": "CI success (58 unit, 82 Chromium), 27 canonical pages in synthetic release; not deployed.",
+        "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49303554964",
+        "fallbackCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49302473057"
       }
     },
     {
