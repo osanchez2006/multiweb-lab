@@ -20,7 +20,7 @@ test('all eight calculators remain linked with JavaScript disabled', async ({ br
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
   try {
     await page.goto('/');
-    await expect(page.locator('.tool-cards').getByRole('link')).toHaveCount(9);
+    await expect(page.locator('.tool-cards').getByRole('link')).toHaveCount(10);
     await expect(page.getByLabel('Search tools')).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   } finally { await page.close(); }
