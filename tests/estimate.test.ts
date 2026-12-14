@@ -103,3 +103,23 @@ test('CSV uses UTF-8 BOM, CRLF, decimal dots, the active units and numeric price
     '',
   ]);
 });
+
+test('mulch: exact metric bag threshold and costs, per-bed deductions', () => {
+  const v = {...defaultValues('mulch'),mode:1,price:6};
+  assert.equal(estimate('mulch',v,'EUR').purchases[0].packs,18);
+  assert.equal(estimate('mulch',v,'EUR').cost,108);
+  assert.equal(estimate('mulch',{...v,count:2,deduction:2},'EUR').purchases[0].packs,30);
+  assert.equal(estimate('mulch',{...v,length:4.0001},'EUR').purchases[0].packs,19);
+  assert.throws(()=>estimate('mulch',{...v,deduction:12},'EUR'),{field:'deduction'});
+  assert.throws(()=>estimate('mulch',{...v,pack:0},'EUR'),{field:'pack'});
+});
+test('mulch: imperial volume bags, bulk purchase, allowance and blank price',()=>{
+  const v = {...defaultValues('mulch'),length:fromDisplay(12,'length','imperial'),width:fromDisplay(10,'length','imperial'),depth:fromDisplay(3,'tileLength','imperial'),pack:fromDisplay(2,'yieldVolume','imperial'),mode:1,price:4};
+  assert.equal(estimate('mulch',v,'USD').purchases[0].packs,15);
+  assert.equal(estimate('mulch',v,'USD').cost,60);
+  assert.equal(estimate('mulch',{...v,waste:10},'USD').purchases[0].packs,17);
+  const bulk=estimate('mulch',{...v,mode:0,volumePrice:undefined},'USD');
+  close(toDisplay(bulk.purchases[0].packs,'bulkVolume','imperial'),30/27);
+  assert.equal(bulk.cost,undefined);
+  assert.match(shoppingCsv(estimate('mulch',v,'USD'),'imperial'),/Mulch,15,bag,2,ft³,4,60,USD/);
+});
