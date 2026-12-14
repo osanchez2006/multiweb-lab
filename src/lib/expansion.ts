@@ -238,7 +238,7 @@ export const expansion={
     formula:'Multiply net tile area by allowance and divide by the matching manufacturer coverage per full bag. Round up.',
     example:'12 m² at a label coverage of 3 m² per bag plus 10% needs 13.2 m²: 5 bags.',
     heading:'How many thinset bags for 200 sq ft?',us:'If your exact product and trowel combination covers 50 ft² per bag, 200 ft² plus 10% needs 220 ft²: 5 bags.',
-    limit:'The tool does not choose trowel, adhesive, mortar thickness or substrate preparation. Follow the manufacturer's installation and transfer requirements for the actual tile and location.',
+    limit:'The tool does not choose trowel, adhesive, mortar thickness or substrate preparation. Follow the manufacturer’s installation and transfer requirements for the actual tile and location.',
     q:'Why not use a fixed kg per square metre?',a:'Coverage changes with trowel, product, back-buttering and substrate. Use the published coverage for the specified method.',
     source:{label:'CUSTOM thinset coverage resources',url:'https://www.custombuildingproducts.com/products/customblend-economical-non-modified-thin-set-mortar'},
     fields:[rectangle(),[area('pack','Chart coverage per full bag',3),extra(),price('price','Price per bag')]],model:coverage('Tile adhesive','bag'),expected:[5]
@@ -268,7 +268,7 @@ export const expansion={
   }),
   'concrete-block':define({
     name:'Concrete block',material:'Concrete masonry blocks',category:'construction',icon:'brick',related:['brick','concrete','gravel'],terms:'concrete block calculator cmu block estimator concrete masonry unit hollow block',
-    tagline:'Wall area, layers & pallets',intro:'Estimate concrete masonry units for a specified wall from actual block face dimensions, mortar joints, openings and layers.',
+    tagline:'Wall area, layers & pallets',intro:'Estimate concrete masonry units for a specified wall from installed joint-inclusive block modules, openings and specified layers.',
     formula:'Adjusted wall area = (length × height − openings) × layers × allowance. Divide by the joint-inclusive block face module, round up units, then round up full pallets.',
     example:'A 4 × 3 m wall with 0.4 × 0.2 m installed modules needs 150 blocks before waste. With 10% extra and 60 per pallet, order 3 pallets.',
     heading:'How many 8 × 16 inch nominal blocks for 100 sq ft?',us:'A joint-inclusive 8 × 16 in module covers 128 in². 100 ft² divided by that module is 112.5; with 10% extra, estimate 124 units before rounding to pallets.',
