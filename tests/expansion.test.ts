@@ -8,8 +8,8 @@ import { shoppingCsv } from '../src/lib/csv.ts';
 
 const close=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-8, a+' != '+b);
 const pack=(s:typeof expansionSlugs[number],v:Record<string,number|undefined>={})=>estimate(s,{...defaultValues(s),...v},'USD').purchases.map(p=>p.packs);
-test('V101 has 43 distinct calculators, 33 additional models, unique input ids and defined defaults',()=>{
- assert.equal(slugs.length,43);assert.equal(expansionSlugs.length,33);assert.equal(new Set(slugs).size,43);
+test('V101 has 50 distinct calculators, 40 additional models, unique input ids and defined defaults',()=>{
+ assert.equal(slugs.length,50);assert.equal(expansionSlugs.length,40);assert.equal(new Set(slugs).size,50);
  for(const slug of slugs){
    const fields=tools[slug].fields.flat() as import('../src/lib/tools.ts').Field[];
    assert.equal(new Set(fields.map(f=>f.id)).size,fields.length,slug);
@@ -97,4 +97,14 @@ test('area, cubic yard and board feet: independent geometry and US price convers
  const b=estimate('board-foot',{...defaultValues('board-foot'),length:fromDisplay(12,'length','imperial'),width:fromDisplay(6,'tileLength','imperial'),thickness:fromDisplay(2,'tileLength','imperial'),count:1,price:5/fromDisplay(1,'boardFoot','imperial')},'USD');
  close(toDisplay(b.purchases[0].packs,'boardFoot','imperial'),12);
  close(b.cost!,60);
+});
+
+test('additional V102 tools: independent geometry and purchase boundaries',()=>{
+ assert.deepEqual(pack('linear-feet',{area:fromDisplay(100,'area','imperial'),face:fromDisplay(6,'tileLength','imperial'),stock:fromDisplay(10,'length','imperial')}),[20]);
+ assert.deepEqual(pack('concrete-steps',{count:4,width:fromDisplay(3,'length','imperial'),tread:fromDisplay(12,'tileLength','imperial'),rise:fromDisplay(6,'tileLength','imperial'),pack:fromDisplay(.6,'yieldVolume','imperial')}),[25]);
+ assert.deepEqual(pack('caulk',{mode:1}),[1]);
+ assert.throws(()=>pack('french-drain',{diameter:.5}));
+ assert.throws(()=>pack('rebar-quantity',{stock:1}));
+ assert.deepEqual(pack('rebar-quantity',{count:30,stock:20,length:5}),[8]);
+ assert.deepEqual(pack('gravel-driveway',{waste:0,depth:.125,topDepth:.05}),[2400,900]);
 });
