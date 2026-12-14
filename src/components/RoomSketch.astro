@@ -14,6 +14,7 @@ const caption = {
   pavers: 'The staggered courses illustrate a paving pattern. Check edge cuts and your actual layout on site.',
   brick: 'Elevation of one wall leaf in running bond. The drawing omits openings and individual cuts.',
   gravel: 'Plan view of one area. Measure depth separately and account for uneven ground.',
+  mulch: 'Plan view of one bed. Measure excluded areas and additional mulch depth separately.',
   wallpaper: 'First wall in elevation. Vertical lines illustrate drops and omit pattern alignment and cuts.',
 }[slug];
 const title = {
@@ -24,10 +25,11 @@ const title = {
   pavers: 'Paving layout schematic',
   brick: 'Brick wall schematic',
   gravel: 'Gravel layer schematic',
+  mulch: 'Mulch layer schematic',
   wallpaper: 'Wallpaper drops schematic',
 }[slug];
 const staticPattern = slug === 'concrete' ? 'M6 4l2 1m9 6l1-2m9 2l2 1m8-6l2-1'
-  : slug === 'gravel' ? 'M4 5l2-2 2 2-2 2z M16 12l3-1 1 3-3 1z M29 6l2-2 3 2-2 2z M40 13l1 2-3 1z'
+  : (slug === 'gravel' || slug === 'mulch') ? 'M4 5l2-2 2 2-2 2z M16 12l3-1 1 3-3 1z M29 6l2-2 3 2-2 2z M40 13l1 2-3 1z'
   : 'M0 0H44 M0 10H44 M13 0V10 M35 10V20';
 ---
 <figure class="room-sketch" data-room-sketch>
