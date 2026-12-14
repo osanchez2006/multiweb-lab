@@ -51,6 +51,13 @@ export const seo = {
     "example": "For a specified 3 in layer, the volume is 12 × 10 × 3 ÷ 12 = 30 ft³. With 10% extra, allow 33 ft³ (about 1.22 yd³). If the supplier’s bulk density is 100 lb/ft³, that equals 3,300 lb or 1.65 US short tons. This density is illustrative; check it with your supplier.",
     "purchase": "Compare loose gravel by cubic yard or tonne with bags sold by weight. Do not assume a density or layer thickness for load-bearing or drainage design."
   },
+  "insulation": {
+    "title": "Insulation Calculator: Batts, Rolls & Packs",
+    "description": "Estimate how many insulation packages to buy from net square feet or metres, labelled coverage and allowance. For specified batt or roll products.",
+    "heading": "How many insulation packages for 400 sq ft?",
+    "example": "For a measured net area of 400 ft² and an illustrative 5% extra, allow 420 ft². If the selected product label specifies 40 ft² per package at its required rating, round 420 ÷ 40 up to 11 packages. At an illustrative $55 per pack, the material cost is $605. These are sample inputs, not a recommended product or rating.",
+    "purchase": "Check the actual cavity width, product specification and installation requirements before buying. The calculator does not determine thermal performance, energy savings, fire safety or suitability."
+  },
   "mulch": {
     "title": "Mulch Calculator: Cubic Yards, Bags & Cost",
     "description": "Calculate mulch for garden beds in cubic yards or cubic metres. Compare bulk volume, full bags and material cost using your supplier's bag size.",
