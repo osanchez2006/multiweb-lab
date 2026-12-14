@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { slugs } from '../../src/lib/tools';
 
 test('development metadata is unique and no preview page creates advertising requests', async ({ page, request, baseURL }) => {
-  const tools = ['paint', 'flooring', 'tile', 'concrete', 'pavers', 'brick', 'gravel', 'wallpaper', 'mulch', 'insulation'];
+  test.setTimeout(180_000);
+  const tools = slugs;
   const declared = new Set<string>();
   const titles = new Set<string>();
   const externalRequests: string[] = [];
@@ -107,7 +109,7 @@ test('patio layer guide is discoverable, scoped and links to the gravel tool', a
   await page.getByRole('link',{name:'Paver Base and Bedding Sand: Volume Guide'}).click();
   await expect(page.getByText('48 ft³ (1.78 yd³)',{exact:false})).toBeVisible();
   await expect(page.getByText('64 bags',{exact:false})).toBeVisible();
-  await expect(page.getByText('no dedicated bedding sand',{exact:false})).toBeVisible();
+  await expect(page.getByText('Use the paver base calculator',{exact:false})).toBeVisible();
   await page.getByRole('link',{name:'Open the gravel calculator'}).click();
   await expect(page).toHaveURL(/\/calculators\/gravel\/$/);
   await expect(page.getByRole('link',{name:'Calculate patio base and bedding volumes separately'})).toBeVisible();
