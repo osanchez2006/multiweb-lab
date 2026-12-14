@@ -5,7 +5,7 @@ export type Metric = { label: string; value: number; dimension: Dimension; unit?
 export type Purchase = {
   item: string;
   packs: number;
-  packUnit: 'can' | 'box' | 'roll' | 'bag' | 'pack' | 'paver' | 'brick' | 'volume' | 'weight' | 'board' | 'sheet' | 'block' | 'cap' | 'bundle' | 'panel' | 'post' | 'piece' | 'pallet';
+  packUnit: 'can' | 'box' | 'roll' | 'bag' | 'pack' | 'paver' | 'brick' | 'volume' | 'weight' | 'board' | 'sheet' | 'block' | 'cap' | 'bundle' | 'panel' | 'post' | 'piece' | 'pallet' | 'cartridge';
   packageSize: Metric;
   spec?: string;
   quantityDimension?: 'bulkVolume' | 'bulkMass' | 'boardFoot';
