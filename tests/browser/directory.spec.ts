@@ -29,15 +29,18 @@ test('all calculators remain linked with JavaScript disabled', async ({ browser,
   } finally { await page.close(); }
 });
 
- test('category-first home retains all tools, supports keyboard and restores browsing state',async({page})=>{
+ test('category-first home retains all tools, supports keyboard and restores browsing state',async({page},testInfo)=>{
   await page.goto('/');
   const panels=page.locator('[data-category-panel]');
   await expect(panels).toHaveCount(8);
   await expect(page.locator('[data-category-panel][open]')).toHaveCount(0);
   await expect(page.locator('.tool-cards a')).toHaveCount(slugs.length+1);
+  await page.evaluate(()=>document.fonts.ready.then(()=>true));
+  await page.screenshot({path:'visual-review/'+testInfo.project.name+'-home.png',fullPage:true});
   await page.locator('#category-flooring summary').press('Enter');
   await expect(page.locator('#category-flooring')).toHaveAttribute('open','');
   await expect(page.locator('a[href="/calculators/tile/"]')).toBeVisible();
+  await page.screenshot({path:'visual-review/'+testInfo.project.name+'-category.png',fullPage:true});
   await page.getByLabel('Search tools').fill('board foot');
   await expect(page.locator('a[href="/calculators/board-foot/"]')).toBeVisible();
   await expect(page.locator('#category-flooring')).toBeHidden();
@@ -50,4 +53,8 @@ test('all calculators remain linked with JavaScript disabled', async ({ browser,
   await page.goto('/#category-roofing');
   await expect(page.locator('#category-roofing')).toHaveAttribute('open','');
   await expect(page.locator('a[href="/calculators/shingles/"]')).toBeVisible();
+  await page.goto('/calculators/sand/');
+  await expect(page.locator('[data-room-sketch] svg')).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready.then(()=>true));
+  await page.screenshot({path:'visual-review/'+testInfo.project.name+'-sand.png',fullPage:true});
  });
