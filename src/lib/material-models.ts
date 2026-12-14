@@ -1,5 +1,6 @@
 import { fullDrops, InputError, metric, netRectangle, packageCount, requiredInput, type MaterialModel } from './quantities.ts';
 import type { Slug, Values } from './tools.ts';
+import { expansionModels } from './expansion.ts';
 
 const wasteFactor = (values: Values) => 1 + values.waste! / 100;
 const specification = (...values: number[]) => values.map((value) => Number(value.toPrecision(12))).join('/');
@@ -147,6 +148,7 @@ function wallpaper(v: Values): MaterialModel {
 }
 
 export const materialModels: Record<Slug, (values: Values) => MaterialModel> = {
+  ...expansionModels,
   paint, flooring, tile, concrete, pavers: (values) => masonry(values, 'paver'), brick: (values) => masonry(values, 'brick'),
   gravel, wallpaper, mulch, insulation,
 };
