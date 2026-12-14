@@ -57,6 +57,90 @@ const coverage=(item:string,unit:Unit)=>(v:Values)=>{const a=net(v),r=adjusted(a
 const shapeFields=():Field[]=>[{id:'mode',label:'Measured shape',dimension:'number',min:0,max:2,initial:0,integer:true,options:['Rectangle','Triangle','Circle']},{...length(),when:{field:'mode',value:0}},{...width(),when:{field:'mode',value:0}},{...length('base','Triangle base',4),when:{field:'mode',value:1}},{...length('height','Perpendicular triangle height',3),when:{field:'mode',value:1}},{...length('diameter','Circle diameter',4),when:{field:'mode',value:2}},deduction(),count('Identical shapes')];
 const shapedArea=(v:Values)=>{const a=value(v,'mode')===1?value(v,'base')*value(v,'height')/2:value(v,'mode')===2?Math.PI*(value(v,'diameter')/2)**2:value(v,'length')*value(v,'width');const r=a-value(v,'deduction');if(r<=0)throw new InputError('deduction','Excluded area must be smaller than the measured shape.');return r*value(v,'count');};
 export const expansion={
+  asphalt:define({
+    name:'Asphalt',material:'Asphalt mix',category:'construction',icon:'gravel',related:['gravel','concrete','pavers'],terms:'asphalt calculator tonnage driveway paving asphalt material cost',
+    tagline:'Specified volume, tonnes & cost',intro:'Estimate asphalt mix weight and cost from measured area, specified compacted layer thickness and supplier-confirmed compacted density.',
+    formula:'Volume = net area × specified compacted thickness. Order mass = volume × specified compacted density × (1 + ordering allowance / 100).',
+    example:'A 4 × 3 m area at 50 mm specified thickness and 2,400 kg/m³ supplier density needs 1,440 kg before allowance.',
+    heading:'How many tons of asphalt for 1,000 sq ft?',us:'At a specified 2 in thickness and example density of 145 lb/ft³, 1,000 ft² requires about 24,167 lb or 12.08 US short tons before reserve.',
+    limit:'Quantity and material price only. Obtain the actual mix density and specified layer thickness from the supplier or approved design; no pavement, traffic-load or compaction design.',
+    q:'Is a metric tonne the same as a US ton?',a:'No. A metric tonne is 1,000 kg and a US short ton is 2,000 lb. The units and per-weight price switch together.',
+    source:{label:'Asphalt quantity calculation reference',url:'https://pavegauge.com/asphalt-calculator/'},
+    fields:[rectangle().concat(small('depth','Specified compacted thickness',.05)),[qty('density','Supplier compacted mix density',2400,'density',1,10000),extra(0),{...price('price','Material price per weight unit'),priceBasis:'bulkMass'}]],
+    model:v=>{const a=net(v),vol=a*value(v,'depth'),mass=adjusted(vol*value(v,'density'),v);return {metrics:[metric('Specified compacted volume',vol,'bulkVolume'),metric('Order weight',mass,'bulkMass')],purchases:[{...pack('Asphalt mix',mass,'weight',1,'bulkMass'),quantityDimension:'bulkMass'}]};},expected:[1440]
+  }),
+  'linear-feet':define({
+    name:'Linear feet',material:'Linear stock',category:'measurement',icon:'flooring',related:['flooring','wallpaper','paint'],terms:'linear feet calculator linear footage square feet to linear feet linear metres roll width',
+    tagline:'Area and width to stock lengths',intro:'Convert a measured coverage area and effective material width into linear feet or metres, then estimate whole stock lengths and price.',
+    formula:'Linear length = required area / effective coverage width. Add purchasing allowance, divide by stock length and round up.',
+    example:'12 m² covered by material with 0.3 m effective width needs 40 m of length before reserve. With 5 m stock lengths, buy 8 pieces.',
+    heading:'How many linear feet are needed for 100 square feet?',us:'At an effective width of 6 in (0.5 ft), 100 ft² requires 200 linear feet. At 10 ft per stock piece and no reserve, buy 20 pieces.',
+    limit:'A coverage-to-length conversion, not a cut optimizer. Check seam layout, overlaps, grain and offcut reuse separately. Use effective rather than nominal width.',
+    q:'Can I convert square feet into linear feet without knowing width?',a:'No. The material width determines how much area each linear foot covers.',
+    source:{label:'Home Depot project calculators',url:supplier},
+    fields:[[area('area','Measured coverage area',12),small('face','Effective coverage width',.3)],[length('stock','Usable stock length',5),extra(0),price('price','Price per stock piece')]],
+    model:v=>{const l=value(v,'area')/value(v,'face'),r=adjusted(l,v);return order('Linear stock',r,value(v,'stock'),'length','piece',[metric('Measured linear feet',l/.3048,'number','ft'),metric('Measured linear metres',l,'number','m'),metric('Required stock length',r,'length')],String(v.face));},expected:[8]
+  }),
+  'french-drain':define({
+    name:'French drain gravel',material:'Drain gravel and pipe',category:'garden',icon:'gravel',related:['gravel','pavers','concrete'],terms:'french drain calculator trench gravel pipe displacement drainage stone material',
+    tagline:'Gravel volume & pipe lengths',intro:'Estimate gravel and pipe quantities for a specified straight rectangular drain trench with a circular pipe fully embedded within its gravel layer.',
+    formula:'Gravel volume = length × (gravel width × gravel depth − π × outside pipe diameter² / 4). Add gravel allowance. Pipe lengths = round up trench length / usable stock length.',
+    example:'A 10 m trench, 0.4 m gravel width, 0.3 m gravel depth and 0.1 m pipe outside diameter needs about 1.121 m³ gravel. With 5 m usable pipe stock, order 2 lengths.',
+    heading:'How much gravel for a 50 ft French drain?',us:'For a 1 ft wide, 1 ft deep gravel envelope and a fully enclosed 4 in outside-diameter pipe, 50 ft needs about 45.64 ft³ or 1.69 yd³ of stone before reserve.',
+    limit:'Use approved dimensions and pipe position. This is not a drainage, slope, trench safety or excavation design tool. No bedding, fabric, fittings or outlet advice; pipe must be fully within the gravel envelope.',
+    q:'Why use the outside pipe diameter?',a:'The outside diameter defines the space taken up by the pipe. An inside diameter would underestimate displacement.',
+    source:{label:'French drain material volume reference',url:'https://drainagespecs.com/calculators/french-drain-calculator/'},
+    fields:[[length('length','Measured trench run',10),small('width','Specified gravel envelope width',.4),small('depth','Specified gravel envelope depth',.3),small('diameter','Outside pipe diameter',.1)],[length('stock','Usable pipe stock length',5),extra(0),{...price('gravelPrice','Gravel price per volume unit'),priceBasis:'bulkVolume'},price('pipePrice','Price per pipe length')]],
+    model:v=>{const d=value(v,'diameter'),w=value(v,'width'),h=value(v,'depth'),l=value(v,'length');if(d>Math.min(w,h))throw new InputError('diameter','Pipe outside diameter must fit inside the gravel envelope.');const netVolume=l*(w*h-Math.PI*d*d/4),vol=adjusted(netVolume,v);return {metrics:[metric('Pipe displacement',l*Math.PI*d*d/4,'bulkVolume'),metric('Gravel order volume',vol,'bulkVolume')],purchases:[{...pack('Drain gravel',vol,'volume',1,'bulkVolume','gravelPrice'),quantityDimension:'bulkVolume'},pack('Drain pipe',packageCount(l,value(v,'stock')),'piece',value(v,'stock'),'length','pipePrice',String(d))]};},expected:[1.2-Math.PI*.025,2]
+  }),
+  'concrete-steps':define({
+    name:'Solid concrete steps',material:'Concrete for solid steps',category:'construction',icon:'concrete',related:['concrete','brick','gravel'],terms:'concrete steps calculator concrete stairs volume solid poured steps bags',
+    tagline:'Stepped solid volume & bags',intro:'Estimate concrete volume and whole premix bags for solid rectangular stepped blocks using dimensions from an approved stair design.',
+    formula:'For n identical rises and tread depths, solid volume = width × tread depth × rise height × n × (n + 1) / 2. Add allowance and divide by mixed bag yield.',
+    example:'Three solid steps, 1 m wide, 0.3 m tread depth and 0.15 m rise each need 0.27 m³. At a 15 L yield and no allowance, buy 18 bags.',
+    heading:'How much concrete for four solid steps?',us:'Four solid steps 3 ft wide with 12 in treads and 6 in rises have a geometric volume of 15 ft³. At 0.6 ft³ mixed yield, buy 25 bags before reserve.',
+    limit:'Solid stepped block only, no voids, landings or sloping waist slab. Use supplied design dimensions; no stair sizing, accessibility, code, structural strength or reinforcement advice.',
+    q:'Does this cover a suspended stair flight?',a:'No. Suspended stairs, hollow steps, or separate landings need a different geometry and approved engineering details.',
+    source:{label:'Concrete solid stair volume reference',url:'https://materialtotals.com/concrete-stairs-calculator/'},
+    fields:[[length('width','Specified stair width',1),small('tread','Specified tread depth',.3),small('rise','Specified rise height',.15),integer('count','Number of full solid steps',3,1,1000)],[qty('pack','Label mixed yield per bag',.015,'yieldVolume',.0001,10),extra(0),price('price','Price per bag')]],
+    model:v=>{const n=value(v,'count'),vol=value(v,'width')*value(v,'tread')*value(v,'rise')*n*(n+1)/2,r=adjusted(vol,v);return order('Concrete for solid steps',r,value(v,'pack'),'yieldVolume','bag',[metric('Solid stepped volume',vol,'bulkVolume'),metric('Order volume',r,'bulkVolume')]);},expected:[18]
+  }),
+  caulk:define({
+    name:'Caulk & sealant',material:'Sealant cartridges',category:'decorating',icon:'paint',related:['paint','tile','wallpaper'],terms:'caulk calculator sealant calculator tubes joint volume cartridges coverage',
+    tagline:'Joint volume & full cartridges',intro:'Estimate caulk or sealant cartridges for specified rectangular or triangular joint cross-sections using actual bead dimensions and labelled cartridge volume.',
+    formula:'Volume = joint length × specified bead width × specified bead depth × shape factor (1 rectangle, 0.5 triangle). Multiply by count and allowance, divide by cartridge volume and round up.',
+    example:'A 10 m rectangular bead 10 mm wide and 5 mm deep needs 0.5 L. At 300 mL per cartridge and no reserve, buy 2 cartridges.',
+    heading:'How much sealant for a 20 ft joint?',us:'A rectangular bead 0.25 in wide and 0.25 in deep over 20 ft has 15 in³ volume. Compare that with the actual cartridge volume; a 10 US fl oz cartridge contains about 18.05 in³.',
+    limit:'Use dimensions specified by the selected sealant manufacturer. Not a joint design, product suitability, firestop, movement or backer-rod specification. Real bead profiles and nozzle losses vary.',
+    q:'Should I use the whole gap depth?',a:'No. Use only the specified sealant bead depth, not the depth of any backing material or empty cavity.',
+    source:{label:'Tremco sealant calculator',url:'https://www.tremcosealants.com/resources/tools-calculators/sealant-calculator'},
+    fields:[[length('length','Length of one joint',10),small('width','Specified bead width',.01),small('depth','Specified bead depth',.005),count('Identical joints'),{id:'mode',label:'Specified bead cross-section',dimension:'number',min:0,max:1,initial:0,integer:true,options:['Rectangle','Triangle']}],[qty('pack','Label cartridge volume',.0003,'yieldVolume',.00001,1),extra(0),price('price','Price per cartridge')]],
+    model:v=>{const vol=value(v,'length')*value(v,'width')*value(v,'depth')*value(v,'count')*(value(v,'mode')===1?.5:1),r=adjusted(vol,v);return order('Sealant cartridges',r,value(v,'pack'),'yieldVolume','pack',[metric('Sealant volume',r*1000,'volume'),metric('Volume before allowance',vol*1000,'volume')]);},expected:[2]
+  }),
+  'gravel-driveway':define({
+    name:'Gravel driveway',material:'Driveway gravel layers',category:'garden',icon:'gravel',related:['gravel','pavers','concrete'],terms:'gravel driveway calculator driveway stone cost base surface gravel tonnage',
+    tagline:'Two layers, separate weight & price',intro:'Estimate separate aggregate base and surface gravel weights for a measured driveway using supplier densities and specified thicknesses.',
+    formula:'Each layer weight = net driveway area × specified layer depth × supplier bulk density × (1 + ordering allowance / 100). Calculate the two materials separately.',
+    example:'For 12 m², a specified 100 mm base at 1,600 kg/m³ and a 30 mm surface at 1,500 kg/m³ need 1,920 kg and 540 kg before reserve.',
+    heading:'How much gravel for a 10 × 30 ft driveway?',us:'If the supplied design specifies a 4 in base and 1 in surface, the geometric volumes are 100 ft³ and 25 ft³. Enter each actual supplier density to calculate weight.',
+    limit:'Not a driveway specification. Obtain depths, aggregate grades and ordering adjustments from the supplier or approved design; no load, drainage or compaction design.',
+    q:'Can I combine base and top gravel into one order?',a:'Only if your specification and supplier explicitly use the same material. Normally keep the two quantities and prices separate.',
+    source:{label:'Driveway gravel quantity reference',url:'https://hellogravel.com/calculators/projects/gravel-driveway/'},
+    fields:[rectangle(),[small('depth','Specified base layer depth',.1),qty('density','Base supplier bulk density',1600,'density',1,10000),small('topDepth','Specified surface layer depth',.03),qty('topDensity','Surface supplier bulk density',1500,'density',1,10000),extra(0),{...price('basePrice','Base price per weight unit'),priceBasis:'bulkMass'},{...price('topPrice','Surface price per weight unit'),priceBasis:'bulkMass'}]],
+    model:v=>{const a=net(v),base=adjusted(a*value(v,'depth')*value(v,'density'),v),top=adjusted(a*value(v,'topDepth')*value(v,'topDensity'),v);return {metrics:[metric('Base order weight',base,'bulkMass'),metric('Surface order weight',top,'bulkMass')],purchases:[{...pack('Driveway base aggregate',base,'weight',1,'bulkMass','basePrice'),quantityDimension:'bulkMass'},{...pack('Driveway surface gravel',top,'weight',1,'bulkMass','topPrice'),quantityDimension:'bulkMass'}]};},expected:[1920,540]
+  }),
+  'rebar-quantity':define({
+    name:'Rebar quantity & weight',material:'Specified reinforcing bars',category:'construction',icon:'brick',related:['concrete','brick','gravel'],terms:'rebar calculator rebar weight calculator reinforcing bar stock length cut length material quantity',
+    tagline:'Specified cut list & stock bars',intro:'Estimate full stock reinforcing bars and order weight for identical cut lengths from an approved bar schedule and supplier weight per stock bar.',
+    formula:'Pieces per stock bar = floor(usable stock length / specified cut length). Order bars = round up(cut count with reserve / pieces per bar). Weight = full bars × supplier weight per bar.',
+    example:'For 20 identical 2 m cuts, 6 m usable bars yield 3 cuts each. Order 7 bars; at 9 kg per stock bar the total order is 63 kg.',
+    heading:'How many stock bars for 30 identical 5 ft cuts?',us:'With 20 ft usable stock length, each bar gives four 5 ft cuts. Buy 8 stock bars before reserve. Use the actual supplier weight per stock bar.',
+    limit:'Quantity takeoff only from an approved bar schedule. Usable lengths must already allow for cutting losses. No bar size, spacing, lap, bend, reinforcement, anchorage or structural design advice.',
+    q:'Can I combine different cut lengths?',a:'This estimate covers one identical cut length group at a time. Mixed cut lengths need a separate approved cutting plan.',
+    source:{label:'Rebar weight calculation reference',url:'https://miragemetrics.com/tools/rebar-weight-calculator'},
+    fields:[[integer('count','Identical cuts from approved schedule',20,1,1000000),length('length','Specified cut length',2)],[length('stock','Usable stock bar length',6),qty('mass','Supplier weight per stock bar',9,'bagMass'),extra(0),price('price','Price per full bar')]],
+    model:v=>{const cuts=packageCount(adjusted(value(v,'count'),v),1),per=fullDrops(value(v,'stock'),value(v,'length'));if(per<1)throw new InputError('stock','Usable stock bar must yield at least one full cut.');const bars=packageCount(cuts,per);return {metrics:[metric('Cuts with reserve',cuts,'number'),metric('Cuts per stock bar',per,'number'),metric('Full order weight',bars*value(v,'mass'),'bulkMass')],purchases:[pack('Specified reinforcing bars',bars,'piece',value(v,'stock'),'length','price',String(v.mass))]};},expected:[7]
+  }),
   'square-footage':define({
     name:'Square footage',material:'Surface covering',category:'measurement',icon:'flooring',related:['flooring','tile','paint'],terms:'square footage calculator square feet square meters room area circle triangle square foot material coverage',
     tagline:'Rectangle, triangle & circle area',intro:'Calculate square footage and square metres for measured rectangular, triangular or circular surfaces. Subtract exclusions and estimate covering packs from actual coverage.',
