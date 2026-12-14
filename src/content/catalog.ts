@@ -106,6 +106,22 @@ export const catalog = {
       ['Can I enter the price per cubic yard or per short ton?', 'Choose loose material by volume or by weight. The selected units determine the price basis shown beside the input. Bag pricing uses your bag weight and the price per bag.'],
     ],
   },
+  insulation: {
+    material: 'Insulation',
+    tagline: 'Net coverage, batts or rolls and full packs.',
+    description: 'Calculate insulation packages for an already specified product and installation area. Compare actual labelled coverage and pack prices.',
+    intro: 'Estimate how many packages of batt or roll insulation to buy after the suitable product, thickness and thermal rating have been specified. Enter its labelled area coverage, not an assumed R-value.',
+    surface: 'Area to insulate',
+    product: 'Insulation and pricing',
+    formula: 'Net area = (length × width − excluded area) × identical sections. Packages = round up (net area × (1 + allowance ÷ 100) ÷ labelled package coverage).',
+    example: 'A 4 × 3 m section with 2 m² excluded leaves 10 m². Two identical sections need 20 m². With an illustrative 5% allowance, 21 m² divided by 5 m² per package requires five packs.',
+    questions: [
+      ['Can this choose the correct R-value or U-value?', 'No. The estimator only counts packages of an already selected product. Local requirements, assembly design, moisture, fire safety and ventilation must be checked separately.'],
+      ['Where do I find coverage per package?', 'Use the package label or manufacturer specification for the exact product, thickness and rating. Different widths and products have different coverage.'],
+      ['Does this calculate blown-in or spray foam quantities?', 'No. This area-based tool is for preformed batts or rolls. Loose-fill and spray foam require different product-specific yield and installation methods.'],
+      ['What about framing and cutting?', 'Measure the actual cavity or continuous coverage area and subtract exclusions only when appropriate. Check batt widths, framing layout and offcuts separately. An area estimate is not a cutting or installation plan.'],
+    ],
+  },
   mulch: {
     material: 'Mulch',
     tagline: 'Garden beds, loose volume and full bags.',
