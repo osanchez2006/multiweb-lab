@@ -32,7 +32,7 @@ const title = {
   insulation: 'Insulation area schematic',
   mulch: 'Mulch layer schematic',
   wallpaper: 'Wallpaper drops schematic',
-}[slug];
+}[original] ?? 'Measured rectangle schematic';
 const staticPattern = slug === 'concrete' ? 'M6 4l2 1m9 6l1-2m9 2l2 1m8-6l2-1'
   : (slug === 'gravel' || slug === 'mulch') ? 'M4 5l2-2 2 2-2 2z M16 12l3-1 1 3-3 1z M29 6l2-2 3 2-2 2z M40 13l1 2-3 1z'
   : 'M0 0H44 M0 10H44 M13 0V10 M35 10V20';
