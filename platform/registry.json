@@ -79,7 +79,7 @@
         "distribution": {
           "date": "2026-12-14",
           "directory": "Submission received, not found in public directory search, approval and backlink unconfirmed; do not resubmit.",
-          "social": "Owner relayed Codex report 2026-12-14: profiles updated with shared avatar, English descriptions and Build Prep Kit links; YouTube banner and four public Pinterest boards. Two posts reported live (brick Pin https://es.pinterest.com/pin/240027855141751628/ and brick Short https://www.youtube.com/shorts/6hZfMf-vA1g). Three Pins (flooring, patio, wallpaper) and two Shorts (flooring, patio) remain drafts awaiting concrete scheduling approval. Reported destination checks successful and YouTube copyright checks clear. No independent live verification by ChatGPT yet. V100 extra assets remain draft; two candidate-route Pins held until live release.",
+          "social": "Owner-relayed Codex reports 2026-12-14: shared avatar, English descriptions, Build Prep Kit links, YouTube banner and four public Pinterest boards. Brick Pin https://es.pinterest.com/pin/240027855141751628/ and brick Short https://www.youtube.com/shorts/6hZfMf-vA1g reported live. Five remaining pieces reported scheduled and verified in platform dashboards (Europe/Madrid): flooring Pin Dec 15 18:00; flooring Short https://www.youtube.com/shorts/5dlVp49BX6k Dec 16 20:00; patio Pin Dec 17 18:00; patio Short https://www.youtube.com/shorts/lzADWViMjwg Dec 18 20:00; wallpaper Pin Dec 19 18:00. Future publication not yet verified publicly; no duplicates. Additional cost reported zero. V100 extra assets remain draft; two candidate-route Pins held until live release.",
           "github": "No duplicate brand/domain in fork data; catalog proposal pending, connector branch creation failed 403 Resource not accessible by integration; Codex reports read-only fork.",
           "source": "Owner-relayed Codex report, 2026-12-14; earlier V98 directory and GitHub evidence retained."
         },
@@ -90,7 +90,7 @@
         }
       },
       "next": [
-        "Complete scheduling of five original campaign drafts with explicit owner-approved times; keep already published brick Pin/Short unchanged. Verify public links after publication and record actual results. V100 second wave only after initial campaign; hold new-route assets until canonical routes live.",
+        "Initial campaign scheduling complete per Codex; verify actual publication after scheduled times and collect outbound click data. No duplicates. V100 second wave only after initial campaign; hold new-route assets until canonical routes live.",
         "V100 expansion CI confirmed; one local authorized release only if remaining private release gates pass, retain V97 rollback, exact private profile and existing IndexNow key. No deploy if CI not green.",
         "Import fresh page-level GSC/Bing exports after report dates advance; use factory planner and keep sources/markets separate.",
         "Continue bounded evidence-based expansion; no automated uncontrolled publication or fabricated volumes. No ad/CMP scripts until unresolved gates cleared."
