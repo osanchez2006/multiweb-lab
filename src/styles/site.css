@@ -407,3 +407,25 @@ fieldset { min-width: 0; margin: 0; border: 0; padding: 0; }
 @media (max-width: 48rem) {
   .estimate-jump { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: .35rem; font-weight: 600; }
 }
+
+/* V102: same drafting palette, compact category navigation. Native details remain usable without JS. */
+.directory-heading { display:flex; align-items:end; justify-content:space-between; gap:.75rem 1.2rem; flex-wrap:wrap; margin-top:1.75rem; }
+.directory-heading p { color:var(--steel); margin-top:.3rem; }
+.category-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:.8rem; align-items:stretch; margin-top:1rem; }
+.category-panel { min-width:0; border:1px solid var(--rule); border-radius:.22rem; background:var(--white); }
+.category-panel[open] { grid-column:1/-1; }
+.category-panel summary { display:grid; grid-template-columns:2.1rem minmax(0,1fr) auto; gap:.5rem .85rem; align-items:center; padding:1rem; min-height:7.3rem; cursor:pointer; list-style:none; }
+.category-panel summary::-webkit-details-marker { display:none; }
+.category-panel summary:hover .category-copy strong { text-decoration:underline; }
+.category-panel summary .tool-icon { width:2.1rem; height:2.1rem; grid-row:1/3; align-self:start; margin-top:.25rem; }
+.category-copy { display:grid; gap:.25rem; }
+.category-copy strong { font-size:1.13rem; line-height:1.25; }
+.category-copy > span { color:var(--steel); font-size:.94rem; line-height:1.35; }
+.category-count { grid-column:2; color:var(--steel); font: .78rem var(--mono); }
+.category-chevron { grid-column:3; grid-row:1/3; width:.6rem; height:.6rem; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg); margin-right:.25rem; }
+.category-panel[open] .category-chevron { transform:rotate(225deg); }
+.category-panel[open] summary { min-height:0; border-bottom:1px solid var(--rule); }
+.category-tools { padding:.9rem; background:var(--concrete); }
+.home-directory .category-tools .tool-cards { margin:0; }
+.category-panel { scroll-margin-top:1rem; }
+@media (max-width:32rem){ .category-panel summary{min-height:0;padding:.85rem;grid-template-columns:1.8rem minmax(0,1fr) auto;gap:.45rem .65rem;} .category-panel summary .tool-icon{width:1.8rem;height:1.8rem;} .category-tools{padding:.65rem;} }
