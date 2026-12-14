@@ -25,7 +25,7 @@ const quickAnswers: Record<string,string> = {
     <a class="button button-primary" href={`/calculators/${guide.tool}/`}>Open the calculator</a>
     <div class="reading">
       {guide.sections.map(([heading, paragraph]) => <section><h2>{heading}</h2><p>{paragraph}</p></section>)}
-      {guide.slug === 'paver-base-and-sand' && <p><a href="/calculators/gravel/">Open the gravel calculator</a> · <a href="/guides/pavers-12x12-patio/">Estimate patio paver packs</a></p>}
+      {guide.slug === 'paver-base-and-sand' && <p><a href="/calculators/gravel/">Open the gravel calculator</a> · <a href="/calculators/paver-base/">Estimate separate base and bedding volumes</a> · <a href="/calculators/sand/">Estimate sand bags</a> · <a href="/guides/pavers-12x12-patio/">Estimate patio paver packs</a></p>}
       {guide.slug === 'pavers-12x12-patio' && <p><a href="/guides/paver-base-and-sand/">Estimate base gravel and bedding sand volumes</a></p>}
       <p><a href="/guides/">More buying guides</a> · <a href={`/calculators/${guide.tool}/`}>Calculate your own materials</a></p>
     </div>
