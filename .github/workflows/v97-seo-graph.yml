@@ -1,4 +1,4 @@
-name: V97 public SEO link graph and metadata
+name: V98 public SEO graph after V97 release
 on:
   push:
     branches: [develop/multiweb-platform]
@@ -43,7 +43,7 @@ jobs:
                   if self.in_title: self.title+=data
           status,sitemap,final=get(origin+'/sitemap.xml')
           urls=[x.text for x in ET.fromstring(sitemap).iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
-          assert status==200 and len(urls)==24 and len(set(urls))==24
+          assert status==200 and len(urls)==25 and len(set(urls))==25 and origin+'/guides/paver-base-and-sand/' in urls
           assert all(u.startswith(origin+'/') and not urlsplit(u).query and not urlsplit(u).fragment for u in urls)
           paths={urlsplit(u).path for u in urls}; graph={}; titles=Counter(); descriptions=Counter(); rows=[]; errors=[]; unknown=[]
           for path in sorted(paths):
@@ -74,6 +74,7 @@ jobs:
           if any(v>1 for v in titles.values()): errors.append('duplicate title')
           if any(v>1 for v in descriptions.values()): errors.append('duplicate description')
           if unknown: errors.append('links outside known public route set')
+          if any(x['title_length']>70 for x in rows): errors.append('title length warning')
           print(json.dumps({'pages_checked':len(rows),'reachable':len(visited & paths),'orphans':orphans,'unknown_link_source_paths':sorted(set(unknown)),'title_length_warnings':[x['path'] for x in rows if x['title_length']>70],'metadata':rows,'errors':errors},indent=2))
           assert not errors,errors
           PY
