@@ -1,0 +1,309 @@
+// V101: distinct, supplier-input-driven material takeoffs. No network, price feeds or inferred specifications.
+import type { Field, Values } from './tools.ts';
+import type { Dimension } from './units.ts';
+import { InputError, metric, netRectangle, packageCount, fullDrops, type MaterialModel, type Metric } from './quantities.ts';
+
+type BaseIcon = 'paint'|'flooring'|'tile'|'concrete'|'pavers'|'brick'|'gravel'|'wallpaper'|'mulch'|'insulation';
+type Category = 'decorating'|'flooring'|'construction'|'garden'|'roofing'|'carpentry';
+type Unit = MaterialModel['purchases'][number]['packUnit'];
+type Definition = {
+  tool:{name:string;fields:Field[][]};
+  catalog:{material:string;tagline:string;description:string;intro:string;surface:string;product:string;formula:string;example:string;questions:readonly (readonly [string,string])[]};
+  seo:{title:string;description:string;heading:string;example:string;purchase:string};
+  directory:{category:Category;terms:string;related:readonly BaseIcon[]};
+  icon:BaseIcon;
+  source:{label:string;url:string};
+  model:(v:Values)=>MaterialModel;
+  expected:readonly number[];
+};
+const n=(id:string,label:string,dimension:Dimension,initial:number,min=0.001,max=1000,help?:string):Field=>({id,label,dimension,initial,min,max,...(help?{help}:{})});
+const integer=(id:string,label:string,initial:number,min=1,max=10000):Field=>({...n(id,label,'number',initial,min,max),integer:true});
+const length=(id='length',label='Measured length',initial=4)=>n(id,label,'length',initial,0.01,1000);
+const width=(id='width',label='Measured width',initial=3)=>length(id,label,initial);
+const area=(id:string,label:string,initial:number,min=0.001)=>n(id,label,'area',initial,min,1000000);
+const small=(id:string,label:string,initial:number,min=0.001,max=10)=>n(id,label,'tileLength',initial,min,max);
+const extra=(initial=10)=>n('waste','Extra allowance','percent',initial,0,100,'Choose an allowance for your actual cuts, loss or ordering conditions.');
+const price=(id='price',label='Price per purchase unit'):Field=>({id,label,dimension:'number',optional:true,min:0,max:1000000,price:true});
+const qty=(id:string,label:string,initial:number,dimension:Dimension,min=0.001,max=10000,help?:string)=>n(id,label,dimension,initial,min,max,help);
+const deduction=()=>area('deduction','Excluded area',0,0);
+const count=(label='Identical areas',initial=1)=>integer('count',label,initial,1,1000);
+const rectangle=()=>[length(),width(),deduction(),count()];
+const value=(v:Values,k:string)=>v[k]!;
+const net=(v:Values)=>netRectangle(value(v,'length'),value(v,'width'),value(v,'deduction'))*value(v,'count');
+const adjusted=(x:number,v:Values)=>x*(1+value(v,'waste')/100);
+const qtyMetric=(label:string,x:number,dim:Dimension,unit?:string)=>metric(label,x,dim,unit);
+const pack=(item:string,packs:number,unit:Unit,amount:number,dim:Dimension,priceField='price',spec?:string):MaterialModel['purchases'][number]=>({item,packs,packUnit:unit,packageSize:metric('Quantity per purchase unit',amount,dim),priceField,...(spec?{spec}:{})});
+const order=(item:string,required:number,size:number,dim:Dimension,unit:Unit,metrics:Metric[],spec?:string):MaterialModel=>{
+  const packs=packageCount(required,size);
+  return {metrics:[...metrics,metric('Full purchase units',packs,'number')],purchases:[pack(item,packs,unit,size,dim,'price',spec)]};
+};
+const supplier='https://www.homedepot.com/c/project_calculators';
+const lowes='https://www.lowes.com/nl/diy-projects-and-ideas/calculators';
+const quikrete='https://www.quikrete.com/calculator/main.asp';
+const custom='https://www.custombuildingproducts.com/interactive-tools';
+const soil='https://yardandgarden.extension.iastate.edu/faq/how-do-i-determine-amount-soil-needed-fill-container-or-raised-bed';
+const lawn='https://extension.umn.edu/garden-and-home/yard-and-garden/lawns-and-landscapes-in-minnesota/seeding-and-sodding-home-lawns';
+const roof='https://www.gaf.com/en-us/blog/your-home/how-to-measure-a-roofing-square-3faec381-6f6f-49ff-841f-114c59108f2a';
+type Copy = {
+  name:string;material:string;category:Category;icon:BaseIcon;related:readonly BaseIcon[];terms:string;
+  tagline:string;intro:string;formula:string;example:string;heading:string;us:string;limit:string;
+  q:string;a:string;source:{label:string;url:string};fields:Field[][];model:Definition['model'];expected:readonly number[];
+};
+const define=(c:Copy):Definition=>({
+  tool:{name:c.name+' calculator',fields:c.fields},
+  catalog:{material:c.material,tagline:c.tagline,description:c.intro,intro:c.intro,surface:'Project measurements',product:'Material and pricing',formula:c.formula,example:c.example,questions:[[c.q,c.a],['What is outside this estimate?',c.limit],['How should I enter the price?','Use the actual supplier price for the purchase unit shown. Labour, delivery and tax are not added automatically.']]},
+  seo:{title:c.name+' Calculator: '+c.tagline.replace(/\.$/,''),description:c.intro,heading:c.heading,example:c.us,purchase:c.limit},
+  directory:{category:c.category,terms:c.terms,related:c.related},icon:c.icon,source:c.source,model:c.model,expected:c.expected
+});
+const coverage=(item:string,unit:Unit)=>(v:Values)=>{const a=net(v),r=adjusted(a,v);return order(item,r,value(v,'pack'),'area',unit,[metric('Net area',a,'area'),metric('Area with allowance',r,'area')]);};
+const volumeBags=(item:string)=>(v:Values)=>{const a=net(v),r=adjusted(a*value(v,'depth'),v);return order(item,r,value(v,'pack'),'yieldVolume','bag',[metric('Net area',a,'area'),metric('Volume with allowance',r,'bulkVolume')]);};
+export const expansion={
+  sand:define({
+    name:'Sand',material:'Sand',category:'construction',icon:'gravel',related:['gravel','pavers','concrete'],terms:'sand calculator estimator bedding fill sandbox cubic yards tonnes bags',
+    tagline:'Volume, weight & bags',intro:'Calculate sand for a measured layer, with supplier bulk density, bag weight and allowance. Compare full-bag cost before ordering bedding or fill sand.',
+    formula:'Volume = net area × specified depth × (1 + allowance / 100). Weight = volume × supplier bulk density. Bags = round up weight / bag weight.',
+    example:'A 4 × 3 m area at 50 mm depth needs 0.6 m³ before allowance. At 1,600 kg/m³, 0% extra and 25 kg bags, order 39 bags (960 kg needed).',
+    heading:'How many sand bags for a 10 × 12 ft area?',us:'At 2 in depth, 120 ft² needs 20 ft³. With an illustrative density of 100 lb/ft³, that is 2,000 lb or 40 bags of 50 lb before allowance.',
+    limit:'Use a supplier density for the grade and moisture condition. Enter the required loose or compacted ordering allowance from your specification; no universal compaction factor or base-depth advice.',
+    q:'Is jointing sand the same as bedding sand?',a:'No. This estimates a layer beneath the paving or other fill. Jointing sand is bought using its own coverage chart; use the polymeric sand calculator for that purchase.',
+    source:{label:'QUIKRETE material calculators',url:quikrete},
+    fields:[rectangle().concat(small('depth','Specified layer depth',.05)),[qty('density','Supplier bulk density',1600,'density',1,10000),qty('pack','Bag weight',25,'bagMass'),extra(0),price('price','Price per bag')]],
+    model:v=>{const a=net(v),vol=adjusted(a*value(v,'depth'),v),mass=vol*value(v,'density');return order('Sand',mass,value(v,'pack'),'bagMass','bag',[metric('Sand volume',vol,'bulkVolume'),metric('Sand weight',mass,'bulkMass')]);},expected:[39]
+  }),
+  decking:define({
+    name:'Deck board',material:'Decking boards',category:'carpentry',icon:'flooring',related:['flooring','pavers','concrete'],terms:'deck board estimator decking material calculator composite boards gap',
+    tagline:'Board rows & full lengths',intro:'Estimate straight decking board rows and stock lengths for a rectangular deck with a specified gap and board orientation.',
+    formula:'Rows = round up (deck width + gap) / (board width + gap). Sections per row = round up deck length / stock length. Order rows × sections with allowance, rounded up.',
+    example:'A 4 × 3 m deck with 140 mm boards and 5 mm gaps takes 21 rows. With 4 m stock lengths and 10% spare boards, buy 24 boards.',
+    heading:'How many deck boards for a 12 × 10 ft deck?',us:'With boards running 12 ft, 5.5 in faces and 0.25 in gaps, the 120 in width takes ceil(120.25 / 5.75) = 21 rows. One 12 ft board per row and 10% spare gives 24 boards.',
+    limit:'Straight parallel rows only, with no reuse of cutoffs between rows. Check edge trims, actual gaps, joints and supported board lengths on the approved layout. No joist span, fastener or structural design.',
+    q:'Can I rotate the direction of the boards?',a:'Yes. Swap length and width. Length is the direction along the boards, while width crosses the rows.',
+    source:{label:'Home Depot project calculators',url:supplier},
+    fields:[[length('length','Run along boards',4),width('width','Width across rows',3)],[small('face','Actual board face width',.14),small('gap','Specified side gap',.005,0,.1),length('stock','Stock board length',4),extra(),price('price','Price per board')]],
+    model:v=>{const rows=packageCount(value(v,'width')+value(v,'gap'),value(v,'face')+value(v,'gap')),pieces=packageCount(value(v,'length'),value(v,'stock')),total=packageCount(adjusted(rows*pieces,v),1);return {metrics:[metric('Board rows',rows,'number'),metric('Stock lengths per row',pieces,'number'),metric('Boards with allowance',total,'number')],purchases:[pack('Decking boards',total,'pack',value(v,'stock'),'length','price',String(value(v,'face')))]};},expected:[24]
+  }),
+  drywall:define({
+    name:'Drywall & plasterboard',material:'Drywall sheets',category:'construction',icon:'insulation',related:['paint','insulation','tile'],terms:'drywall calculator plasterboard calculator gypsum board sheetrock sheets',
+    tagline:'Sheets, layers & cost',intro:'Estimate drywall or plasterboard sheets from measured wall or ceiling area, openings, board dimensions and number of specified layers.',
+    formula:'Required area = net area × layers × (1 + waste / 100). Sheets = round up required area / sheet face area.',
+    example:'Two 4 × 3 m sections with 2 m² excluded per section leave 20 m². One layer plus 10% needs 22 m². With 2.4 × 1.2 m sheets, buy 8 sheets.',
+    heading:'How many 4 × 8 ft drywall sheets for 320 sq ft?',us:'320 ft² with 10% extra is 352 ft². At 32 ft² per sheet, buy 11 sheets for one layer. Double the area first if two layers are specified.',
+    limit:'This is an area takeoff, not a cut optimizer. Check sheet orientation, offcuts, seams, framing and the required fire, moisture or acoustic assembly separately.',
+    q:'Are plasterboard and drywall the same calculation?',a:'Both are counted from actual sheet area. Enter the dimensions, board type and layers specified for the job; names and available sizes vary by market.',
+    source:{label:'USG wallboard estimator',url:'https://assemblies-tools.usg.com/content/usgcom/en/resource-center/tools/sheetrockestimator.html'},
+    fields:[rectangle().concat(integer('layers','Specified layers',1,1,10)),[length('sheetLength','Sheet length',2.4),width('sheetWidth','Sheet width',1.2),extra(),price('price','Price per sheet')]],
+    model:v=>{const a=net(v)*value(v,'layers'),r=adjusted(a,v),size=value(v,'sheetLength')*value(v,'sheetWidth');return order('Drywall sheets',r,size,'area','pack',[metric('Net area across layers',a,'area'),metric('Board area with allowance',r,'area')],[value(v,'sheetLength'),value(v,'sheetWidth')].join('/'));},expected:[5]
+  }),
+  grout:define({
+    name:'Tile grout',material:'Tile grout',category:'flooring',icon:'tile',related:['tile','flooring','pavers'],terms:'grout calculator tile joint coverage grout bags mapei laticrete',
+    tagline:'Coverage chart & bags',intro:'Estimate tile grout bags using the manufacturer coverage chart for your actual tile size, joint width and depth, with adjustable allowance.',
+    formula:'Required area = net tile area × (1 + allowance / 100). Bags = round up required area / stated coverage per bag.',
+    example:'A 12 m² surface at 4 m² per bag and 10% extra needs 13.2 m² of coverage: 4 bags.',
+    heading:'How much grout for 100 sq ft of tiles?',us:'At a product-chart coverage of 30 ft² per bag for the chosen tile and joints, 100 ft² plus 10% is 110 ft². Buy 4 bags.',
+    limit:'Coverage varies with tile size, depth, width and product. Look up the exact chart rather than assuming a universal grout density, compatible joint size or mix ratio.',
+    q:'Why does tile size matter?',a:'Smaller tiles usually produce more joint length for a given area. Use the chart row matching actual tile dimensions and joint geometry.',
+    source:{label:'CUSTOM grout product and coverage resources',url:'https://www.custombuildingproducts.com/products/polyblendplus-sanded-grout-2'},
+    fields:[rectangle(),[area('pack','Chart coverage per full bag',4),extra(),price('price','Price per grout bag')]],model:coverage('Tile grout','bag'),expected:[4]
+  }),
+  mortar:define({
+    name:'Masonry mortar',material:'Masonry mortar',category:'construction',icon:'brick',related:['brick','concrete','pavers'],terms:'mortar calculator brick mortar bags blockwork masonry coverage',
+    tagline:'Bricks or blocks per bag',intro:'Estimate premixed masonry mortar bags from your brick or block count and the supplier yield for the specified units and joints.',
+    formula:'Equivalent units = units to lay × (1 + allowance / 100). Bags = round up equivalent units / supplier units per bag.',
+    example:'For 300 bricks, a labelled yield of 35 bricks per bag and 10% extra, 330 / 35 rounds up to 10 bags.',
+    heading:'How many mortar bags for 500 bricks?',us:'If the chosen mortar covers 40 bricks per bag for your unit and joint specification, 500 × 1.10 / 40 rounds up to 14 bags.',
+    limit:'Use the manufacturer yield for the masonry unit, joint thickness and actual bed coverage. This does not select mortar class, mixing proportions, bond strength or reinforcement.',
+    q:'Can I calculate mortar for hollow blocks?',a:'Yes, if the supplier publishes yield for the same block size and specified bedding pattern. Do not reuse a full-bed brick yield for face-shell bedding.',
+    source:{label:'QUIKRETE mortar mix',url:'https://www.quikrete.com/dealers/products/mortarmix.asp'},
+    fields:[[integer('count','Bricks or blocks to lay',300,1,1000000)],[qty('pack','Supplier units laid per bag',35,'number',.01,100000),extra(),price('price','Price per mortar bag')]],
+    model:v=>{const r=adjusted(value(v,'count'),v);return order('Masonry mortar',r,value(v,'pack'),'number','bag',[metric('Units to lay',value(v,'count'),'number'),metric('Equivalent units with allowance',r,'number')]);},expected:[10]
+  }),
+  'retaining-wall-blocks':define({
+    name:'Retaining wall block',material:'Retaining wall blocks',category:'garden',icon:'brick',related:['brick','pavers','gravel'],terms:'retaining wall blocks calculator wall block estimator caps courses',
+    tagline:'Rows, courses & caps',intro:'Count blocks and optional cap units for a straight rectangular retaining wall using the supplied horizontal module and course height.',
+    formula:'Blocks per course = round up length / horizontal module. Courses = round up height / course height. Multiply and add allowance. Optional caps use their own module length.',
+    example:'A 4 m wall with 0.4 m horizontal modules and five specified 0.2 m courses takes 50 blocks. At 10% extra, buy 55 blocks.',
+    heading:'How many blocks for a 20 ft by 2 ft wall?',us:'With a 12 in installed horizontal module and 6 in courses, 20 blocks per course × 4 courses gives 80. Add 10% and order 88.',
+    limit:'Quantity takeoff only for dimensions already specified, not a retaining-wall design. Never use it to choose height, foundation, reinforcement, drainage, buried courses or stability.',
+    q:'Should I include the buried course?',a:'Enter the full number-equivalent height from the approved design, including specified buried courses. Caps are counted separately.',
+    source:{label:'Home Depot project calculators',url:supplier},
+    fields:[[length('length','Full wall length',4),length('height','Specified height including buried courses',1)],[small('face','Installed horizontal block module',.4),small('course','Installed course height',.2),extra(),price('price','Price per block'),{...small('cap','Installed cap length',.4),optional:true,initial:undefined},price('capPrice','Price per cap')]],
+    model:v=>{const row=packageCount(value(v,'length'),value(v,'face')),courses=packageCount(value(v,'height'),value(v,'course')),blocks=packageCount(adjusted(row*courses,v),1);const purchases=[pack('Retaining wall blocks',blocks,'pack',1,'number','price',[v.face,v.course].join('/'))];if(v.cap!==undefined)purchases.push(pack('Wall caps',packageCount(adjusted(packageCount(value(v,'length'),v.cap),v),1),'pack',v.cap,'length','capPrice'));else if(v.capPrice!==undefined)throw new InputError('cap','Enter cap length to include caps.');return {metrics:[metric('Blocks per course',row,'number'),metric('Courses',courses,'number'),metric('Blocks with allowance',blocks,'number')],purchases};},expected:[55]
+  }),
+  shingles:define({
+    name:'Roof shingle',material:'Roof shingles',category:'roofing',icon:'tile',related:['tile','insulation','concrete'],terms:'roof shingles calculator shingle square estimator roofing squares bundles asphalt roof',
+    tagline:'Roof squares & bundles',intro:'Estimate shingle bundles from actual roof-plane area, allowance and the effective coverage printed on the selected bundle.',
+    formula:'Adjusted roof area = measured sloped area × (1 + waste / 100). Divide by actual coverage per bundle and round up. One US roofing square = 100 ft².',
+    example:'A measured 100 m² sloping roof plus 10% needs 110 m². At 3 m² per bundle, order 37 bundles.',
+    heading:'How many bundles for 2,000 sq ft of roofing?',us:'With 10% allowance, 2,000 ft² becomes 2,200 ft² or 22 roofing squares. At a hypothetical 33 ft² per bundle, buy 67 bundles. Check the actual printed coverage.',
+    limit:'Use a ground-based plan or professional measurement, not a roof climb. Enter sloped area rather than floor footprint. Starter, ridge, valley, flashing and underlayment are separate. No slope or installation recommendation.',
+    q:'Is a roofing square the same as a bundle?',a:'No. A square is 100 ft² of roof area. Bundle coverage depends on the exact product.',
+    source:{label:'GAF roof area and squares',url:roof},
+    fields:[[area('area','Total measured sloped roof area',100)],[area('pack','Effective coverage per bundle',3),extra(),price('price','Price per bundle')]],
+    model:v=>{const a=value(v,'area'),r=adjusted(a,v);return order('Roof shingles',r,value(v,'pack'),'area','pack',[metric('Roof area with allowance',r,'area'),metric('US roofing squares',r/9.290304,'number','squares')]);},expected:[37]
+  }),
+  'metal-roof':define({
+    name:'Metal roof panel',material:'Metal roof panels',category:'roofing',icon:'tile',related:['tile','insulation','flooring'],terms:'metal roof calculator metal roof material calculator tin roof panels sheets',
+    tagline:'Effective widths & panels',intro:'Estimate full-length metal roof panels for identical rectangular roof planes using effective installed panel width and the specified slope length.',
+    formula:'Panels per plane = round up plane width / effective installed panel width. Multiply by identical planes and add allowance. Full-length stock must cover the specified slope run.',
+    example:'A 6 m wide plane with 1 m effective panels needs 6 panels. Two identical planes and 0% extra need 12 panels of the specified slope length.',
+    heading:'How many metal roof panels for a 24 ft wide plane?',us:'With effective coverage of 3 ft per panel, each 24 ft wide plane needs 8 full-length panels. Two identical planes need 16 before allowance.',
+    limit:'For an approved full-length panel layout only. Enter effective coverage after side overlap and the supplier-specified cut length including overhang. No end-lap, roof access, fastener, structural or flashing guidance.',
+    q:'Should I use overall or effective width?',a:'Use installed coverage after the side overlap, not total sheet width. Ask the supplier for the correct cut length.',
+    source:{label:'Home Depot project planning',url:supplier},
+    fields:[[length('width','Plane width across panels',6),length('length','Specified slope run including overhang',4),count('Identical roof planes',2)],[width('face','Effective panel coverage width',1),length('stock','Supplier cut length',4),extra(0),price('price','Price per panel')]],
+    model:v=>{if(value(v,'stock')<value(v,'length'))throw new InputError('stock','This estimator needs full-length panels that cover the specified run.');const per=packageCount(value(v,'width'),value(v,'face')),total=packageCount(adjusted(per*value(v,'count'),v),1);return {metrics:[metric('Panels per plane',per,'number'),metric('Panels with allowance',total,'number'),metric('Specified panel length',value(v,'stock'),'length')],purchases:[pack('Metal roof panels',total,'pack',value(v,'stock'),'length','price',String(v.face))]};},expected:[12]
+  }),
+  carpet:define({
+    name:'Carpet roll',material:'Carpet rolls',category:'flooring',icon:'flooring',related:['flooring','tile','wallpaper'],terms:'carpet calculator carpet estimate calculator roll carpet seam cost',
+    tagline:'Strip layout & stock rolls',intro:'Estimate rectangular carpet strips and full stock rolls using roll width, cut direction, usable roll length and trimming allowance.',
+    formula:'Strips per room = round up width / roll width. Cut length = room length + trim. Strips per roll = floor usable roll length / cut length. Order full rolls for all strips plus spare strips.',
+    example:'A 5 × 4 m room with a 3 m roll width needs two strips. With 0.1 m trim, each cut is 5.1 m. A 15 m stock roll gives two full strips, so one roll with 0% spare.',
+    heading:'How much carpet for a 12 × 15 ft room?',us:'With strips running 15 ft, a 12 ft roll width covers the room in one strip. Add 0.5 ft trim and a 30 ft usable stock roll yields one complete 15.5 ft strip.',
+    limit:'Full-width strips in one orientation, no reuse of side offcuts or joining short remnants. Check pattern repeat, seam placement, stair carpet, actual usable roll length and installer cut plan.',
+    q:'What if my supplier sells cut lengths instead of full rolls?',a:'Use the displayed strip count and cut length to request a quote. The price field here is for a full stock roll, not a price per square foot.',
+    source:{label:'Lowe’s carpet measurement calculators',url:lowes},
+    fields:[[length('length','Room length along strips',5),width('width','Room width across strips',4),count('Identical rooms')],[width('face','Usable roll width',3),length('stock','Usable stock roll length',15),n('trim','Combined trim per strip','length',.1,0,10),extra(0),price('price','Price per full roll')]],
+    model:v=>{const rows=packageCount(value(v,'width'),value(v,'face')),cut=value(v,'length')+value(v,'trim'),yieldCount=fullDrops(value(v,'stock'),cut);if(!yieldCount)throw new InputError('stock','Stock roll must yield at least one full strip.');const strips=packageCount(adjusted(rows*value(v,'count'),v),1);return {metrics:[metric('Full strips needed',strips,'number'),metric('Cut length per strip',cut,'length'),metric('Strips per roll',yieldCount,'number')],purchases:[pack('Carpet rolls',packageCount(strips,yieldCount),'roll',value(v,'stock'),'length','price',String(v.face))]};},expected:[1]
+  }),
+  fence:define({
+    name:'Fence panel & post',material:'Fence panels and posts',category:'garden',icon:'pavers',related:['pavers','gravel','brick'],terms:'fence calculator fence material estimator fence panel post gate fence cost',
+    tagline:'Straight runs & posts',intro:'Estimate fence panels and posts for one straight run, or two straight runs separated by a single specified gate opening.',
+    formula:'Panels per run = round up run length / specified installed panel module. Each independent run needs panels + 1 posts. Two runs around a gate are counted separately; gate posts are included.',
+    example:'A 10 m run at a 2 m specified module needs 5 panels and 6 posts. With a 4 m second run, buy another 2 panels and 3 posts before spare material.',
+    heading:'How many fence posts for a 40 ft run?',us:'At a specified 8 ft installed panel module, a straight 40 ft run uses 5 panels and 6 posts. A second 16 ft run around a gate uses 2 panels and 3 posts.',
+    limit:'Module includes post geometry per the approved system. For two runs, exclude gate opening from both measured lengths. No closed-loop, corner-sharing, post embedment, wind-load, footing or code design.',
+    q:'Does the count include a gate?',a:'The two-run option includes the two posts bounding the gate, but excludes the gate leaf and hardware. Confirm the gate-specific post type.',
+    source:{label:'Lowe’s project planning resources',url:lowes},
+    fields:[[length('length','First uninterrupted run',10),n('second','Second run across gate (0 if none)','length',0,0,1000)],[length('face','Specified installed panel module',2),extra(0),price('price','Price per panel'),price('postPrice','Price per post')]],
+    model:v=>{const a=packageCount(value(v,'length'),value(v,'face')),b=value(v,'second')>0?packageCount(value(v,'second'),value(v,'face')):0,posts=a+1+(b?b+1:0),panels=a+b;return {metrics:[metric('Layout panels',panels,'number'),metric('Layout posts',posts,'number')],purchases:[pack('Fence panels',packageCount(adjusted(panels,v),1),'pack',value(v,'face'),'length'),pack('Fence posts',packageCount(adjusted(posts,v),1),'pack',1,'number','postPrice')]};},expected:[5,6]
+  }),
+  baseboard:define({
+    name:'Baseboard & skirting',material:'Baseboards',category:'carpentry',icon:'flooring',related:['flooring','paint','wallpaper'],terms:'baseboard calculator skirting board linear feet trim moulding molding',
+    tagline:'Perimeter & stock lengths',intro:'Estimate baseboard or skirting material for rectangular rooms, subtract door openings and calculate whole stock lengths and material cost.',
+    formula:'Net run = (2 × (length + width) − total door width) × identical rooms. Stock pieces = round up adjusted run / stock length.',
+    example:'A 5 × 4 m room with 1 m of doors has 17 m of trim. With 10% extra and 2.4 m stock lengths, order 8 pieces.',
+    heading:'How much baseboard for a 12 × 15 ft room?',us:'Perimeter is 54 ft. Excluding 3 ft of doorway leaves 51 ft. Add 10% and divide by 8 ft stock lengths: buy 8 pieces.',
+    limit:'Linear-length estimate, not a per-wall cut plan. Corners, mitres, scarf joints and unusable offcuts may increase the order. Include all openings per identical room.',
+    q:'Can I use this for crown moulding?',a:'The linear calculation is similar, but crown moulding usually continues above doors. Only subtract actual omitted lengths.',
+    source:{label:'Home Depot project planning',url:supplier},
+    fields:[[length('length','Room length',5),width('width','Room width',4),n('openings','Total door and excluded length per room','length',1,0,4000),count('Identical rooms')],[length('stock','Stock trim length',2.4),extra(),price('price','Price per stock piece')]],
+    model:v=>{const p=2*(value(v,'length')+value(v,'width'))-value(v,'openings');if(p<=0)throw new InputError('openings','Excluded length must be less than room perimeter.');const r=adjusted(p*value(v,'count'),v);return order('Baseboard',r,value(v,'stock'),'length','pack',[metric('Net trim length',p*value(v,'count'),'length'),metric('Length with allowance',r,'length')]);},expected:[8]
+  }),
+  'exterior-paint':define({
+    name:'Exterior paint',material:'Exterior paint',category:'decorating',icon:'paint',related:['paint','wallpaper','insulation'],terms:'exterior paint calculator exterior house paint gable walls coverage cost',
+    tagline:'Wall elevations, gables & cans',intro:'Estimate exterior paint from measured rectangular elevations, triangular gables and openings, with specified coats, coverage and can size.',
+    formula:'Net area = total rectangular elevations + total triangle base × height / 2 − openings. Paint = area × coats / coverage × allowance; buy full cans.',
+    example:'A 40 m² wall area and two gables each 4 m wide by 2 m high add 8 m². Subtract 8 m² of openings. Two coats at 10 m²/L and 10% extra need 8.8 L, or two 5 L cans.',
+    heading:'How much exterior paint for 1,000 sq ft of wall?',us:'For 1,000 net ft², two coats at an illustrative 350 ft² per US gallon need 5.71 gallons. With 10% extra, order 7 one-gallon cans.',
+    limit:'Measure safely from drawings or ground-based data. Enter label coverage for the actual substrate and product. Primer, trim, soffits and different products should be estimated separately.',
+    q:'How do I include several different walls?',a:'Add the rectangle areas first and enter their total. Enter identical gables separately; for non-identical triangles, add their measured areas to the rectangle total.',
+    source:{label:'Home Depot paint and project calculators',url:supplier},
+    fields:[[area('area','Total measured rectangular wall area',40),n('base','Gable base width','length',4,0,1000),n('height','Gable height','length',2,0,1000),integer('count','Identical gables',2,0,1000),area('deduction','Total window and door area',8,0)],[integer('coats','Number of coats',2,1,20),qty('coverage','Label coverage per coat',10,'coverage',.01,1000),qty('pack','Can volume',5,'volume',.01,1000),extra(),price('price','Price per can')]],
+    model:v=>{const a=value(v,'area')+value(v,'base')*value(v,'height')*value(v,'count')/2-value(v,'deduction');if(a<=0)throw new InputError('deduction','Openings must be smaller than measured elevation area.');const r=adjusted(a*value(v,'coats')/value(v,'coverage'),v);return order('Exterior paint',r,value(v,'pack'),'volume','can',[metric('Net exterior wall area',a,'area'),metric('Paint with allowance',r,'volume')]);},expected:[2]
+  }),
+  'raised-bed-soil':define({
+    name:'Raised bed soil',material:'Raised bed soil',category:'garden',icon:'mulch',related:['mulch','gravel','pavers'],terms:'raised bed soil calculator garden soil volume planter potting mix cubic yards litres',
+    tagline:'Rectangular or round beds & bags',intro:'Estimate soil volume for rectangular raised beds or cylindrical planters using internal dimensions, fill depth and labelled bag volume.',
+    formula:'Rectangle volume = internal length × width × fill depth. Round volume = π × (inside diameter / 2)² × fill depth. Multiply by count and allowance, then divide by bag volume.',
+    example:'A 2 × 1 m raised bed filled 0.3 m deep requires 0.6 m³ or 600 L. At 50 L per bag, buy 12 bags with no extra.',
+    heading:'How much soil for a 4 × 8 ft raised bed?',us:'An 8 × 4 ft bed filled 12 in deep needs 32 ft³ (1.19 yd³). At 2 ft³ per bag, buy 16 bags before allowance.',
+    limit:'Use inside dimensions and intended fill depth after accounting for existing contents. Not a soil-mix, fertilizer, drainage, load or planting-depth recommendation.',
+    q:'Can I fill a tapered pot?',a:'This calculator supports straight-sided cylinders and rectangular beds. For a tapered pot, use the actual measured container capacity instead of assuming a cylinder.',
+    source:{label:'Iowa State Extension soil volume guidance',url:soil},
+    fields:[[{id:'mode',label:'Container shape',dimension:'number',min:0,max:1,initial:0,integer:true,options:['Rectangular bed','Round straight-sided planter']},{...length('length','Inside length',2),when:{field:'mode',value:0}},{...width('width','Inside width',1),when:{field:'mode',value:0}},{...length('diameter','Inside diameter',1),when:{field:'mode',value:1}},small('depth','Additional soil fill depth',.3),count('Identical beds')],[qty('pack','Labelled bag volume',.05,'yieldVolume',.0001,10),extra(0),price('price','Price per bag')]],
+    model:v=>{const a=value(v,'mode')===1?Math.PI*(value(v,'diameter')/2)**2:value(v,'length')*value(v,'width');const r=adjusted(a*value(v,'depth')*value(v,'count'),v);return order('Raised bed soil',r,value(v,'pack'),'yieldVolume','bag',[metric('Total fill area',a*value(v,'count'),'area'),metric('Soil volume',r,'bulkVolume')]);},expected:[12]
+  }),
+  sod:define({
+    name:'Sod & turf',material:'Sod rolls',category:'garden',icon:'mulch',related:['mulch','gravel','pavers'],terms:'sod calculator turf rolls grass turf area lawn sod cost',
+    tagline:'Lawn coverage & rolls',intro:'Estimate sod or natural turf rolls from the measured lawn area, excluded paths, supplier roll coverage and cutting allowance.',
+    formula:'Net lawn area = measured rectangles minus exclusions. Rolls = round up net area × allowance / labelled coverage per roll.',
+    example:'A 12 m² lawn with 10% allowance needs 13.2 m². If a roll covers 1 m², buy 14 rolls.',
+    heading:'How many sod rolls for 500 sq ft?',us:'If each roll covers 10 ft², a 500 ft² lawn with 5% allowance needs 525 ft², or 53 rolls.',
+    limit:'Area estimate only. Confirm roll or slab size, delivery minimum, suitable grass species, preparation, establishment timing and cutting layout.',
+    q:'Can I use this for artificial grass?',a:'Only for individually sold fixed-area pieces where area estimation is appropriate. Large artificial turf rolls need a dedicated seam and cutting plan.',
+    source:{label:'University of Minnesota Extension lawn seeding and sodding',url:lawn},
+    fields:[rectangle(),[area('pack','Coverage per sod roll',1),extra(),price('price','Price per roll')]],model:coverage('Sod rolls','roll'),expected:[14]
+  }),
+  'grass-seed':define({
+    name:'Grass seed',material:'Grass seed',category:'garden',icon:'mulch',related:['mulch','gravel','pavers'],terms:'grass seed calculator lawn seed coverage bags overseeding',
+    tagline:'Label rate & full bags',intro:'Calculate grass seed bags from lawn area and the label coverage per bag for the selected new-seeding or overseeding rate.',
+    formula:'Bags = round up (net lawn area × (1 + reserve / 100)) / coverage per bag at the specified label rate.',
+    example:'A 12 m² lawn and a bag labelled for 10 m² at the chosen rate require two bags, with no reserve.',
+    heading:'How much seed for a 1,000 sq ft lawn?',us:'At a product label coverage of 400 ft² per bag for your intended application, 1,000 ft² needs 3 bags. The surplus remains unused if not required by the label.',
+    limit:'Do not increase the actual sowing rate just because you buy a full bag. Choose the correct label rate, species and local conditions; the reserve is for purchasing only.',
+    q:'Is overseeding coverage different from new lawn coverage?',a:'Often yes. Use the coverage stated for your intended application rather than assuming a universal seed rate.',
+    source:{label:'University of Minnesota Extension seeding guidance',url:lawn},
+    fields:[rectangle(),[area('pack','Label coverage per bag at chosen rate',10),extra(0),price('price','Price per bag')]],model:coverage('Grass seed','bag'),expected:[2]
+  }),
+  'tile-adhesive':define({
+    name:'Tile adhesive & thinset',material:'Tile adhesive',category:'flooring',icon:'tile',related:['tile','flooring','concrete'],terms:'tile adhesive calculator thinset mortar coverage bags tile adhesive amount',
+    tagline:'Trowel-specific coverage & bags',intro:'Calculate tile adhesive or thinset packages using the coverage chart for your selected product, specified trowel and installation method.',
+    formula:'Multiply net tile area by allowance and divide by the matching manufacturer coverage per full bag. Round up.',
+    example:'12 m² at a label coverage of 3 m² per bag plus 10% needs 13.2 m²: 5 bags.',
+    heading:'How many thinset bags for 200 sq ft?',us:'If your exact product and trowel combination covers 50 ft² per bag, 200 ft² plus 10% needs 220 ft²: 5 bags.',
+    limit:'The tool does not choose trowel, adhesive, mortar thickness or substrate preparation. Follow the manufacturer's installation and transfer requirements for the actual tile and location.',
+    q:'Why not use a fixed kg per square metre?',a:'Coverage changes with trowel, product, back-buttering and substrate. Use the published coverage for the specified method.',
+    source:{label:'CUSTOM thinset coverage resources',url:'https://www.custombuildingproducts.com/products/customblend-economical-non-modified-thin-set-mortar'},
+    fields:[rectangle(),[area('pack','Chart coverage per full bag',3),extra(),price('price','Price per bag')]],model:coverage('Tile adhesive','bag'),expected:[5]
+  }),
+  'polymeric-sand':define({
+    name:'Polymeric sand',material:'Polymeric joint sand',category:'garden',icon:'pavers',related:['pavers','gravel','tile'],terms:'polymeric sand calculator paver joint sand coverage bags patio',
+    tagline:'Paver joint coverage & bags',intro:'Estimate polymeric joint sand bags for paving using the label coverage for the actual paver size, joint width and depth.',
+    formula:'Adjusted paving area = net area × allowance. Bags = round up adjusted area / matching manufacturer coverage per bag.',
+    example:'A 12 m² patio with chart coverage of 5 m² per bag and 10% reserve needs 13.2 m² of coverage: 3 bags.',
+    heading:'How many bags of polymeric sand for 200 sq ft?',us:'If the chart for your paver and joint specification states 60 ft² per bag, 200 ft² plus 10% needs 220 ft², or 4 bags.',
+    limit:'Not bedding sand or generic fill. Use the product-specific joint dimensions, substrate and drainage requirements; the calculator does not determine suitability or application conditions.',
+    q:'Why does one bag cover different patio areas?',a:'Joint width, depth and paver shape change the volume of joints. Select the corresponding published coverage rather than a universal value.',
+    source:{label:'QUIKRETE sand and material calculators',url:quikrete},
+    fields:[rectangle(),[area('pack','Chart coverage per joint-sand bag',5),extra(),price('price','Price per bag')]],model:coverage('Polymeric sand','bag'),expected:[3]
+  }),
+  'paver-base':define({
+    name:'Paver base & bedding',material:'Paver base and bedding sand',category:'garden',icon:'gravel',related:['pavers','gravel','concrete'],terms:'paver base calculator paver sand calculator patio gravel bedding sand base volume',
+    tagline:'Separate layer volumes & costs',intro:'Estimate separate loose order volumes and costs for the specified aggregate base and bedding sand layers under a measured patio.',
+    formula:'Net area × each specified layer depth × its own allowance gives two independent order volumes. Total is the sum of those volumes, not a recommended base specification.',
+    example:'A 12 m² patio with 100 mm aggregate and 30 mm bedding needs 1.2 m³ and 0.36 m³ respectively before any ordering allowances.',
+    heading:'How much base and sand for a 12 × 12 ft patio?',us:'At specified depths of 4 in and 1 in, 144 ft² needs 48 ft³ (1.78 yd³) of base and 12 ft³ (0.44 yd³) of bedding before allowance.',
+    limit:'Depth and loose-order adjustments must come from the approved project and supplier. No soil, drainage, frost, compaction, load or structural design. Jointing sand is a separate purchase.',
+    q:'Should I combine the two volumes when ordering?',a:'No. These are separate materials with different grades, density, delivery increments and price.',
+    source:{label:'Home Depot paving project calculators',url:supplier},
+    fields:[rectangle(),[small('depth','Specified aggregate base depth',.1),small('bed','Specified bedding depth',.03),n('baseExtra','Aggregate ordering allowance','percent',0,0,100),n('bedExtra','Bedding ordering allowance','percent',0,0,100),{...price('basePrice','Aggregate price per volume unit'),priceBasis:'bulkVolume'},{...price('bedPrice','Bedding price per volume unit'),priceBasis:'bulkVolume'}]],
+    model:v=>{const a=net(v),base=a*value(v,'depth')*(1+value(v,'baseExtra')/100),bed=a*value(v,'bed')*(1+value(v,'bedExtra')/100);return {metrics:[metric('Base order volume',base,'bulkVolume'),metric('Bedding order volume',bed,'bulkVolume')],purchases:[{...pack('Aggregate base',base,'volume',1,'bulkVolume','basePrice'),quantityDimension:'bulkVolume'},{...pack('Bedding sand',bed,'volume',1,'bulkVolume','bedPrice'),quantityDimension:'bulkVolume'}]};},expected:[1.2,.36]
+  }),
+  'concrete-block':define({
+    name:'Concrete block',material:'Concrete masonry blocks',category:'construction',icon:'brick',related:['brick','concrete','gravel'],terms:'concrete block calculator cmu block estimator concrete masonry unit hollow block',
+    tagline:'Wall area, layers & pallets',intro:'Estimate concrete masonry units for a specified wall from actual block face dimensions, mortar joints, openings and layers.',
+    formula:'Adjusted wall area = (length × height − openings) × layers × allowance. Divide by the joint-inclusive block face module, round up units, then round up full pallets.',
+    example:'A 4 × 3 m wall with 0.4 × 0.2 m installed modules needs 150 blocks before waste. With 10% extra and 60 per pallet, order 3 pallets.',
+    heading:'How many 8 × 16 inch nominal blocks for 100 sq ft?',us:'A joint-inclusive 8 × 16 in module covers 128 in². 100 ft² divided by that module is 112.5; with 10% extra, estimate 124 units before rounding to pallets.',
+    limit:'Area-based material count for an already specified wall. Does not select block type, wall thickness, joint, reinforcement, grout, strength or load-bearing details. Check layout and corners.',
+    q:'Should nominal block dimensions include the joint?',a:'Yes, the fields here are installed module dimensions including the specified joint. Do not add a joint to an already nominal module.',
+    source:{label:'QUIKRETE masonry material estimates',url:quikrete},
+    fields:[[length('length','Wall length',4),length('height','Wall height',3),area('deduction','Openings per layer',0,0),integer('layers','Specified wall layers',1,1,10)],[small('face','Horizontal installed module',.4),small('course','Vertical installed module',.2),integer('pack','Blocks per pallet',60,1,100000),extra(),price('price','Price per pallet')]],
+    model:v=>{const a=netRectangle(value(v,'length'),value(v,'height'),value(v,'deduction'))*value(v,'layers'),r=adjusted(a,v),units=packageCount(r,value(v,'face')*value(v,'course'));return {metrics:[metric('Net wall area',a,'area'),metric('Blocks with allowance',units,'number','blocks')],purchases:[pack('Concrete blocks',packageCount(units,value(v,'pack')),'pack',value(v,'pack'),'number','price',[v.face,v.course].join('/'))]};},expected:[3]
+  }),
+  'concrete-footing':define({
+    name:'Round concrete footing',material:'Concrete for round holes',category:'construction',icon:'concrete',related:['concrete','gravel','brick'],terms:'concrete footing calculator round post hole concrete bags cylindrical pier',
+    tagline:'Cylindrical volume & bags',intro:'Estimate concrete volume and whole premix bags for identical cylindrical holes using dimensions supplied by your approved project.',
+    formula:'Volume = π × (hole diameter / 2)² × depth × hole count. Add ordering allowance and divide by the labelled mixed yield per bag.',
+    example:'Four holes 300 mm in diameter and 600 mm deep require about 0.170 m³ before allowance. At 10% extra and 15 L mixed yield, buy 13 bags.',
+    heading:'How many concrete bags for four round holes?',us:'Four specified 12 in diameter holes at 24 in depth need about 6.28 ft³ before allowance. With 10% extra and 0.6 ft³ mixed yield per bag, buy 12 bags.',
+    limit:'Dimensions must be supplied by an appropriate design. Does not account for post displacement, irregular holes, structural strength, frost depth or bearing capacity. Do not use it to design a footing.',
+    q:'Can I enter the weight printed on the bag?',a:'No. Enter the mixed volume yield for that bag. Weight alone does not determine how much mixed concrete it produces.',
+    source:{label:'QUIKRETE concrete and hole estimates',url:quikrete},
+    fields:[[small('diameter','Specified hole diameter',.3),small('depth','Specified hole depth',.6),count('Identical holes',4)],[qty('pack','Labelled mixed yield per bag',.015,'yieldVolume',.0001,10),extra(),price('price','Price per bag')]],
+    model:v=>{const volume=Math.PI*(value(v,'diameter')/2)**2*value(v,'depth')*value(v,'count'),r=adjusted(volume,v);return order('Premixed concrete for round holes',r,value(v,'pack'),'yieldVolume','bag',[metric('Net concrete volume',volume,'bulkVolume'),metric('Volume with allowance',r,'bulkVolume')]);},expected:[13]
+  })
+} as const;
+export type ExpansionSlug=keyof typeof expansion;
+export const expansionSlugs=Object.keys(expansion) as ExpansionSlug[];
+function select<T>(f:(d:Definition)=>T):Record<ExpansionSlug,T>{
+  return Object.fromEntries(expansionSlugs.map(k=>[k,f(expansion[k])])) as Record<ExpansionSlug,T>;
+}
+export const expansionTools=select(d=>d.tool);
+export const expansionCatalog=select(d=>d.catalog);
+export const expansionSeo=select(d=>d.seo);
+export const expansionDirectory=select(d=>d.directory);
+export const expansionModels=select(d=>d.model);
+export const expansionIcons=select(d=>d.icon);
+export const expansionSources=select(d=>d.source);
+export function isExpansion(slug:string):slug is ExpansionSlug{return Object.hasOwn(expansion,slug);}
