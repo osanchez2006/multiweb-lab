@@ -4,7 +4,7 @@ import { estimate, metricText, packageDetail, quantityText } from '../lib/estima
 import { currencies, defaultValues, fieldActive, tools, type Field, type Slug } from '../lib/tools';
 import { inputNumber, unitLabel } from '../lib/units';
 import RoomSketch from './RoomSketch.astro';
-import { isExpansion } from '../lib/expansion';
+import { supportsSketch } from '../lib/sketch';
 import SaveEstimate from './SaveEstimate.astro';
 import ToolkitIcon from './ToolkitIcon.astro';
 
@@ -120,7 +120,7 @@ const unitText = (field: Field) => field.price
       <p class="saved-message" data-save-message aria-live="polite" hidden></p>
       <a class="saved-link" href="/projects/" data-saved-link hidden>Open project</a>
     </aside>
-    {!isExpansion(slug) && <RoomSketch slug={slug} />}
+    {supportsSketch(slug) && <RoomSketch slug={slug} />}
   </div>
   <SaveEstimate />
 </div>
