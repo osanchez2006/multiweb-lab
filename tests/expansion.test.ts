@@ -8,8 +8,8 @@ import { shoppingCsv } from '../src/lib/csv.ts';
 
 const close=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-8, a+' != '+b);
 const pack=(s:typeof expansionSlugs[number],v:Record<string,number|undefined>={})=>estimate(s,{...defaultValues(s),...v},'USD').purchases.map(p=>p.packs);
-test('V101 has 40 distinct calculators, 30 additional models, unique input ids and defined defaults',()=>{
- assert.equal(slugs.length,40);assert.equal(expansionSlugs.length,30);assert.equal(new Set(slugs).size,40);
+test('V101 has 43 distinct calculators, 33 additional models, unique input ids and defined defaults',()=>{
+ assert.equal(slugs.length,43);assert.equal(expansionSlugs.length,33);assert.equal(new Set(slugs).size,43);
  for(const slug of slugs){
    const fields=tools[slug].fields.flat() as import('../src/lib/tools.ts').Field[];
    assert.equal(new Set(fields.map(f=>f.id)).size,fields.length,slug);
@@ -86,4 +86,15 @@ test('label-specific rates: minimum loose-fill bags, combined zone leveling and 
 test('deck stain and ceiling grid use selected faces and full cells',()=>{
  assert.deepEqual(pack('deck-stain',{faces:2,edges:0}),[3]);
  assert.deepEqual(pack('drop-ceiling',{length:fromDisplay(12,'length','imperial'),width:fromDisplay(15,'length','imperial'),face:fromDisplay(2,'length','imperial'),course:fromDisplay(2,'length','imperial')}),[7]);
+});
+
+test('area, cubic yard and board feet: independent geometry and US price conversion',()=>{
+ assert.deepEqual(pack('square-footage',{mode:1,base:4,height:3,waste:0,pack:2}),[3]);
+ assert.deepEqual(pack('square-footage',{mode:2,diameter:2,waste:0,pack:1}),[4]);
+ assert.throws(()=>pack('square-footage',{deduction:12}));
+ const c=estimate('cubic-yard',{...defaultValues('cubic-yard'),length:fromDisplay(12,'length','imperial'),width:fromDisplay(10,'length','imperial'),depth:fromDisplay(3,'tileLength','imperial')},'USD');
+ close(toDisplay(c.purchases[0].packs,'bulkVolume','imperial'),30/27);
+ const b=estimate('board-foot',{...defaultValues('board-foot'),length:fromDisplay(12,'length','imperial'),width:fromDisplay(6,'tileLength','imperial'),thickness:fromDisplay(2,'tileLength','imperial'),count:1,price:5/fromDisplay(1,'boardFoot','imperial')},'USD');
+ close(toDisplay(b.purchases[0].packs,'boardFoot','imperial'),12);
+ close(b.cost!,60);
 });
