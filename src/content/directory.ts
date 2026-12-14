@@ -16,7 +16,8 @@ export const directoryData: Record<Slug, { category: Category; terms: string; re
   concrete: { category: 'construction', terms: 'cement slab ready mix bags cubic yards volume', related: ['gravel', 'brick', 'pavers'] },
   pavers: { category: 'garden', terms: 'patio path paving block walkway courtyard', related: ['gravel', 'concrete', 'brick'] },
   brick: { category: 'construction', terms: 'brickwork masonry mortar wall running bond pallet', related: ['concrete', 'pavers', 'gravel'] },
-  gravel: { category: 'garden', terms: 'stone aggregate driveway tonne ton tons tonnage depth', related: ['pavers', 'concrete', 'brick'] },
+  gravel: { category: 'garden', terms: 'stone aggregate driveway tonne ton tons tonnage depth', related: ['pavers', 'concrete', 'mulch'] },
+  mulch: { category: 'garden', terms: 'garden landscaping bark wood chips cubic yards bags litres liters top up bed', related: ['gravel', 'pavers', 'concrete'] },
   wallpaper: { category: 'decorating', terms: 'roll strips drops pattern wallcovering walls', related: ['paint', 'tile', 'flooring'] },
 };
 
