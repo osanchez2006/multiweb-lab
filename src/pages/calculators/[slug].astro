@@ -52,6 +52,7 @@ const breadcrumbs = Astro.site ? {
           <p>{searchCopy.purchase}</p>
           {slug === 'pavers' && <p><a href="/calculators/gravel/">Estimate the specified gravel base separately</a>.</p>}{slug === 'gravel' && <p><a href="/guides/paver-base-and-sand/">Calculate patio base and bedding volumes separately</a>.</p>}
         </section>
+        {slug === 'mulch' && <p>For more on measuring garden beds and converting depth to volume, see <a href="https://yardandgarden.extension.iastate.edu/how-to/how-determine-amount-mulch-needed-garden-bed">Iowa State University Extension's mulch quantity guide</a>. See their <a href="https://yardandgarden.extension.iastate.edu/how-to/using-mulch-garden">garden mulch guidance</a> for help choosing suitable depth.</p>}
         {slug === 'flooring' && <p><a href="/guides/flooring-boxes/">How many flooring boxes do I need? Read the step-by-step buying guide.</a></p>}
         {relatedGuides.map((guide) => <p><a href={`/guides/${guide.slug}/`}>{guide.title}</a></p>)}
         <h2>Common questions</h2>
