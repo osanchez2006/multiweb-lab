@@ -23,6 +23,7 @@ const sketchFields: Record<Slug, readonly string[]> = {
   pavers: ['length', 'width', 'faceLength', 'faceWidth', 'joint'],
   brick: ['length', 'height', 'faceLength', 'faceWidth', 'joint'],
   gravel: ['length', 'width', 'depth', 'count'],
+  mulch: ['length', 'width', 'depth', 'count'],
   wallpaper: ['mode', 'length', 'width', 'height', 'rollWidth'],
 };
 
@@ -88,7 +89,7 @@ export function buildSketch(slug: Slug, values: Values, system: UnitSystem): Ske
     if (joint) detail += ` · joint ${display(joint, 'tileLength', system)}`;
     const { width: w, height: h } = tile;
     patternPath = course === 1 ? `M0 ${h}V0H${w}` : `M0 ${h / 2}V0H${w} M0 ${h / 2}H${w} M${w / 2} ${h / 2}V${h}`;
-  } else if (slug === 'concrete' || slug === 'gravel') {
+  } else if (slug === 'concrete' || slug === 'gravel' || slug === 'mulch') {
     const depth = display(measurements.get('depth')!, 'tileLength', system);
     const count = measurements.get('count')!;
     detail = slug === 'concrete' ? `Slab thickness ${depth} · ${count} identical slab(s)`
