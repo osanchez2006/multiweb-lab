@@ -52,12 +52,13 @@
       "distinct": true,
       "safety": "low",
       "complexity": 2,
-      "status": "candidate",
+      "status": "validated",
       "sources": [
         "https://yardandgarden.extension.iastate.edu/how-to/how-determine-amount-mulch-needed-garden-bed",
         "https://yardandgarden.extension.iastate.edu/how-to/using-mulch-garden"
       ],
-      "notes": "Bag volume (not gravel weight), identical beds, exclusions, top-up depth. Pilot built; wait CI and release gate."
+      "notes": "Validated pilot CI 56 unit + 80 browser, 26 synthetic release URLs; not live. Included in expansion candidate; release review only.",
+      "validation": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49302473057"
     },
     {
       "id": "sand",
@@ -87,11 +88,12 @@
       "distinct": true,
       "safety": "medium",
       "complexity": 2,
-      "status": "research",
+      "status": "candidate",
       "sources": [
-        "https://www.diytakeoff.com/insulation-calculator/"
+        "https://www.rockwool.com/north-america/applications/products/comfortbatt/",
+        "https://www.knaufnorthamerica.com/en-us/products/rolls-insulation/performance-plus-ecoroll/install"
       ],
-      "notes": "Manufacturer coverage at already-specified R-value; no building code or thermal design advice. Need manufacturer source."
+      "notes": "Implemented labelled batt/roll coverage, no thermal design or loose-fill. Expansion CI pending full confirmation, do not deploy before success."
     },
     {
       "id": "drywall",
