@@ -24,6 +24,7 @@ const sketchFields: Record<Slug, readonly string[]> = {
   brick: ['length', 'height', 'faceLength', 'faceWidth', 'joint'],
   gravel: ['length', 'width', 'depth', 'count'],
   mulch: ['length', 'width', 'depth', 'count'],
+  insulation: ['length', 'width', 'count'],
   wallpaper: ['mode', 'length', 'width', 'height', 'rollWidth'],
 };
 
