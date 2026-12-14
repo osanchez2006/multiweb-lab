@@ -2,7 +2,8 @@
 import { buildSketch } from '../lib/sketch';
 import { defaultValues, type Slug } from '../lib/tools';
 
-interface Props { slug: Slug }
+import type { ExpansionSlug } from '../lib/expansion';
+interface Props { slug: Exclude<Slug, ExpansionSlug> }
 const { slug } = Astro.props;
 const sketch = buildSketch(slug, defaultValues(slug), 'metric')!;
 const patternId = `sketch-fill-${slug}`;
