@@ -123,3 +123,19 @@ test('mulch: imperial volume bags, bulk purchase, allowance and blank price',()=
   assert.equal(bulk.cost,undefined);
   assert.match(shoppingCsv(estimate('mulch',v,'USD'),'imperial'),/Mulch,15,bag,2,ft³,4,60,USD/);
 });
+
+test('insulation: identical net sections, allowance, packs and price',()=>{
+ const v={...defaultValues('insulation'),deduction:2,count:2,price:50};
+ assert.equal(estimate('insulation',v,'EUR').purchases[0].packs,5);
+ assert.equal(estimate('insulation',v,'EUR').cost,250);
+ assert.equal(estimate('insulation',{...v,waste:0},'EUR').purchases[0].packs,4);
+ assert.throws(()=>estimate('insulation',{...v,deduction:12},'EUR'),{field:'deduction'});
+ assert.throws(()=>estimate('insulation',{...v,pack:0},'EUR'),{field:'pack'});
+});
+test('insulation: US units and price independent of material rating',()=>{
+ const v={...defaultValues('insulation'),length:fromDisplay(20,'length','imperial'),width:fromDisplay(20,'length','imperial'),pack:fromDisplay(40,'area','imperial'),price:55};
+ assert.equal(estimate('insulation',v,'USD').purchases[0].packs,11);
+ assert.equal(estimate('insulation',v,'USD').cost,605);
+ assert.equal(estimate('insulation',{...v,waste:0},'USD').purchases[0].packs,10);
+ assert.equal(estimate('insulation',{...v,price:undefined},'USD').cost,undefined);
+});
