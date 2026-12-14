@@ -5,12 +5,23 @@ export function getStaticPaths() {
   return guides.map((guide) => ({ params: { guide: guide.slug }, props: { guide } }));
 }
 const { guide } = Astro.props;
+const quickAnswers: Record<string,string> = {
+ 'paint-cans': 'Multiply the net wall area by the number of coats and divide by the labelled coverage per coat. Add any allowance, then round up to full cans.',
+ 'tile-boxes': 'Divide the adjusted surface area by one tile’s face area and round up to pieces; then round up again to full boxes.',
+ 'concrete-bags': 'Multiply length, width and specified thickness to get volume. Divide the adjusted volume by the manufacturer’s mixed yield per bag and round up.',
+ 'gravel-volume': 'Multiply measured area by the specified layer depth. Use the actual supplier density only if converting volume to weight.',
+ 'bricks-per-square-foot': 'For an 8 × 3 inch joint-inclusive brick module, one square foot requires six bricks before waste. Other brick sizes and joint widths change the rate.',
+ 'pavers-12x12-patio': 'A 12 × 12 ft patio is 144 ft². With a 4 × 8 inch joint-inclusive module, estimate 648 pavers before cuts and waste; with 10% extra, 713 pieces.',
+ 'wallpaper-rolls-pattern-repeat': 'Count whole wall-height drops, adjust each cut for the straight pattern repeat and divide by the usable drops per roll. Round up to full rolls.',
+ 'paver-base-and-sand': 'Multiply the area by each specified layer depth separately. Convert cubic feet to cubic yards by dividing by 27; confirm loose order quantities with the supplier.'
+};
 ---
 <SiteLayout title={guide.slug === 'wallpaper-rolls-pattern-repeat' ? 'Wallpaper Rolls: Pattern Repeat Guide' : guide.title} description={guide.description}>
   <article class="shell info-page">
     <nav class="crumb" aria-label="Breadcrumb"><a href="/#calculators">Calculators</a> <span aria-hidden="true">/</span> <a href="/guides/">Buying guides</a></nav>
     <h1>{guide.title}</h1>
     <p class="lede">{guide.description}</p>
+    {quickAnswers[guide.slug] && <p class="formula"><strong>Quick answer:</strong> {quickAnswers[guide.slug]}</p>}
     <a class="button button-primary" href={`/calculators/${guide.tool}/`}>Open the calculator</a>
     <div class="reading">
       {guide.sections.map(([heading, paragraph]) => <section><h2>{heading}</h2><p>{paragraph}</p></section>)}
