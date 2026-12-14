@@ -106,6 +106,22 @@ export const catalog = {
       ['Can I enter the price per cubic yard or per short ton?', 'Choose loose material by volume or by weight. The selected units determine the price basis shown beside the input. Bag pricing uses your bag weight and the price per bag.'],
     ],
   },
+  mulch: {
+    material: 'Mulch',
+    tagline: 'Garden beds, loose volume and full bags.',
+    description: 'Estimate mulch volume for rectangular beds, compare loose orders and whole bags, and save a material shopping list.',
+    intro: 'Work out how much mulch to buy for garden beds. Enter the additional layer depth, subtract uncovered areas, and compare supplier bag volumes or bulk prices.',
+    surface: 'Garden bed measurements',
+    product: 'Mulch and pricing',
+    formula: 'Net area = (length × width − excluded area) × identical beds. Volume = net area × additional depth × (1 + allowance ÷ 100). Divide by the labelled bag volume and round up for bag orders.',
+    example: 'A 4 × 3 m bed at an illustrative 75 mm additional depth requires 0.9 m³ (900 L). With no extra allowance, 50 L bags require 18 bags. At 6 EUR per bag, the material cost is 108 EUR.',
+    questions: [
+      ['How many bags of mulch are in one cubic yard?', 'One cubic yard is 27 cubic feet. At 2 ft³ per bag, 13.5 bags equal one cubic yard by volume, so buy 14 full bags to meet or exceed it. At 3 ft³ per bag, buy 9. Use the actual label.'],
+      ['How do I top up existing mulch?', 'Enter the additional depth only: if your target depth is 3 inches and the existing uniform layer is 1 inch, enter 2 inches. Measure variable depths separately. Do not treat these example depths as recommendations.'],
+      ['How do I choose the layer depth?', 'Choose depth for the material, soil and plants using appropriate local horticultural guidance. Keep mulch away from trunks and stems. The calculator estimates quantity, not plant care or suitability.'],
+      ['Can I estimate irregular or circular beds?', 'Split an irregular area into measured rectangles, or enter an equivalent rectangular area for a volume estimate. Measure each excluded area and subtract it per identical bed. This tool is not a layout or delivery estimator.'],
+    ],
+  },
   wallpaper: {
     material: 'Wallpaper',
     tagline: 'Individual drops, pattern repeats and rolls.',
