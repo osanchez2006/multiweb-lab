@@ -4,6 +4,7 @@ import { estimate, metricText, packageDetail, quantityText } from '../lib/estima
 import { currencies, defaultValues, fieldActive, tools, type Field, type Slug } from '../lib/tools';
 import { inputNumber, unitLabel } from '../lib/units';
 import RoomSketch from './RoomSketch.astro';
+import { isExpansion } from '../lib/expansion';
 import SaveEstimate from './SaveEstimate.astro';
 import ToolkitIcon from './ToolkitIcon.astro';
 
@@ -119,7 +120,7 @@ const unitText = (field: Field) => field.price
       <p class="saved-message" data-save-message aria-live="polite" hidden></p>
       <a class="saved-link" href="/projects/" data-saved-link hidden>Open project</a>
     </aside>
-    <RoomSketch slug={slug} />
+    {!isExpansion(slug) && <RoomSketch slug={slug} />}
   </div>
   <SaveEstimate />
 </div>
@@ -148,7 +149,7 @@ const unitText = (field: Field) => field.price
     const purchases = calculator.querySelector<HTMLElement>('[data-purchases]')!;
     const cost = calculator.querySelector<HTMLElement>('[data-cost]')!;
     const download = calculator.querySelector<HTMLButtonElement>('[data-download]')!;
-    const sketch = calculator.querySelector<HTMLElement>('[data-room-sketch]')!;
+    const sketch = calculator.querySelector<HTMLElement>('[data-room-sketch]');
     const announcement = calculator.querySelector<HTMLElement>('[data-announcement]')!;
     const inputs = new Map(Array.from(form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-field]'), (input) => [input.id, input]));
     const inputUnits = new Map(Array.from(form.querySelectorAll<HTMLElement>('[data-unit-for]'), (label) => [label.dataset.unitFor, label]));
@@ -302,7 +303,7 @@ const unitText = (field: Field) => field.price
       const wasCurrent = Boolean(result);
       system = unitSelect.value as UnitSystem;
       projectValues(values);
-      renderSketch(sketch, buildSketch(slug, values, system));
+      if (sketch) renderSketch(sketch, buildSketch(slug, values, system));
       if (wasCurrent) recalculate(false);
     });
     currencySelect.addEventListener('change', () => {
@@ -314,7 +315,7 @@ const unitText = (field: Field) => field.price
         projected.delete(event.target.id);
         const values = readValues();
         if (event.target instanceof HTMLSelectElement) showRelevantFields(values);
-        if (isSketchField(slug, event.target.id)) renderSketch(sketch, buildSketch(slug, values, system));
+        if (sketch && isSketchField(slug, event.target.id)) renderSketch(sketch, buildSketch(slug, values, system));
         invalidate();
       }
     });
@@ -329,7 +330,7 @@ const unitText = (field: Field) => field.price
       currencySelect.value = 'EUR';
       const defaults = defaultValues(slug);
       projectValues(defaults);
-      renderSketch(sketch, buildSketch(slug, defaults, system));
+      if (sketch) renderSketch(sketch, buildSketch(slug, defaults, system));
       recalculate(true);
     });
     download.addEventListener('click', () => {
@@ -342,7 +343,7 @@ const unitText = (field: Field) => field.price
     currencySelect.value = save.saved?.currency ?? 'EUR';
     const startingValues = save.saved?.values ?? defaultValues(slug);
     projectValues(startingValues);
-    renderSketch(sketch, buildSketch(slug, startingValues, system));
+    if (sketch) renderSketch(sketch, buildSketch(slug, startingValues, system));
     controls.disabled = false;
     recalculate(false);
   }
