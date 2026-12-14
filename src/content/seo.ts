@@ -1,7 +1,9 @@
 import type { Slug } from '../lib/tools';
+import { expansionSeo } from '../lib/expansion';
 
 // Human-readable search copy and additional US-unit worked examples.
 export const seo = {
+  ...expansionSeo,
   "paint": {
     "title": "Paint Calculator: Gallons, Litres & Cans for Walls",
     "description": "Find how much wall paint you need in US gallons or litres. Enter room size, doors, windows, coats and coverage to estimate full cans and material cost.",
