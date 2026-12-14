@@ -92,11 +92,16 @@
           "date": "2026-12-14",
           "summary": "V101 adds 33 tools to V100 (35 compared with live V97). Full bank 45,551 distinct; 1,224 candidate rows across 30 material families (688 quantity-intent review, not approved keywords); three high-demand measurement tools added via separate current public KWS Trends US reports. 14 reports documented; exact site/competitor traffic unavailable. Full exact-head CI passed; no production, DNS, other product, ad or spend changes.",
           "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V101-BUILD-PREP-KIT-MASS-EXPANSION-2026-12-14.md"
+        },
+        "v102": {
+          "date": "2026-12-14",
+          "summary": "Category-first home, 50 calculators and all prior content retained, 7 new tools; 274 passing checks in exact functional CI. Offline private dashboard delivered locally (manual/CSV, no private API). 7 draft Pins + 4 draft Shorts with captions, all held until route live. No new spend or deployment.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V102-CATEGORY-FIRST-AND-GROWTH-2026-12-14.md"
         }
       },
       "next": [
-        "Initial campaign scheduling complete per Codex; verify actual publication after scheduled times and collect outbound click data. No duplicates. V100 second wave only after initial campaign; hold new-route assets until canonical routes live.",
-        "V101 grouped candidate supersedes V100 deployment prompt; 249 tests and exact 60 synthetic canonical pages verified. No deploy yet at owner request. One later authorized local release after all private gates, preserving V97 rollback, real profile and existing key.",
+        "Initial campaign scheduling complete per Codex; verify future publications when due. V100 and V102 media drafts remain held as applicable; no duplicates or paid promotion.",
+        "V102 grouped functional candidate replaces V101 and V100; only release after final visual review, exact commit confirmation and owner's authorization, preserve legal profile/IndexNow/rollback.",
         "Import fresh page-level GSC/Bing exports after report dates advance; use factory planner and keep sources/markets separate.",
         "Continue bounded evidence-based expansion; no automated uncontrolled publication or fabricated volumes. No ad/CMP scripts until unresolved gates cleared."
       ],
@@ -133,11 +138,12 @@
       },
       "statusAsOf": "2026-12-14",
       "candidate": {
-        "branch": "develop/build-toolkit-factory-v101",
-        "sha": "d374dbb6d757eea0176797363bacb86de61baf8c",
-        "status": "CI success (101 unit + 148 Chromium); 43 calculators, exact 60 canonical pages in synthetic release; not deployed. V100 incorporated. User requested grouped work and has not authorized Codex prompt yet.",
-        "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49330145865",
-        "fallbackCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49303554964"
+        "branch": "develop/build-toolkit-factory-v102",
+        "sha": "711ac6dba038739cd82099da8de29d724df5f678",
+        "status": "Exact functional CI success (110 unit + 164 Chromium), 50 calculators, 67 synthetic canonical pages, category-first responsive directory and 16 new rectangular sketches. Not deployed. Later test-only visual review head 61a3b5815862fa3bb0bf08aabaa0d9eda8f349f2 pending verification.",
+        "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49354128999",
+        "visualCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49354764630",
+        "fallbackCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49330145865"
       },
       "previousCommercialSnapshot": {
         "delivery": {
@@ -165,6 +171,13 @@
         "status": "CI success (58 unit, 82 Chromium), 27 canonical pages in synthetic release; not deployed.",
         "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49303554964",
         "fallbackCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49302473057"
+      },
+      "previousCandidateV101": {
+        "branch": "develop/build-toolkit-factory-v101",
+        "sha": "d374dbb6d757eea0176797363bacb86de61baf8c",
+        "status": "CI success (101 unit + 148 Chromium); 43 calculators, exact 60 canonical pages in synthetic release; not deployed. V100 incorporated. User requested grouped work and has not authorized Codex prompt yet.",
+        "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49330145865",
+        "fallbackCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49303554964"
       }
     },
     {
