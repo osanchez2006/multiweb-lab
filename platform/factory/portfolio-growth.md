@@ -1,0 +1,20 @@
+# V100 — portfolio replication map (no launch or domain purchases)
+
+Historical exact phrases/buckets extracted on 2026-12-14 from the original 45,551-distinct-row G32–G66 bank. They are stored historical estimates, not monthly US traffic, SEO difficulty or forecast. No sums across variants. Each must be matched to the actual verified tool scope before targeting. Product list from platform/registry.json. Only Build Prep Kit has a commercial domain.
+
+| Product | Research seed(s), stored bucket | Differentiation to validate before launch | Required launch gate |
+|---|---|---|---|
+| Build Prep Kit | sand calculator 50,000; insulation calculator 5,000; deck board estimator 50,000; plasterboard calculator 5,000 | supplier-specific quantities and real shopping lists, English direct answers | V100 CI, local release/rollback, no ad activation, 27 expected if both tools approved |
+| Work Toolkit | work hours calculator 500,000; biweekly timesheet calculator 5,000; timesheet calculator with lunch 5,000 | actual breaks, multiple shifts, printable/exportable planning; no payroll/legal guarantees | external user validation, approved domain and exact scope |
+| Cargo Toolkit | pallet calculator 5,000; cbm calculator 5,000 | dimensions, packing assumptions, volume and constraints; no load safety promises | user validation and exact supported modes |
+| Data Toolkit | json validator 50,000; json schema validator 5,000 | local privacy, explicit file-size limits; schema validation only if supported | physical-device memory/usability, no unsupported format claims |
+| Label Print Kit | qr code generator 5,000,000; barcode code generator 500,000 | printable layout and actual physical scan/calibration, avoid QR tracking claims | physical paper/scan validation, verify symbols supported |
+| Cut Toolkit | cut list optimizer 5,000; cutting list calculator 5,000; plywood cut list calculator 500 | kerf, waste and layout constraints, heuristic vs provably optimal | real workshop examples, verify units and optimizer limits |
+| Auto Toolkit | fuel cost calculator 50,000; fuel consumption calculator 50,000 | metric/US inputs and actual trip cost; no vehicle safety or live-price claim | realistic driver/device validation |
+| Energy Toolkit | electricity cost calculator 5,000; electricity calculator 5,000 | user-provided tariffs, scenarios, clear bill vs estimate; no financial guarantee | tariff cases and jurisdiction disclosure |
+| PDF Toolkit | remove blank pdf pages 500; rotate pdf pages individually 500; pdf compress to 200kb 500 | actual browser-side processing, size/format limits; only capabilities verified; no guaranteed target size | varied PDF producers, physical mobile memory, don't promise unavailable features |
+| Image Toolkit | resize image without losing quality 5,000; compress image to 200kb 500; compress image to 50kb 500 | honest lossy/lossless distinctions, local processing, actual encoder profiles | mobile memory, verify formats/limits; never promise lossless resizing/compression universally |
+
+Do not create a page for every synonym, target size, country or city. Prefer a single parameterized utility with evidence-backed examples; separate pages only for genuinely distinct user jobs. Each future site gets a canonical manifest and domain-specific source/intent backlog; the read-only planner can then consume its own page exports. Use the existing V93 launch manual, separate approved Worker/domain, protected technical aliases, noindex previews, legal/consent gates and clean sitemap/IndexNow. No changes to the other nine product branches or their previews in V100.
+
+Business sequence: launch traffic tests on Build Prep Kit first, use actual net receipts to fund further domains; no automatic purchase or fixed ceiling. Compare eligible future products on verified functionality, demand evidence, competition, maintenance risk, privacy and expected cost; do not rank exclusively on historic keyword buckets. Use free social accounts as umbrella brand Multiweb Tools and individual boards/playlists when the corresponding domain is live.
