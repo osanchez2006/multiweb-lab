@@ -1,4 +1,4 @@
-name: V97 Build Prep Kit post-IndexNow public SEO audit
+name: V98 Build Prep Kit V97 live verification
 on:
   push:
     branches: [develop/multiweb-platform]
@@ -15,7 +15,7 @@ jobs:
           python3 - <<'PY'
           import urllib.request, urllib.error, json, re
           origin='https://buildprepkit.com'
-          paths=['/','/about/','/how-it-works/','/limitations/','/projects/','/privacy/','/contact/','/legal/','/guides/','/sitemap.xml','/robots.txt','/ads.txt','/favicon.svg','/__adsense_audit_missing__/']+['/calculators/'+x+'/' for x in ['brick','concrete','flooring','gravel','paint','pavers','tile','wallpaper']]+['/guides/'+x+'/' for x in ['concrete-bags','flooring-boxes','gravel-volume','paint-cans','tile-boxes','bricks-per-square-foot','pavers-12x12-patio','wallpaper-rolls-pattern-repeat']]
+          paths=['/','/about/','/how-it-works/','/limitations/','/projects/','/privacy/','/contact/','/legal/','/guides/','/sitemap.xml','/robots.txt','/ads.txt','/favicon.svg','/__adsense_audit_missing__/']+['/calculators/'+x+'/' for x in ['brick','concrete','flooring','gravel','paint','pavers','tile','wallpaper']]+['/guides/'+x+'/' for x in ['concrete-bags','flooring-boxes','gravel-volume','paint-cans','tile-boxes','bricks-per-square-foot','pavers-12x12-patio','wallpaper-rolls-pattern-repeat','paver-base-and-sand']]
           from xml.etree import ElementTree as ET
           indexable={p for p in paths if p.endswith('/') and p not in ['/projects/','/__adsense_audit_missing__/']}
           assets=set()
@@ -33,10 +33,13 @@ jobs:
                           import html
                           title=re.search(rb'<title>(.*?)</title>',body,re.S|re.I)
                           row['title_length']=len(html.unescape(title.group(1).decode())) if title else None
+                          if not row['title_length'] or row['title_length']>70: errors.append(path+' title length')
                       if path in ['/calculators/brick/','/calculators/pavers/','/calculators/flooring/']:
-                          markers={'/calculators/brick/':b'Bricks per Wall, Packs','/calculators/pavers/':b'Patio Pavers, Packs','/calculators/flooring/':b'Laminate, Vinyl'}
+                          markers={'/calculators/brick/':b'Bricks per Wall, Packs','/calculators/pavers/':b'Patio Pavers, Packs','/calculators/flooring/':b'Boxes &amp; Material Cost'}
                           row['seo_v91_present']=markers[path] in body
                           if not row['seo_v91_present']: errors.append(path+' V91 SEO title')
+                      if path=='/guides/paver-base-and-sand/' and (b'64 bags' not in body or b'/calculators/gravel/' not in body): errors.append('new guide content/link')
+                      if path.endswith('/') and (b'fundingchoicesmessages.google.com' in body or b'fundingchoicesmessages.googleusercontent.com' in body): errors.append(path+' unexpected CMP script')
                       if path=='/contact/': row['public_alias_present']=b'contact@buildprepkit.com' in body
                       if path=='/ads.txt':
                           row['seller_exact']=body.strip()==b'google.com, pub-6547043452427776, DIRECT, f08c47fec0942fa0'
