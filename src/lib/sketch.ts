@@ -15,7 +15,10 @@ export type Sketch = {
   patternPath?: string;
 };
 
+export const rectangularSketchSlugs = ['sand','decking','drywall','grout','carpet','baseboard','sod','grass-seed','tile-adhesive','polymeric-sand','paver-base','screed','plywood-sheathing','drop-ceiling','asphalt','gravel-driveway'] as const satisfies readonly Slug[];
+export const isRectangularSketch = (slug: Slug) => (rectangularSketchSlugs as readonly Slug[]).includes(slug);
 const sketchFields: Partial<Record<Slug, readonly string[]>> = {
+  ...Object.fromEntries(rectangularSketchSlugs.map(slug => [slug,['length','width']])),
   paint: ['length', 'width', 'height'],
   flooring: ['length', 'width'],
   tile: ['length', 'width', 'tileLength', 'tileWidth'],
@@ -27,6 +30,8 @@ const sketchFields: Partial<Record<Slug, readonly string[]>> = {
   insulation: ['length', 'width', 'count'],
   wallpaper: ['mode', 'length', 'width', 'height', 'rollWidth'],
 };
+
+export const supportsSketch = (slug: Slug) => Boolean(sketchFields[slug]);
 
 const numberFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
 const display = (value: number, dimension: Dimension, system: UnitSystem) =>
