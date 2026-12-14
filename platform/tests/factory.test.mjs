@@ -42,7 +42,7 @@ test('factory prevents route/intent duplicates and invented buckets',()=>{
 });
 test('factory candidate cannot skip sources, validated cannot skip CI',()=>{
  let x=copy();x.candidates[0].sources=[];assert.throws(()=>validateBacklog(x),/source/);
- x=copy();x.candidates[0].status='validated';assert.throws(()=>validateBacklog(x),/CI/);
+ x=copy();x.candidates[0].status='validated';delete x.candidates[0].validation;assert.throws(()=>validateBacklog(x),/CI/);
  x.candidates[0].validation='https://github.com/example/repo/actions/runs/123';assert.equal(plan(x).find(y=>y.id==='mulch').action,'RELEASE_REVIEW');
 });
 test('factory CSV supports commas and escaped quotation, rejects invalid quote',()=>{
