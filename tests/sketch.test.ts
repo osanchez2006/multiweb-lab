@@ -45,3 +45,10 @@ test('missing, non-finite and out-of-range values suppress only the relevant sch
   assert.equal(buildSketch('tile', { ...job, tileWidth: 11 }, 'metric'), undefined);
   assert.ok(buildSketch('flooring', { ...defaultValues('flooring'), price: undefined }, 'metric'));
 });
+
+ test('V102 rectangular outlines use actual dimensions without inventing a material pattern',()=>{
+ const s=buildSketch('sand',defaultValues('sand'),'metric')!;
+ assert.equal(s.lengthLabel.text,'4 m');assert.equal(s.widthLabel.text,'3 m');assert.equal(s.patternPath,undefined);
+ assert.equal(buildSketch('sand',{...defaultValues('sand'),width:0},'metric'),undefined);
+ assert.equal(buildSketch('caulk',defaultValues('caulk'),'metric'),undefined);
+ });
