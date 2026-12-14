@@ -4,7 +4,7 @@ import type { Dimension } from './units.ts';
 import { InputError, metric, netRectangle, packageCount, fullDrops, type MaterialModel, type Metric } from './quantities.ts';
 
 type BaseIcon = 'paint'|'flooring'|'tile'|'concrete'|'pavers'|'brick'|'gravel'|'wallpaper'|'mulch'|'insulation';
-type Category = 'decorating'|'flooring'|'construction'|'garden'|'roofing'|'carpentry';
+type Category = 'decorating'|'flooring'|'construction'|'garden'|'roofing'|'carpentry'|'measurement';
 type Unit = MaterialModel['purchases'][number]['packUnit'];
 type Definition = {
   tool:{name:string;fields:Field[][]};
@@ -54,7 +54,45 @@ const define=(c:Copy):Definition=>({
   directory:{category:c.category,terms:c.terms,related:c.related},icon:c.icon,source:c.source,model:c.model,expected:c.expected
 });
 const coverage=(item:string,unit:Unit)=>(v:Values)=>{const a=net(v),r=adjusted(a,v);return order(item,r,value(v,'pack'),'area',unit,[metric('Net area',a,'area'),metric('Area with allowance',r,'area')]);};
+const shapeFields=():Field[]=>[{id:'mode',label:'Measured shape',dimension:'number',min:0,max:2,initial:0,integer:true,options:['Rectangle','Triangle','Circle']},{...length(),when:{field:'mode',value:0}},{...width(),when:{field:'mode',value:0}},{...length('base','Triangle base',4),when:{field:'mode',value:1}},{...length('height','Perpendicular triangle height',3),when:{field:'mode',value:1}},{...length('diameter','Circle diameter',4),when:{field:'mode',value:2}},deduction(),count('Identical shapes')];
+const shapedArea=(v:Values)=>{const a=value(v,'mode')===1?value(v,'base')*value(v,'height')/2:value(v,'mode')===2?Math.PI*(value(v,'diameter')/2)**2:value(v,'length')*value(v,'width');const r=a-value(v,'deduction');if(r<=0)throw new InputError('deduction','Excluded area must be smaller than the measured shape.');return r*value(v,'count');};
 export const expansion={
+  'square-footage':define({
+    name:'Square footage',material:'Surface covering',category:'measurement',icon:'flooring',related:['flooring','tile','paint'],terms:'square footage calculator square feet square meters room area circle triangle square foot material coverage',
+    tagline:'Rectangle, triangle & circle area',intro:'Calculate square footage and square metres for measured rectangular, triangular or circular surfaces. Subtract exclusions and estimate covering packs from actual coverage.',
+    formula:'Rectangle = length × width. Triangle = base × perpendicular height / 2. Circle = π × diameter² / 4. Subtract exclusions per shape and multiply by count. For purchasing, add allowance and divide by pack coverage.',
+    example:'A 4 × 3 m rectangle measures 12 m². Add 10% for ordering and divide by 2 m² per pack: buy 7 packs.',
+    heading:'How many square feet are in a 12 × 15 ft room?',us:'A 12 × 15 ft rectangular room measures 180 ft². With 10% reserve, order for 198 ft². At 20 ft² coverage per pack, buy 10 packs.',
+    limit:'Area only, not a cut optimizer. Divide irregular surfaces into non-overlapping shapes and calculate each separately. Enter actual coverage; ordering reserve does not change measured area.',
+    q:'Is square footage the same as linear footage?',a:'No. Square footage is area; linear footage measures distance. A width is needed to convert a length into rectangular area.',
+    source:{label:'Home Depot square footage measurement guide',url:'https://www.homedepot.com/content/c/ah/how-to-calculate-square-footage/9ba683603be9fa5395fab90647548f6'},
+    fields:[shapeFields(),[area('pack','Actual coverage per purchase unit',2),extra(),price()]],
+    model:v=>{const a=shapedArea(v),r=adjusted(a,v);return order('Surface covering',r,value(v,'pack'),'area','pack',[metric('Measured square feet',a/.09290304,'number','ft²'),metric('Measured square metres',a,'number','m²'),metric('Order area with allowance',r,'area')]);},expected:[7]
+  }),
+  'cubic-yard':define({
+    name:'Cubic yard',material:'Bulk fill material',category:'measurement',icon:'gravel',related:['concrete','gravel','mulch'],terms:'cubic yard calculator cubic yards cubic feet volume cubic metres fill bulk depth circle rectangle triangular prism',
+    tagline:'Bulk volume in yd³, ft³ & m³',intro:'Calculate cubic yards for rectangular, triangular or circular level layers from measured footprint and specified uniform depth. Estimate loose bulk volume and price.',
+    formula:'Find net shape area and multiply by depth and count, then add ordering allowance. Divide cubic feet by 27 to obtain cubic yards.',
+    example:'A 4 × 3 m area with a specified uniform 100 mm layer requires 1.2 m³, approximately 1.57 yd³, before reserve.',
+    heading:'How many cubic yards for 120 square feet at 3 inches?',us:'A 12 × 10 ft surface at 3 in uniform depth needs 30 ft³, or 1.11 yd³, before any supplier ordering allowance.',
+    limit:'Uniform-depth prism or cylinder only; use average depth only if appropriate to the measured geometry. This is not a density, compaction, truck loading or excavation safety calculator.',
+    q:'Can cubic yards be converted to tons?',a:'Only with the actual material bulk density. Volume alone does not determine weight.',
+    source:{label:'Home Depot bulk material volume guidance',url:'https://www.homedepot.com/c/ah/how-to-mulch-your-yard/9ba683603be9fa5395fab90328394da'},
+    fields:[shapeFields().concat(small('depth','Specified uniform depth',.1)),[extra(0),{...price('price','Price per volume unit'),priceBasis:'bulkVolume'}]],
+    model:v=>{const a=shapedArea(v),vol=adjusted(a*value(v,'depth'),v);return {metrics:[metric('Measured area',a,'area'),metric('Cubic yards',vol/.9144**3,'number','yd³'),metric('Cubic feet',vol/.3048**3,'number','ft³'),metric('Cubic metres',vol,'number','m³')],purchases:[{...pack('Bulk fill material',vol,'volume',1,'bulkVolume'),quantityDimension:'bulkVolume'}]};},expected:[1.2]
+  }),
+  'board-foot':define({
+    name:'Board foot',material:'Lumber volume',category:'carpentry',icon:'flooring',related:['flooring','insulation','concrete'],terms:'board foot calculator board feet lumber bf timber volume hardwood price per board foot',
+    tagline:'Board feet & volume pricing',intro:'Calculate board feet of rectangular lumber using the dimensions used by your supplier for billing, count and reserve. Estimate cost per volume unit.',
+    formula:'Board feet = thickness in inches × width in inches × length in feet × count / 12. Add optional purchasing allowance. One board foot equals 144 cubic inches.',
+    example:'Ten boards measuring 2 m × 150 mm × 25 mm equal 0.075 m³, or approximately 31.78 board feet, before reserve.',
+    heading:'How many board feet in a 2 × 6 × 12 ft board?',us:'Using billed dimensions of 2 in × 6 in × 12 ft, one board equals 12 board feet. At 5 dollars per board foot the price is 60 dollars before taxes.',
+    limit:'Use the billed dimensions and rounding rules agreed with the lumber supplier; nominal and actual dimensions can differ. This is sawn rectangular lumber volume, not log scaling, weight or structural design.',
+    q:'Do nominal dimensions determine the invoice?',a:'Not necessarily. Ask the supplier whether it uses nominal, rough or surfaced dimensions and any minimum or rounding rules.',
+    source:{label:'Penn State Extension board foot formula',url:'https://extension.psu.edu/valuing-standing-timber'},
+    fields:[[length('length','Billed board length',2),small('width','Billed board width',.15),small('thickness','Billed board thickness',.025),count('Identical boards',10)],[extra(0),{...price('price','Price per lumber volume unit'),priceBasis:'boardFoot'}]],
+    model:v=>{const a=value(v,'length')*value(v,'width')*value(v,'thickness')*value(v,'count'),r=adjusted(a,v);return {metrics:[metric('Measured board feet',a/(.3048**2*.0254),'number','board ft'),metric('Order board feet with allowance',r/(.3048**2*.0254),'number','board ft'),metric('Order cubic metres',r,'number','m³')],purchases:[{...pack('Lumber volume',r,'volume',1,'boardFoot'),quantityDimension:'boardFoot'}]};},expected:[.075]
+  }),
   sand:define({
     name:'Sand',material:'Sand',category:'construction',icon:'gravel',related:['gravel','pavers','concrete'],terms:'sand calculator estimator bedding fill sandbox cubic yards tonnes bags',
     tagline:'Volume, weight & bags',intro:'Calculate sand for a measured layer, with supplier bulk density, bag weight and allowance. Compare full-bag cost before ordering bedding or fill sand.',
