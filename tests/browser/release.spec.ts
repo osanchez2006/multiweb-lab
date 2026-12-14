@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('development metadata is unique and no preview page creates advertising requests', async ({ page, request, baseURL }) => {
-  const tools = ['paint', 'flooring', 'tile', 'concrete', 'pavers', 'brick', 'gravel', 'wallpaper', 'mulch'];
+  const tools = ['paint', 'flooring', 'tile', 'concrete', 'pavers', 'brick', 'gravel', 'wallpaper', 'mulch', 'insulation'];
   const declared = new Set<string>();
   const titles = new Set<string>();
   const externalRequests: string[] = [];
@@ -75,8 +75,8 @@ test('all buying guides link to free calculators without accounts', async ({ pag
 });
 
 
-test('all nine calculators provide an additional worked example for English-speaking users', async ({page}) => {
-  for (const [slug, heading] of [["paint","How much paint do I need for a 12 × 10 ft room?"],["flooring","How many boxes of flooring for a 12 × 15 ft room?"],["tile","How many 12 × 24 inch tiles for an 8 × 10 ft floor?"],["concrete","How many bags of concrete for a 10 × 10 ft slab?"],["pavers","How many 4 × 8 inch pavers for a 12 × 12 ft patio?"],["brick","How many bricks per square foot of wall?"],["gravel","How much gravel for a 12 × 10 ft area?"],["wallpaper","How many wallpaper rolls for a 12 × 10 ft room?"],["mulch","How many bags of mulch for a 12 × 10 ft garden bed?"]]) {
+test('all ten calculators provide an additional worked example for English-speaking users', async ({page}) => {
+  for (const [slug, heading] of [["paint","How much paint do I need for a 12 × 10 ft room?"],["flooring","How many boxes of flooring for a 12 × 15 ft room?"],["tile","How many 12 × 24 inch tiles for an 8 × 10 ft floor?"],["concrete","How many bags of concrete for a 10 × 10 ft slab?"],["pavers","How many 4 × 8 inch pavers for a 12 × 12 ft patio?"],["brick","How many bricks per square foot of wall?"],["gravel","How much gravel for a 12 × 10 ft area?"],["wallpaper","How many wallpaper rolls for a 12 × 10 ft room?"],["mulch","How many bags of mulch for a 12 × 10 ft garden bed?"],["insulation","How many insulation packages for 400 sq ft?"]]) {
     await page.goto('/calculators/'+slug+'/');
     await expect(page.getByRole('heading',{name:heading,exact:true})).toBeVisible();
   }
@@ -124,6 +124,20 @@ test('mulch calculator switches to labelled volume bags and calculates cost', as
   await expect(page.locator('[data-purchases]')).toContainText('18 bags');
   await expect(page.locator('[data-cost]')).toContainText('108');
   await expect(page.getByRole('button',{name:'Download CSV'})).toBeEnabled();
+  await expect(page.getByRole('button',{name:'Save to project'})).toBeEnabled();
+  await page.locator('#deduction').fill('12');
+  await page.getByRole('button',{name:'Update estimate'}).click();
+  await expect(page.locator('[data-error]')).toBeVisible();
+});
+
+test('insulation computes packages from specified coverage and rejects impossible exclusions',async({page})=>{
+  await page.goto('/calculators/insulation/');
+  await page.locator('#deduction').fill('2');
+  await page.locator('#count').fill('2');
+  await page.locator('#price').fill('50');
+  await page.getByRole('button',{name:'Update estimate'}).click();
+  await expect(page.locator('[data-purchases]')).toContainText('5 packs');
+  await expect(page.locator('[data-cost]')).toContainText('250');
   await expect(page.getByRole('button',{name:'Save to project'})).toBeEnabled();
   await page.locator('#deduction').fill('12');
   await page.getByRole('button',{name:'Update estimate'}).click();
