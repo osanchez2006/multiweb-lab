@@ -31,7 +31,6 @@ const rectangle=()=>[length(),width(),deduction(),count()];
 const value=(v:Values,k:string)=>v[k]!;
 const net=(v:Values)=>netRectangle(value(v,'length'),value(v,'width'),value(v,'deduction'))*value(v,'count');
 const adjusted=(x:number,v:Values)=>x*(1+value(v,'waste')/100);
-const qtyMetric=(label:string,x:number,dim:Dimension,unit?:string)=>metric(label,x,dim,unit);
 const pack=(item:string,packs:number,unit:Unit,amount:number,dim:Dimension,priceField='price',spec?:string):MaterialModel['purchases'][number]=>({item,packs,packUnit:unit,packageSize:metric('Quantity per purchase unit',amount,dim),priceField,...(spec?{spec}:{})});
 const order=(item:string,required:number,size:number,dim:Dimension,unit:Unit,metrics:Metric[],spec?:string):MaterialModel=>{
   const packs=packageCount(required,size);
@@ -56,7 +55,6 @@ const define=(c:Copy):Definition=>({
   directory:{category:c.category,terms:c.terms,related:c.related},icon:c.icon,source:c.source,model:c.model,expected:c.expected
 });
 const coverage=(item:string,unit:Unit)=>(v:Values)=>{const a=net(v),r=adjusted(a,v);return order(item,r,value(v,'pack'),'area',unit,[metric('Net area',a,'area'),metric('Area with allowance',r,'area')]);};
-const volumeBags=(item:string)=>(v:Values)=>{const a=net(v),r=adjusted(a*value(v,'depth'),v);return order(item,r,value(v,'pack'),'yieldVolume','bag',[metric('Net area',a,'area'),metric('Volume with allowance',r,'bulkVolume')]);};
 export const expansion={
   sand:define({
     name:'Sand',material:'Sand',category:'construction',icon:'gravel',related:['gravel','pavers','concrete'],terms:'sand calculator estimator bedding fill sandbox cubic yards tonnes bags',
@@ -80,7 +78,7 @@ export const expansion={
     q:'Can I rotate the direction of the boards?',a:'Yes. Swap length and width. Length is the direction along the boards, while width crosses the rows.',
     source:{label:'Home Depot project calculators',url:supplier},
     fields:[[length('length','Run along boards',4),width('width','Width across rows',3)],[small('face','Actual board face width',.14),small('gap','Specified side gap',.005,0,.1),length('stock','Stock board length',4),extra(),price('price','Price per board')]],
-    model:v=>{const rows=packageCount(value(v,'width')+value(v,'gap'),value(v,'face')+value(v,'gap')),pieces=packageCount(value(v,'length'),value(v,'stock')),total=packageCount(adjusted(rows*pieces,v),1);return {metrics:[metric('Board rows',rows,'number'),metric('Stock lengths per row',pieces,'number'),metric('Boards with allowance',total,'number')],purchases:[pack('Decking boards',total,'pack',value(v,'stock'),'length','price',String(value(v,'face')))]};},expected:[24]
+    model:v=>{const rows=packageCount(value(v,'width')+value(v,'gap'),value(v,'face')+value(v,'gap')),pieces=packageCount(value(v,'length'),value(v,'stock')),total=packageCount(adjusted(rows*pieces,v),1);return {metrics:[metric('Board rows',rows,'number'),metric('Stock lengths per row',pieces,'number'),metric('Boards with allowance',total,'number')],purchases:[pack('Decking boards',total,'board',value(v,'stock'),'length','price',String(value(v,'face')))]};},expected:[24]
   }),
   drywall:define({
     name:'Drywall & plasterboard',material:'Drywall sheets',category:'construction',icon:'insulation',related:['paint','insulation','tile'],terms:'drywall calculator plasterboard calculator gypsum board sheetrock sheets',
@@ -92,7 +90,7 @@ export const expansion={
     q:'Are plasterboard and drywall the same calculation?',a:'Both are counted from actual sheet area. Enter the dimensions, board type and layers specified for the job; names and available sizes vary by market.',
     source:{label:'USG wallboard estimator',url:'https://assemblies-tools.usg.com/content/usgcom/en/resource-center/tools/sheetrockestimator.html'},
     fields:[rectangle().concat(integer('layers','Specified layers',1,1,10)),[length('sheetLength','Sheet length',2.4),width('sheetWidth','Sheet width',1.2),extra(),price('price','Price per sheet')]],
-    model:v=>{const a=net(v)*value(v,'layers'),r=adjusted(a,v),size=value(v,'sheetLength')*value(v,'sheetWidth');return order('Drywall sheets',r,size,'area','pack',[metric('Net area across layers',a,'area'),metric('Board area with allowance',r,'area')],[value(v,'sheetLength'),value(v,'sheetWidth')].join('/'));},expected:[5]
+    model:v=>{const a=net(v)*value(v,'layers'),r=adjusted(a,v),size=value(v,'sheetLength')*value(v,'sheetWidth');return order('Drywall sheets',r,size,'area','sheet',[metric('Net area across layers',a,'area'),metric('Board area with allowance',r,'area')],[value(v,'sheetLength'),value(v,'sheetWidth')].join('/'));},expected:[5]
   }),
   grout:define({
     name:'Tile grout',material:'Tile grout',category:'flooring',icon:'tile',related:['tile','flooring','pavers'],terms:'grout calculator tile joint coverage grout bags mapei laticrete',
@@ -127,7 +125,7 @@ export const expansion={
     q:'Should I include the buried course?',a:'Enter the full number-equivalent height from the approved design, including specified buried courses. Caps are counted separately.',
     source:{label:'Home Depot project calculators',url:supplier},
     fields:[[length('length','Full wall length',4),length('height','Specified height including buried courses',1)],[small('face','Installed horizontal block module',.4),small('course','Installed course height',.2),extra(),price('price','Price per block'),{...small('cap','Installed cap length',.4),optional:true,initial:undefined},price('capPrice','Price per cap')]],
-    model:v=>{const row=packageCount(value(v,'length'),value(v,'face')),courses=packageCount(value(v,'height'),value(v,'course')),blocks=packageCount(adjusted(row*courses,v),1);const purchases=[pack('Retaining wall blocks',blocks,'pack',1,'number','price',[v.face,v.course].join('/'))];if(v.cap!==undefined)purchases.push(pack('Wall caps',packageCount(adjusted(packageCount(value(v,'length'),v.cap),v),1),'pack',v.cap,'length','capPrice'));else if(v.capPrice!==undefined)throw new InputError('cap','Enter cap length to include caps.');return {metrics:[metric('Blocks per course',row,'number'),metric('Courses',courses,'number'),metric('Blocks with allowance',blocks,'number')],purchases};},expected:[55]
+    model:v=>{const row=packageCount(value(v,'length'),value(v,'face')),courses=packageCount(value(v,'height'),value(v,'course')),blocks=packageCount(adjusted(row*courses,v),1);const purchases=[pack('Retaining wall blocks',blocks,'block',1,'number','price',[v.face,v.course].join('/'))];if(v.cap!==undefined)purchases.push(pack('Wall caps',packageCount(adjusted(packageCount(value(v,'length'),v.cap),v),1),'cap',v.cap,'length','capPrice'));else if(v.capPrice!==undefined)throw new InputError('cap','Enter cap length to include caps.');return {metrics:[metric('Blocks per course',row,'number'),metric('Courses',courses,'number'),metric('Blocks with allowance',blocks,'number')],purchases};},expected:[55]
   }),
   shingles:define({
     name:'Roof shingle',material:'Roof shingles',category:'roofing',icon:'tile',related:['tile','insulation','concrete'],terms:'roof shingles calculator shingle square estimator roofing squares bundles asphalt roof',
@@ -139,7 +137,7 @@ export const expansion={
     q:'Is a roofing square the same as a bundle?',a:'No. A square is 100 ft² of roof area. Bundle coverage depends on the exact product.',
     source:{label:'GAF roof area and squares',url:roof},
     fields:[[area('area','Total measured sloped roof area',100)],[area('pack','Effective coverage per bundle',3),extra(),price('price','Price per bundle')]],
-    model:v=>{const a=value(v,'area'),r=adjusted(a,v);return order('Roof shingles',r,value(v,'pack'),'area','pack',[metric('Roof area with allowance',r,'area'),metric('US roofing squares',r/9.290304,'number','squares')]);},expected:[37]
+    model:v=>{const a=value(v,'area'),r=adjusted(a,v);return order('Roof shingles',r,value(v,'pack'),'area','bundle',[metric('Roof area with allowance',r,'area'),metric('US roofing squares',r/9.290304,'number','squares')]);},expected:[37]
   }),
   'metal-roof':define({
     name:'Metal roof panel',material:'Metal roof panels',category:'roofing',icon:'tile',related:['tile','insulation','flooring'],terms:'metal roof calculator metal roof material calculator tin roof panels sheets',
@@ -151,7 +149,7 @@ export const expansion={
     q:'Should I use overall or effective width?',a:'Use installed coverage after the side overlap, not total sheet width. Ask the supplier for the correct cut length.',
     source:{label:'Home Depot project planning',url:supplier},
     fields:[[length('width','Plane width across panels',6),length('length','Specified slope run including overhang',4),count('Identical roof planes',2)],[width('face','Effective panel coverage width',1),length('stock','Supplier cut length',4),extra(0),price('price','Price per panel')]],
-    model:v=>{if(value(v,'stock')<value(v,'length'))throw new InputError('stock','This estimator needs full-length panels that cover the specified run.');const per=packageCount(value(v,'width'),value(v,'face')),total=packageCount(adjusted(per*value(v,'count'),v),1);return {metrics:[metric('Panels per plane',per,'number'),metric('Panels with allowance',total,'number'),metric('Specified panel length',value(v,'stock'),'length')],purchases:[pack('Metal roof panels',total,'pack',value(v,'stock'),'length','price',String(v.face))]};},expected:[12]
+    model:v=>{if(value(v,'stock')<value(v,'length'))throw new InputError('stock','This estimator needs full-length panels that cover the specified run.');const per=packageCount(value(v,'width'),value(v,'face')),total=packageCount(adjusted(per*value(v,'count'),v),1);return {metrics:[metric('Panels per plane',per,'number'),metric('Panels with allowance',total,'number'),metric('Specified panel length',value(v,'stock'),'length')],purchases:[pack('Metal roof panels',total,'panel',value(v,'stock'),'length','price',String(v.face))]};},expected:[12]
   }),
   carpet:define({
     name:'Carpet roll',material:'Carpet rolls',category:'flooring',icon:'flooring',related:['flooring','tile','wallpaper'],terms:'carpet calculator carpet estimate calculator roll carpet seam cost',
@@ -175,7 +173,7 @@ export const expansion={
     q:'Does the count include a gate?',a:'The two-run option includes the two posts bounding the gate, but excludes the gate leaf and hardware. Confirm the gate-specific post type.',
     source:{label:'Lowe’s project planning resources',url:lowes},
     fields:[[length('length','First uninterrupted run',10),n('second','Second run across gate (0 if none)','length',0,0,1000)],[length('face','Specified installed panel module',2),extra(0),price('price','Price per panel'),price('postPrice','Price per post')]],
-    model:v=>{const a=packageCount(value(v,'length'),value(v,'face')),b=value(v,'second')>0?packageCount(value(v,'second'),value(v,'face')):0,posts=a+1+(b?b+1:0),panels=a+b;return {metrics:[metric('Layout panels',panels,'number'),metric('Layout posts',posts,'number')],purchases:[pack('Fence panels',packageCount(adjusted(panels,v),1),'pack',value(v,'face'),'length'),pack('Fence posts',packageCount(adjusted(posts,v),1),'pack',1,'number','postPrice')]};},expected:[5,6]
+    model:v=>{const a=packageCount(value(v,'length'),value(v,'face')),b=value(v,'second')>0?packageCount(value(v,'second'),value(v,'face')):0,posts=a+1+(b?b+1:0),panels=a+b;return {metrics:[metric('Layout panels',panels,'number'),metric('Layout posts',posts,'number')],purchases:[pack('Fence panels',packageCount(adjusted(panels,v),1),'panel',value(v,'face'),'length'),pack('Fence posts',packageCount(adjusted(posts,v),1),'post',1,'number','postPrice')]};},expected:[5,6]
   }),
   baseboard:define({
     name:'Baseboard & skirting',material:'Baseboards',category:'carpentry',icon:'flooring',related:['flooring','paint','wallpaper'],terms:'baseboard calculator skirting board linear feet trim moulding molding',
@@ -187,7 +185,7 @@ export const expansion={
     q:'Can I use this for crown moulding?',a:'The linear calculation is similar, but crown moulding usually continues above doors. Only subtract actual omitted lengths.',
     source:{label:'Home Depot project planning',url:supplier},
     fields:[[length('length','Room length',5),width('width','Room width',4),n('openings','Total door and excluded length per room','length',1,0,4000),count('Identical rooms')],[length('stock','Stock trim length',2.4),extra(),price('price','Price per stock piece')]],
-    model:v=>{const p=2*(value(v,'length')+value(v,'width'))-value(v,'openings');if(p<=0)throw new InputError('openings','Excluded length must be less than room perimeter.');const r=adjusted(p*value(v,'count'),v);return order('Baseboard',r,value(v,'stock'),'length','pack',[metric('Net trim length',p*value(v,'count'),'length'),metric('Length with allowance',r,'length')]);},expected:[8]
+    model:v=>{const p=2*(value(v,'length')+value(v,'width'))-value(v,'openings');if(p<=0)throw new InputError('openings','Excluded length must be less than room perimeter.');const r=adjusted(p*value(v,'count'),v);return order('Baseboard',r,value(v,'stock'),'length','piece',[metric('Net trim length',p*value(v,'count'),'length'),metric('Length with allowance',r,'length')]);},expected:[8]
   }),
   'exterior-paint':define({
     name:'Exterior paint',material:'Exterior paint',category:'decorating',icon:'paint',related:['paint','wallpaper','insulation'],terms:'exterior paint calculator exterior house paint gable walls coverage cost',
@@ -279,7 +277,7 @@ export const expansion={
     q:'Should nominal block dimensions include the joint?',a:'Yes, the fields here are installed module dimensions including the specified joint. Do not add a joint to an already nominal module.',
     source:{label:'QUIKRETE masonry material estimates',url:quikrete},
     fields:[[length('length','Wall length',4),length('height','Wall height',3),area('deduction','Openings per layer',0,0),integer('layers','Specified wall layers',1,1,10)],[small('face','Horizontal installed module',.4),small('course','Vertical installed module',.2),integer('pack','Blocks per pallet',60,1,100000),extra(),price('price','Price per pallet')]],
-    model:v=>{const a=netRectangle(value(v,'length'),value(v,'height'),value(v,'deduction'))*value(v,'layers'),r=adjusted(a,v),units=packageCount(r,value(v,'face')*value(v,'course'));return {metrics:[metric('Net wall area',a,'area'),metric('Blocks with allowance',units,'number','blocks')],purchases:[pack('Concrete blocks',packageCount(units,value(v,'pack')),'pack',value(v,'pack'),'number','price',[v.face,v.course].join('/'))]};},expected:[3]
+    model:v=>{const a=netRectangle(value(v,'length'),value(v,'height'),value(v,'deduction'))*value(v,'layers'),r=adjusted(a,v),units=packageCount(r,value(v,'face')*value(v,'course'));return {metrics:[metric('Net wall area',a,'area'),metric('Blocks with allowance',units,'number','blocks')],purchases:[pack('Concrete blocks',packageCount(units,value(v,'pack')),'pallet',value(v,'pack'),'number','price',[v.face,v.course].join('/'))]};},expected:[3]
   }),
   'concrete-footing':define({
     name:'Round concrete footing',material:'Concrete for round holes',category:'construction',icon:'concrete',related:['concrete','gravel','brick'],terms:'concrete footing calculator round post hole concrete bags cylindrical pier',
