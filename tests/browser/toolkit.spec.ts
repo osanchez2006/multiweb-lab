@@ -19,6 +19,7 @@ test('navigate by keyboard from the home calculator links', async ({ page }) => 
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('main')).toBeFocused();
+  await page.locator('#category-flooring summary').press('Enter');
   await page.getByRole('link', { name: /^Tile calculator / }).press('Enter');
   await expect(page).toHaveURL(/\/calculators\/tile\/$/);
 });
@@ -28,6 +29,7 @@ test('a missing route serves the site’s 404 and a route back to the calculator
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
   await page.getByRole('link', { name: 'Browse calculators' }).click();
+  await page.locator('#category-decorating summary').click();
   await expect(page.getByRole('link', { name: /^Paint calculator / })).toBeVisible();
 });
 
