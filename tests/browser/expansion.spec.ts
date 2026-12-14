@@ -13,7 +13,7 @@ for(const slug of expansionSlugs){
   expect((await page.goto('/calculators/'+slug+'/'))?.status()).toBe(200);
   const defaults=defaultValues(slug);
   const initial=estimate(slug,defaults,'EUR');
-  const quantities=page.locator('[data-purchases] .purchase-quantity');
+  const quantities=page.locator('[data-purchases] strong.purchase-quantity');
   await expect(quantities).toHaveText(initial.purchases.map(p=>quantityText(p,'metric')));
   await expect(page.getByRole('button',{name:'Download CSV'})).toBeEnabled();
   await page.getByLabel('Units',{exact:true}).selectOption('imperial');
