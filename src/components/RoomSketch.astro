@@ -1,10 +1,12 @@
 ---
-import { buildSketch } from '../lib/sketch';
+import { buildSketch, isRectangularSketch } from '../lib/sketch';
 import { defaultValues, type Slug } from '../lib/tools';
 
 import type { ExpansionSlug } from '../lib/expansion';
-interface Props { slug: Exclude<Slug, ExpansionSlug> }
+interface Props { slug: Slug }
 const { slug } = Astro.props;
+const outlineOnly = isRectangularSketch(slug) || slug === 'paint';
+const original = slug as Exclude<Slug, ExpansionSlug>;
 const sketch = buildSketch(slug, defaultValues(slug), 'metric')!;
 const patternId = `sketch-fill-${slug}`;
 const caption = {
@@ -18,7 +20,7 @@ const caption = {
   insulation: 'Outline of one measured section. Check framing, exclusions and product fit separately.',
   mulch: 'Plan view of one bed. Measure excluded areas and additional mulch depth separately.',
   wallpaper: 'First wall in elevation. Vertical lines illustrate drops and omit pattern alignment and cuts.',
-}[slug];
+}[original] ?? 'Measured rectangular outline only. Excluded areas, cuts, other dimensions and installation layout are not drawn.';
 const title = {
   paint: 'Room measurements schematic',
   flooring: 'Flooring layout schematic',
@@ -41,7 +43,7 @@ const staticPattern = slug === 'concrete' ? 'M6 4l2 1m9 6l1-2m9 2l2 1m8-6l2-1'
     aria-labelledby={`sketch-title-${slug}`} aria-describedby={`sketch-desc-${slug}`}>
     <title id={`sketch-title-${slug}`}>{title}</title>
     <desc id={`sketch-desc-${slug}`}>{sketch.description}</desc>
-    {slug !== 'paint' && (
+    {!outlineOnly && (
       <defs>
         <pattern id={patternId} x={sketch.frame.x} y={sketch.frame.y}
           width={sketch.tile?.width ?? 44} height={sketch.tile?.height ?? 20} patternUnits="userSpaceOnUse">
@@ -50,7 +52,7 @@ const staticPattern = slug === 'concrete' ? 'M6 4l2 1m9 6l1-2m9 2l2 1m8-6l2-1'
       </defs>
     )}
     <rect class="sketch-frame" data-sketch-frame {...sketch.frame}
-      fill={slug === 'paint' ? 'none' : `url(#${patternId})`} />
+      fill={outlineOnly ? 'none' : `url(#${patternId})`} />
     <path class="sketch-axis" data-sketch-axis d={sketch.axis} />
     <text class="sketch-label" data-sketch-label="length" x={sketch.lengthLabel.x}
       y={sketch.lengthLabel.y} text-anchor="middle">{sketch.lengthLabel.text}</text>
