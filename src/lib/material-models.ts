@@ -106,6 +106,21 @@ function gravel(v: Values): MaterialModel {
       packageSize: metric('Weight unit', 1, 'bulkMass'), priceField: 'weightPrice' }] };
 }
 
+function mulch(v: Values): MaterialModel {
+  const net = netRectangle(v.length!, v.width!, v.deduction!) * v.count!;
+  const volume = net * v.depth!;
+  const required = volume * wasteFactor(v);
+  const metrics = [metric('Net bed area', net, 'area'), metric('Volume with allowance', required, 'bulkVolume')];
+  if (v.mode === 1) {
+    const size = requiredInput(v, 'pack', 'Enter the labelled volume of one bag.');
+    const packs = packageCount(required, size);
+    metrics.push(metric('Full bags needed', packs, 'number', 'bags'));
+    return { metrics, purchases: [{ item: 'Mulch', packs, packUnit: 'bag', packageSize: metric('Bag volume', size, 'yieldVolume'), priceField: 'price' }] };
+  }
+  return { metrics, purchases: [{ item: 'Loose mulch', packs: required, packUnit: 'volume', quantityDimension: 'bulkVolume',
+    packageSize: metric('Volume unit', 1, 'bulkVolume'), priceField: 'volumePrice' }] };
+}
+
 function wallpaper(v: Values): MaterialModel {
   const width = v.rollWidth!;
   const totalDrops = v.mode === 1 ? packageCount(v.length!, width)
@@ -125,5 +140,5 @@ function wallpaper(v: Values): MaterialModel {
 
 export const materialModels: Record<Slug, (values: Values) => MaterialModel> = {
   paint, flooring, tile, concrete, pavers: (values) => masonry(values, 'paver'), brick: (values) => masonry(values, 'brick'),
-  gravel, wallpaper,
+  gravel, wallpaper, mulch,
 };
