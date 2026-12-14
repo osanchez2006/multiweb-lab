@@ -1,6 +1,6 @@
 import type { Dimension } from './units.ts';
 
-export const slugs = ['paint', 'flooring', 'tile', 'concrete', 'pavers', 'brick', 'gravel', 'wallpaper', 'mulch'] as const;
+export const slugs = ['paint', 'flooring', 'tile', 'concrete', 'pavers', 'brick', 'gravel', 'wallpaper', 'mulch', 'insulation'] as const;
 export type Slug = (typeof slugs)[number];
 export const currencies = ['EUR', 'USD', 'GBP', 'CAD', 'AUD', 'NZD', 'MXN', 'CHF', 'JPY', 'INR', 'BRL', 'ZAR'] as const;
 export type Currency = (typeof currencies)[number];
@@ -132,6 +132,13 @@ export const tools = {
         bulkPrice('volumePrice', 'Price per volume unit', 'bulkVolume', 0),
         bulkPrice('weightPrice', 'Price per weight unit', 'bulkMass', 1),
         { ...price, label: 'Price per bag', when: inMode(2) }],
+    ],
+  },
+  insulation: {
+    name: 'Insulation calculator',
+    fields: [
+      [surfaceLength, surfaceWidth, { ...floorDeduction, help: 'Subtract openings, framing or areas that will not receive insulation. Use the actual net installation area.' }, { ...count, label: 'Identical sections' }],
+      [{ id: 'pack', label: 'Insulation coverage per package', dimension: 'area', min: 0.001, max: 1000, initial: 5, help: 'Use the labelled coverage of your selected insulation at its specified thickness and rating.' }, { ...waste, initial: 5 }, { ...price, label: 'Price per package' }],
     ],
   },
   mulch: {
