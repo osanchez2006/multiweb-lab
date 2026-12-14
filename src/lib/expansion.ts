@@ -39,7 +39,6 @@ const order=(item:string,required:number,size:number,dim:Dimension,unit:Unit,met
 const supplier='https://www.homedepot.com/c/project_calculators';
 const lowes='https://www.lowes.com/nl/diy-projects-and-ideas/calculators';
 const quikrete='https://www.quikrete.com/calculator/main.asp';
-const custom='https://www.custombuildingproducts.com/interactive-tools';
 const soil='https://yardandgarden.extension.iastate.edu/faq/how-do-i-determine-amount-soil-needed-fill-container-or-raised-bed';
 const lawn='https://extension.umn.edu/garden-and-home/yard-and-garden/lawns-and-landscapes-in-minnesota/seeding-and-sodding-home-lawns';
 const roof='https://www.gaf.com/en-us/blog/your-home/how-to-measure-a-roofing-square-3faec381-6f6f-49ff-841f-114c59108f2a';
@@ -76,7 +75,7 @@ export const expansion={
     heading:'How many deck boards for a 12 × 10 ft deck?',us:'With boards running 12 ft, 5.5 in faces and 0.25 in gaps, the 120 in width takes ceil(120.25 / 5.75) = 21 rows. One 12 ft board per row and 10% spare gives 24 boards.',
     limit:'Straight parallel rows only, with no reuse of cutoffs between rows. Check edge trims, actual gaps, joints and supported board lengths on the approved layout. No joist span, fastener or structural design.',
     q:'Can I rotate the direction of the boards?',a:'Yes. Swap length and width. Length is the direction along the boards, while width crosses the rows.',
-    source:{label:'Home Depot project calculators',url:supplier},
+    source:{label:'Trex deck material planning',url:'https://www.trex.com/build-your-deck/planyourdeck/deck-cost-landing/productcalculator'},
     fields:[[length('length','Run along boards',4),width('width','Width across rows',3)],[small('face','Actual board face width',.14),small('gap','Specified side gap',.005,0,.1),length('stock','Stock board length',4),extra(),price('price','Price per board')]],
     model:v=>{const rows=packageCount(value(v,'width')+value(v,'gap'),value(v,'face')+value(v,'gap')),pieces=packageCount(value(v,'length'),value(v,'stock')),total=packageCount(adjusted(rows*pieces,v),1);return {metrics:[metric('Board rows',rows,'number'),metric('Stock lengths per row',pieces,'number'),metric('Boards with allowance',total,'number')],purchases:[pack('Decking boards',total,'board',value(v,'stock'),'length','price',String(value(v,'face')))]};},expected:[24]
   }),
@@ -290,6 +289,125 @@ export const expansion={
     source:{label:'QUIKRETE concrete and hole estimates',url:quikrete},
     fields:[[small('diameter','Specified hole diameter',.3),small('depth','Specified hole depth',.6),count('Identical holes',4)],[qty('pack','Labelled mixed yield per bag',.015,'yieldVolume',.0001,10),extra(),price('price','Price per bag')]],
     model:v=>{const volume=Math.PI*(value(v,'diameter')/2)**2*value(v,'depth')*value(v,'count'),r=adjusted(volume,v);return order('Premixed concrete for round holes',r,value(v,'pack'),'yieldVolume','bag',[metric('Net concrete volume',volume,'bulkVolume'),metric('Volume with allowance',r,'bulkVolume')]);},expected:[13]
+  }),
+  'blown-in-insulation':define({
+    name:'Blown-in insulation',material:'Loose-fill insulation',category:'construction',icon:'insulation',related:['insulation','concrete','paint'],terms:'blow in insulation calculator blown in attic cellulose fiberglass bags coverage',
+    tagline:'Label minimum bags & cost',intro:'Estimate loose-fill insulation bags from the manufacturer chart for a professionally specified thermal target and net area.',
+    formula:'Compute both area divided by maximum coverage per bag and area times the chart minimum bag rate per reference area. Round up the larger result, then allow for spare unopened bags if desired.',
+    example:'For 100 m², a chart maximum of 5 m² per bag and minimum 21 bags per 100 m² gives 21 bags before optional purchasing reserve.',
+    heading:'How many blown-in insulation bags for 1,000 sq ft?',us:'If the specified chart lists at most 50 ft² per bag and at least 21 bags per 1,000 ft², use 21 bags, not the 20 implied by maximum coverage alone.',
+    limit:'Use both values from the same label row and the specified installation. Bag count alone does not establish thermal rating; the installed thickness, density and ventilation need professional verification. Reserve is for purchasing, not changing the specified installation.',
+    q:'Does this choose the required R-value?',a:'No. The applicable thermal target, existing insulation, assembly and local requirements need separate assessment.',
+    source:{label:'Owens Corning loose-fill coverage chart',url:'https://www.owenscorning.com/en-us/insulation/products/atticat'},
+    fields:[[area('area','Net insulation area',100)],[area('pack','Maximum coverage per bag',5),area('reference','Chart reference area',100),qty('rate','Minimum bags at reference area',21,'number',.001,100000),extra(0),price('price','Price per bag')]],
+    model:v=>{const a=value(v,'area'),byCoverage=packageCount(a,value(v,'pack')),byRate=packageCount(a*value(v,'rate'),value(v,'reference')),minimum=Math.max(byCoverage,byRate),bags=packageCount(adjusted(minimum,v),1);return {metrics:[metric('Bags from maximum coverage',byCoverage,'number'),metric('Bags from chart minimum rate',byRate,'number'),metric('Minimum full bags before reserve',minimum,'number')],purchases:[pack('Loose-fill insulation',bags,'bag',value(v,'pack'),'area')]};},expected:[21]
+  }),
+  'spray-foam':define({
+    name:'Spray foam quantity',material:'Contractor-specified spray foam',category:'construction',icon:'insulation',related:['insulation','concrete','paint'],terms:'spray foam insulation calculator board feet spray foam cost quantity estimate',
+    tagline:'Specified volume & contractor units',intro:'Check the material quantity in a professional spray foam quote using specified finished dimensions and a contractor-confirmed usable yield per purchase unit.',
+    formula:'Specified installed volume = net area × specified thickness. Divide adjusted volume by the contractor-confirmed usable installed yield and round up.',
+    example:'A specified 20 m² area at 50 mm finished thickness is 1 m³. If a contractor confirms 0.4 m³ usable installed yield per purchase unit, three units cover the volume before additional reserve.',
+    heading:'How many board feet of specified installed foam?',us:'100 ft² at 2 in finished thickness equals 200 board feet of geometric volume. That is about 16.67 ft³. This is not a prediction of actual product yield.',
+    limit:'Quote arithmetic only. Not a DIY application guide. Spray polyurethane foam involves hazardous chemical exposure; use a qualified contractor and product-specific safety practices. Do not select thickness, formulation, ventilation or re-entry time with this tool.',
+    q:'Can I use a theoretical kit yield?',a:'Only use the usable installed yield confirmed for the specified professional job. Theoretical marketing yields may not reflect real conditions.',
+    source:{label:'EPA spray polyurethane foam professional safety guidance',url:'https://archive.epa.gov/epa/saferchoice/safer-workplace-practices-spray-polyurethane-foam-installation.html'},
+    fields:[[area('area','Specified net area',20),small('depth','Specified finished thickness',.05)],[qty('pack','Contractor-confirmed usable installed yield per unit',.4,'yieldVolume',.0001,10),extra(0),price('price','Quoted price per purchase unit')]],
+    model:v=>{const vol=value(v,'area')*value(v,'depth'),r=adjusted(vol,v);return order('Contractor-specified foam',r,value(v,'pack'),'yieldVolume','pack',[metric('Specified geometric volume',vol,'bulkVolume'),metric('Geometric US board feet',vol/(.3048**2*.0254),'number','board ft')]);},expected:[3]
+  }),
+  'chain-link-fence':define({
+    name:'Chain link fence',material:'Chain link fencing',category:'garden',icon:'pavers',related:['pavers','gravel','concrete'],terms:'chain link fence cost calculator chain link fence estimator fabric roll line posts terminal posts',
+    tagline:'Fabric rolls & line posts',intro:'Estimate chain link fabric rolls, terminal posts and line posts for a specified straight-run fence layout, with separate purchase prices.',
+    formula:'Fabric length = run length × allowance; divide by usable roll length and round up. Spans = round up run length / approved maximum post spacing. Interior line posts = spans − 1. Two terminal posts per run.',
+    example:'For a 12 m run, 5 m rolls and 3 m specified maximum spacing, order 3 rolls, 3 line posts and 2 terminal posts before reserve.',
+    heading:'How many chain link rolls for a 100 ft straight run?',us:'With 50 ft usable rolls and no reserve, buy 2 rolls. At a layout spacing limit of 10 ft, the run contains 10 spans, 9 line posts and 2 terminal posts.',
+    limit:'One straight independent run per count, with no shared corners, gates, post foundations, rail or hardware calculation. Use the approved system’s spacing; this is not structural, wind-load or code advice.',
+    q:'Are terminal and line posts interchangeable?',a:'No. The chosen system may require different sizes or fittings for line, terminal and gate posts. This estimate separates them.',
+    source:{label:'Lowe’s chain link fence system overview',url:'https://www.lowes.com/n/how-to/install-a-chain-link-fence'},
+    fields:[[length('length','One straight uninterrupted run',12),count('Independent identical runs')],[length('stock','Usable fabric roll length',5),length('spacing','Specified maximum line-post spacing',3),extra(0),price('price','Price per fabric roll'),price('linePrice','Price per line post'),price('terminalPrice','Price per terminal post')]],
+    model:v=>{const c=value(v,'count'),len=value(v,'length'),span=packageCount(len,value(v,'spacing')),lines=(span-1)*c,rolls=packageCount(adjusted(len*c,v),value(v,'stock')),terminal=2*c;const purchases=[pack('Chain link fabric',rolls,'roll',value(v,'stock'),'length')];if(lines>0)purchases.push(pack('Chain link line posts',lines,'post',1,'number','linePrice'));purchases.push(pack('Chain link terminal posts',terminal,'post',1,'number','terminalPrice'));return {metrics:[metric('Fabric length before reserve',len*c,'length'),metric('Line posts',lines,'number'),metric('Terminal posts',terminal,'number')],purchases};},expected:[3,3,2]
+  }),
+  'self-leveling':define({
+    name:'Self-leveling compound',material:'Floor leveling compound',category:'flooring',icon:'concrete',related:['flooring','tile','concrete'],terms:'self level calculator floor levelling self leveling compound bags mapei',
+    tagline:'Two thickness zones & bags',intro:'Estimate self-leveling underlayment bags for one or two measured floor zones using the matching product coverage chart at each specified thickness.',
+    formula:'Equivalent bags = area of first zone / its chart coverage + area of second zone / its chart coverage. Add reserve and round up once for the same product.',
+    example:'A 10 m² zone at 2 m² per bag and a separate 4 m² zone at 1 m² per bag need 9 bags of the same product, before reserve.',
+    heading:'How many bags for two uneven floor zones?',us:'For 100 ft² with chart coverage 20 ft²/bag and 60 ft² with coverage 10 ft²/bag, estimate 5 + 6 = 11 bags. At 10% reserve, order 13.',
+    limit:'Only combine zones using the exact same product and bag size. Use actual chart coverage for each thickness, within product limits. No extrapolation, suitability, moisture, substrate preparation or installation advice.',
+    q:'Can I average two coverage rates?',a:'Not directly. Calculate each zone’s equivalent bags separately, then add. Coverage depends on the specified thickness.',
+    source:{label:'CUSTOM self-leveling coverage tables',url:'https://www.custombuildingproducts.com/products/levelquik-rs-rapid-setting-self-leveling-underlayment'},
+    fields:[[area('area','First zone measured area',10),area('second','Second zone area (0 if none)',4,0)],[area('pack','First zone chart coverage per bag',2),area('otherPack','Second zone chart coverage per bag',1),extra(0),price('price','Price per bag of same product')]],
+    model:v=>{const first=value(v,'area')/value(v,'pack'),second=value(v,'second')/value(v,'otherPack'),r=adjusted(first+second,v);return {metrics:[metric('First zone equivalent bags',first,'number'),metric('Second zone equivalent bags',second,'number'),metric('Equivalent bags with reserve',r,'number')],purchases:[pack('Floor leveling compound',packageCount(r,1),'bag',1,'number','price')]};},expected:[9]
+  }),
+  screed:define({
+    name:'Floor screed',material:'Premixed screed',category:'flooring',icon:'concrete',related:['concrete','flooring','tile'],terms:'screed calculator floor screed sand cement screed volume premix bags',
+    tagline:'Specified layer & mixed yield',intro:'Estimate premixed screed volume and bags from measured floor area, specified average layer thickness and the manufacturer mixed yield.',
+    formula:'Volume = net floor area × specified thickness. Bags = round up volume with allowance / stated mixed yield per bag.',
+    example:'A 12 m² floor at 40 mm specified depth requires 0.48 m³. At a 20 L mixed yield, order 24 bags before allowance.',
+    heading:'How much screed for 200 sq ft at 1.5 inches?',us:'The measured volume is 25 ft³. At an illustrative 0.5 ft³ mixed yield, buy 50 bags before allowance.',
+    limit:'Premixed product quantities only, not a sand/cement recipe. Confirm thickness range, substrate, drying and strength specification separately; varying thickness should be measured in separate zones.',
+    q:'Can I use dry bag weight instead of mixed yield?',a:'No. Enter the mixed volume stated for the exact product and bag.',
+    source:{label:'QUIKRETE sand/topping mix specifications',url:'https://www.quikrete.com/productlines/sandtoppingmix.asp'},
+    fields:[rectangle().concat(small('depth','Specified average thickness',.04)),[qty('pack','Label mixed yield per bag',.02,'yieldVolume',.0001,10),extra(0),price('price','Price per bag')]],
+    model:v=>{const a=net(v),vol=adjusted(a*value(v,'depth'),v);return order('Premixed screed',vol,value(v,'pack'),'yieldVolume','bag',[metric('Net floor area',a,'area'),metric('Screed volume with allowance',vol,'bulkVolume')]);},expected:[24]
+  }),
+  'roof-underlayment':define({
+    name:'Roof underlayment',material:'Roof underlayment rolls',category:'roofing',icon:'tile',related:['tile','insulation','flooring'],terms:'roof underlayment calculator roofing felt calculator roof area slope coverage rolls',
+    tagline:'Plan slope area & effective rolls',intro:'Estimate roof underlayment rolls for identical rectangular roof planes using ground-based drawing dimensions, horizontal run, rise and effective roll coverage.',
+    formula:'Slope length = square root of run squared plus rise squared. Roof area = eave length × slope length × plane count. Order rolls from adjusted area and effective coverage after laps.',
+    example:'Two 10 m wide roof planes with 4 m horizontal run and 3 m rise have 100 m² total sloped area. At effective 20 m² per roll, buy 5 rolls before allowance.',
+    heading:'How much roofing felt for a 30 ft roof with a 12 ft run?',us:'A 5 ft rise over 12 ft run gives a 13 ft slope. Two 30 ft wide planes total 780 ft². At 200 ft² effective coverage per roll, order 4 before allowance.',
+    limit:'Use ground-based plans or a professional measurement. This does not advise roof access, pitch suitability, structural design, lap dimensions or ventilation. Effective roll coverage must already account for specified overlaps.',
+    q:'Is the horizontal roof footprint enough?',a:'No. Sloped area is larger when rise is nonzero. Use the horizontal run of each plane, not the full building width.',
+    source:{label:'GAF roof surface measurement guide',url:roof},
+    fields:[[length('width','Eave length of one plane',10),length('length','Horizontal run of one plane',4),n('rise','Vertical rise from plan','length',3,0,1000),count('Identical roof planes',2)],[area('pack','Effective roll coverage after specified laps',20),extra(0),price('price','Price per roll')]],
+    model:v=>{const slope=Math.hypot(value(v,'length'),value(v,'rise')),a=slope*value(v,'width')*value(v,'count'),r=adjusted(a,v);return order('Roof underlayment',r,value(v,'pack'),'area','roll',[metric('Sloped length per plane',slope,'length'),metric('Total sloped roof area',a,'area'),metric('Area with allowance',r,'area')]);},expected:[5]
+  }),
+  'plywood-sheathing':define({
+    name:'Plywood sheet layout',material:'Plywood sheets',category:'carpentry',icon:'flooring',related:['flooring','insulation','tile'],terms:'plywood sheet calculator roof plywood calculator plywood sheathing osb sheets',
+    tagline:'Specified sheet orientation & count',intro:'Estimate plywood or OSB sheets in a simple rectangular grid using the effective dimensions of the specified sheet layout and a chosen orientation.',
+    formula:'Grid cells = round up surface length / effective sheet length × round up surface width / effective sheet width. Rotate the orientation if the design permits. Add full-sheet reserve.',
+    example:'For a 4 × 3 m surface and 2 × 1 m effective cells, a 2-by-3 grid needs 6 sheets before allowance, with no reuse of offcuts.',
+    heading:'How many 4 × 8 ft plywood sheets for a 12 × 16 ft rectangle?',us:'With the 8 ft side parallel to 16 ft and the 4 ft side parallel to 12 ft, the grid is 2 × 3 = 6 sheets. This is a grid estimate, not a cut optimizer.',
+    limit:'Do not choose sheathing thickness, span rating, structural orientation, edge gaps or fasteners here. Use the effective cell dimensions and direction specified by the approved layout. Offcuts, irregular surfaces and staggered joints require separate review.',
+    q:'Can I use the alternate sheet orientation?',a:'Only if the project design allows it. The orientation switch compares grid counts, not structural suitability.',
+    source:{label:'Lowe’s plywood and sheathing product guide',url:'https://www.lowes.com/n/buying-guide/plywood-buying-guide'},
+    fields:[[length('length','Measured surface length',4),width('width','Measured surface width',3),count('Identical rectangles')],[length('sheetLength','Effective cell long side',2),width('sheetWidth','Effective cell short side',1),{id:'mode',label:'Approved sheet orientation',dimension:'number',min:0,max:1,initial:0,integer:true,options:['Long side along surface length','Long side along surface width']},extra(0),price('price','Price per sheet')]],
+    model:v=>{const a=value(v,'mode')===0?value(v,'sheetLength'):value(v,'sheetWidth'),b=value(v,'mode')===0?value(v,'sheetWidth'):value(v,'sheetLength'),rows=packageCount(value(v,'length'),a),cols=packageCount(value(v,'width'),b),sheets=packageCount(adjusted(rows*cols*value(v,'count'),v),1);return {metrics:[metric('Cells along length',rows,'number'),metric('Cells across width',cols,'number'),metric('Sheets with reserve',sheets,'number')],purchases:[pack('Plywood or OSB sheets',sheets,'sheet',value(v,'sheetLength')*value(v,'sheetWidth'),'area','price',[v.sheetLength,v.sheetWidth].join('/'))]};},expected:[6]
+  }),
+  'deck-stain':define({
+    name:'Deck stain',material:'Deck stain',category:'decorating',icon:'paint',related:['paint','flooring','pavers'],terms:'deck stain calculator wood stain coverage deck paint gallons',
+    tagline:'Board faces, edges & cans',intro:'Estimate wood stain for exposed deck board faces and selected long edges, including coat count and product coverage.',
+    formula:'Coated area = board count × board length × (face width × coated faces + thickness × coated long edges). Multiply by coats, divide by label coverage, add reserve and round to full cans.',
+    example:'Twenty 4 m boards, 0.14 m face width, one face and two 0.02 m edges give 14.4 m². Two coats at 10 m²/L require 2.88 L; order two 2 L cans before reserve.',
+    heading:'How much stain for twenty 10 ft deck boards?',us:'At 6 in face width, one coated face and no edges, the area is 100 ft². Two coats at 200 ft² per gallon use one gallon before reserve.',
+    limit:'Counts selected accessible faces and long edges only. Ends, railings and posts need separate measured estimates. Follow product coverage and suitability; do not assume all sides need coating or that the label rate is universal.',
+    q:'What if a second coat uses a different coverage rate?',a:'Calculate it separately using its label rate, or use a conservative rate for both coats.',
+    source:{label:'BEHR paint and stain coverage calculator',url:'https://www.behr.com/products/paint-and-stain-calculator'},
+    fields:[[integer('count','Number of identical boards',20),length('length','Board length',4),small('face','Actual board face width',.14),small('depth','Actual board thickness',.02),integer('faces','Accessible faces to coat per board',1,1,2),integer('edges','Long edges to coat per board',2,0,2)],[integer('coats','Number of coats',2,1,20),qty('coverage','Label coverage per coat',10,'coverage',.01,1000),qty('pack','Can volume',2,'volume',.01,1000),extra(0),price('price','Price per can')]],
+    model:v=>{const a=value(v,'count')*value(v,'length')*(value(v,'face')*value(v,'faces')+value(v,'depth')*value(v,'edges')),r=adjusted(a*value(v,'coats')/value(v,'coverage'),v);return order('Deck stain',r,value(v,'pack'),'volume','can',[metric('Coated board surface area',a,'area'),metric('Stain with allowance',r,'volume')]);},expected:[2]
+  }),
+  'joint-compound':define({
+    name:'Drywall joint compound',material:'Drywall joint compound',category:'construction',icon:'insulation',related:['insulation','paint','flooring'],terms:'drywall mud calculator drywall joint compound calculator coverage drywall finishing buckets',
+    tagline:'Finishing coverage & containers',intro:'Estimate drywall joint compound containers using the selected manufacturer finishing coverage for a measured panel area and specified finishing method.',
+    formula:'Containers = round up finished panel area × reserve / chart coverage per container for the specified finishing scope.',
+    example:'A 12 m² panel area at 8 m² per container and 10% reserve requires 13.2 m² equivalent coverage, or 2 containers.',
+    heading:'How much drywall mud for 400 sq ft?',us:'At an illustrative manufacturer coverage of 150 ft² per container for the specified finishing scope, 400 ft² needs 3 containers before reserve.',
+    limit:'Joint compound consumption varies with seam density, finish level, tape, fastener treatment and product. Only use matching chart coverage; skim coating may need a separate estimate. No installation or product-suitability recommendation.',
+    q:'Do I multiply by number of coats?',a:'Only if the coverage is specified per coat. If the chart covers the complete finishing scope, do not multiply again.',
+    source:{label:'USG drywall finishing materials estimator',url:'https://assemblies-tools.usg.com/content/usgcom/en/resource-center/tools/sheetrock-estimator.html'},
+    fields:[rectangle(),[area('pack','Chart coverage per full container',8),extra(),price('price','Price per container')]],model:coverage('Drywall joint compound','pack'),expected:[2]
+  }),
+  'drop-ceiling':define({
+    name:'Drop ceiling tile',material:'Suspended ceiling tiles',category:'construction',icon:'tile',related:['tile','insulation','flooring'],terms:'drop ceiling layout calculator ceiling grid tile estimator suspended ceiling tiles',
+    tagline:'Rectangular grid & border tiles',intro:'Count ceiling tiles for an already specified rectangular suspended-ceiling grid using installed module dimensions and actual tiles per carton.',
+    formula:'Rows and columns = round up room dimensions / installed grid module dimensions. Multiply, add allowance, round up pieces, then divide by tiles per carton.',
+    example:'A 4 × 3 m room with 0.6 × 0.6 m grid cells needs 7 × 5 = 35 tiles. At 10% extra, 39 pieces; with 8 per carton, buy 5 cartons.',
+    heading:'How many 2 × 2 ft ceiling tiles for a 12 × 15 ft room?',us:'The grid has 6 × 8 cells, including border cells. At 10% reserve, buy at least 53 tiles; with 8 per carton, 7 cartons.',
+    limit:'Simple full tile per cell count with no offcut reuse. Does not balance border sizes, design the suspension system, choose hangers, load capacity, grid spacing, fire rating or code compliance.',
+    q:'Does this estimate main runners and cross tees?',a:'No. A complete grid layout and suspension components depend on the exact approved system. Use this estimate for the specified ceiling tiles only.',
+    source:{label:'Home Depot project calculators',url:supplier},
+    fields:[[length('length','Room length',4),width('width','Room width',3),count('Identical rooms')],[length('face','Specified grid module length',.6),width('course','Specified grid module width',.6),integer('pack','Tiles per carton',8),extra(),price('price','Price per carton')]],
+    model:v=>{const rows=packageCount(value(v,'length'),value(v,'face')),cols=packageCount(value(v,'width'),value(v,'course')),tiles=packageCount(adjusted(rows*cols*value(v,'count'),v),1);return {metrics:[metric('Grid cells along length',rows,'number'),metric('Grid cells across width',cols,'number'),metric('Tiles with reserve',tiles,'number','tiles')],purchases:[pack('Suspended ceiling tiles',packageCount(tiles,value(v,'pack')),'box',value(v,'pack'),'number','price',[v.face,v.course].join('/'))]};},expected:[5]
   })
 } as const;
 export type ExpansionSlug=keyof typeof expansion;
