@@ -1,6 +1,8 @@
 import type { Slug } from '../lib/tools.ts';
+import { expansionCatalog } from '../lib/expansion.ts';
 
 export const catalog = {
+  ...expansionCatalog,
   paint: {
     material: 'Paint',
     tagline: 'Wall area, coats and full cans.',
