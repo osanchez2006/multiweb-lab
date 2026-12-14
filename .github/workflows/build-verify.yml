@@ -1,7 +1,7 @@
 name: Build Prep Kit verification
 on:
   push:
-    branches: [develop/build-toolkit, develop/build-toolkit-seo-v91, develop/build-toolkit-seo-v96, develop/build-toolkit-seo-v97, develop/build-toolkit-factory-v100, develop/build-toolkit-factory-v100-expansion, develop/build-toolkit-factory-v101]
+    branches: [develop/build-toolkit, develop/build-toolkit-seo-v91, develop/build-toolkit-seo-v96, develop/build-toolkit-seo-v97, develop/build-toolkit-factory-v100, develop/build-toolkit-factory-v100-expansion, develop/build-toolkit-factory-v101, develop/build-toolkit-factory-v102]
 permissions:
   contents: read
 jobs:
