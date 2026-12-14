@@ -79,16 +79,21 @@
         "distribution": {
           "date": "2026-12-14",
           "directory": "Submission received, not found in public directory search, approval and backlink unconfirmed; do not resubmit.",
-          "social": "Original campaign ZIP checksum and 4 pins/3 shorts verified by Codex. Only personal sessions available; 0 published, 0 scheduled. Owner must authenticate authorized brand profiles.",
+          "social": "Owner screenshots confirm Pinterest multiwebtools business profile and YouTube @MultiwebTools channel created. Publication of first campaign remains unconfirmed; Codex quota exhausted. V100 extra draft bundle: four existing-route pins + four narrated shorts, two candidate pins on hold.",
           "github": "No duplicate brand/domain in fork data; catalog proposal pending, connector branch creation failed 403 Resource not accessible by integration; Codex reports read-only fork.",
           "source": "Codex V98 report and ChatGPT GitHub read/write attempt"
+        },
+        "factory": {
+          "date": "2026-12-14",
+          "summary": "V100 read-only opportunity planner and strict page CSV import; platform run 49303032647 (20 tests including 9 factory; generated app 9 tests). Full historical G32–G66 bank 45,551 distinct rows scanned for 7 material families, 1,379 filtered rows, 887 review-quantity; not current demand. Mulch pilot CI 56 unit+80 browser; insulation and 9 guide quick answers expansion pending final CI. Original social campaign still not confirmed published. No new spend or live changes.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/tree/develop/multiweb-platform/platform/factory"
         }
       },
       "next": [
-        "Owner authenticates authorized Pinterest and YouTube brand profiles in existing Codex session; then Codex publishes prepared campaign, reports actual URLs.",
-        "Check GSC/Bing later when newer crawl/report data exists. No duplicate indexing requests or IndexNow submissions. Current data: GSC 0 impressions/0 clicks Dec 10–12.",
-        "Await AdSense review and directory moderation; do not resubmit. No ads or CMP script activation until unresolved consent and privacy gates cleared.",
-        "Optional catalog listing only with authorized fork write access; no repeated permission attempts. Continue based on measured organic results; avoid unnecessary deploys."
+        "Publish original V97 approved campaign using authorized brand profiles when access available. V100 second wave only after first posts, no duplicates.",
+        "Confirm final V100 expansion CI; one local authorized release only if all gates pass, retain V97 rollback, exact private profile and existing IndexNow key. No deploy if CI not green.",
+        "Import fresh page-level GSC/Bing exports after report dates advance; use factory planner and keep sources/markets separate.",
+        "Continue bounded evidence-based expansion; no automated uncontrolled publication or fabricated volumes. No ad/CMP scripts until unresolved gates cleared."
       ],
       "previousRegistrySnapshot": {
         "asOf": "2026-12-10",
@@ -123,10 +128,11 @@
       },
       "statusAsOf": "2026-12-14",
       "candidate": {
-        "branch": "develop/build-toolkit-seo-v97",
-        "sha": "c1c2d2eb5421a23c2ce47e943c02505fd725b5c7",
-        "status": "V97 live content verified; active Worker and rollback reported by Codex; IndexNow V97 HTTP 200 receipt reported",
-        "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49152113590"
+        "branch": "develop/build-toolkit-factory-v100-expansion",
+        "sha": "025893466fe1a5901b85aa9f0d81cf21bc4af10e",
+        "status": "Typecheck/unit/build completed; browser and full release CI pending at record. Not deployed. Mulch-only fallback 61fc1ba93241991d94e0381f820a3023d3cb47c3 validated separately.",
+        "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49303554964",
+        "fallbackCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49302473057"
       },
       "previousCommercialSnapshot": {
         "delivery": {
