@@ -7,16 +7,16 @@
       "targetVersion": "V4",
       "branch": "develop/build-toolkit",
       "delivery": {
-        "version": "V91 SEO + IndexNow (Codex V95 report)",
-        "commit": "af3f0fbfcd4d2c82b9f4d0d1f850eb3f639502c2",
+        "version": "V97 commercial (V98 independent verification)",
+        "commit": "c1c2d2eb5421a23c2ce47e943c02505fd725b5c7",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/1",
         "preview": "https://faca01a9-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
         "domain": "https://buildprepkit.com/",
         "previewCommit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0",
         "releaseBranch": "release/build-prep-kit",
-        "cloudflareVersionReported": "5b9b2a24",
-        "rollbackVersionReported": "64d0dfe7",
-        "canonicalPages": 24
+        "cloudflareVersionReported": null,
+        "rollbackVersionReported": null,
+        "canonicalPages": 25
       },
       "lastKnownReference": {
         "version": "V3.1",
@@ -27,13 +27,13 @@
       "evidence": {
         "technical": {
           "date": "2026-12-13",
-          "summary": "V91 candidate 54 unit and 74 Chromium tests; typecheck/build/dry-run. V92 public audit 44/44 HTTP checks.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49138273633"
+          "summary": "V97 candidate CI 54/54 unit, 78/78 Chromium, successful build, exact 25 canonical release simulation, Wrangler dry run.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49152113590"
         },
         "deployment": {
-          "date": "2026-12-13",
-          "summary": "V97 post-IndexNow read-only audit 44/44; 24 canonical live URLs, protected technical alias, www redirect, no ads; Cloudflare version reported by Codex. Separate graph audit 24/24 reachable, no duplicates or unknown internal link targets; two title length warnings remain live until V97 deployment.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49152238542"
+          "date": "2026-12-14",
+          "summary": "Release branch equals approved V97 SHA; 45/45 live checks, 25 exact canonical pages, both flagged titles shortened, new guide and no ad/CMP scripts, Access and www verified. Graph audit 25/25 reachable, no orphan or title warnings. Worker version/rollback not provided in latest Codex summary.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49259127535"
         },
         "users": null,
         "monetization": null,
@@ -59,20 +59,29 @@
             "source": "Codex report supplied by owner"
           },
           "bingIndex": "Homepage live test indexable; old crawl noindex; selected calculators and three new guides discovered, pending crawl.",
-          "graphAudit": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49152587735"
+          "graphAudit": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49259282892",
+          "latestSitemapPublicCount": 25,
+          "v97IndexNow": "Not confirmed in supplied latest Codex report; inspect local ledger before any send.",
+          "bingKeywordResearch": "Codex reports query limit again on Dec 14; no new verified volume."
         },
         "adsenseReview": {
-          "date": "2026-12-13",
-          "summary": "Owner screenshot: AdSense Preparing, ads.txt Authorized. Ads disabled; consent/privacy and Gmail role assessment pending. No confirmed revenue.",
-          "source": "V93 owner screenshot as documented in master; approval not confirmed"
+          "date": "2026-12-14",
+          "summary": "Still under review, ads.txt Authorized per Codex. European and US drafts saved, old European message published in panel lacks decline, no scripts active in live audit. Consent/privacy gates remain open.",
+          "source": "Codex report supplied by owner, 2026-12-14; public audit 49259127535"
+        },
+        "distribution": {
+          "date": "2026-12-14",
+          "directory": "The Free Tools Directory received submission, editorial approval pending; no backlink confirmed.",
+          "social": "Original V97 campaign ZIP ready; not published, authorized account access pending.",
+          "github": "Curated listing proposal prepared; PR not opened.",
+          "source": "Codex report supplied by owner"
         }
       },
       "next": [
-        "Promote only approved tested V97 through local private build and Cloudflare; preserve IndexNow key, no ads, 25 canonical URLs. Audit public after deployment.",
-        "Bing: verify old batch status, submit only V97 changed URLs once; complete 8 outstanding research seeds if quota allows.",
-        "Google Search Console: check actual indexing, sitemap reread and performance; AdSense: status and consent preparation only.",
-        "Publish prepared English assets via authorized accounts and eligible editorial submission routes; measure organic results, no paid promotion.",
-        "Resolve privacy/Gmail processor assessment and certified CMP before ad activation; do not mark monetization observed without evidence."
+        "Recover local V97 release, IndexNow ledger and GSC/Bing exports; never re-submit known batch.",
+        "AdSense: correct privacy URL and safe three-choice draft/optimization settings; no ads or CMP script activation; resolve privacy and withdrawal tests before activation.",
+        "Use existing original V97 campaign ZIP with authorized brand profiles; no duplicate directory submission, optional single eligible catalog PR.",
+        "Measure real indexing, query and traffic data when available; do not treat approval or listing acceptance as controllable."
       ],
       "previousRegistrySnapshot": {
         "asOf": "2026-12-10",
@@ -105,12 +114,32 @@
           "Mantener noindex y AdSense desactivado hasta autorización del titular"
         ]
       },
-      "statusAsOf": "2026-12-13",
+      "statusAsOf": "2026-12-14",
       "candidate": {
         "branch": "develop/build-toolkit-seo-v97",
         "sha": "c1c2d2eb5421a23c2ce47e943c02505fd725b5c7",
-        "status": "CI success (54 unit, 78 Chromium), 25 canonical synthetic release pages; not deployed",
+        "status": "V97 live content verified; private Cloudflare version and rollback evidence outstanding",
         "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49152113590"
+      },
+      "previousCommercialSnapshot": {
+        "delivery": {
+          "version": "V91 SEO + IndexNow (Codex V95 report)",
+          "commit": "af3f0fbfcd4d2c82b9f4d0d1f850eb3f639502c2",
+          "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/1",
+          "preview": "https://faca01a9-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
+          "domain": "https://buildprepkit.com/",
+          "previewCommit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0",
+          "releaseBranch": "release/build-prep-kit",
+          "cloudflareVersionReported": "5b9b2a24",
+          "rollbackVersionReported": "64d0dfe7",
+          "canonicalPages": 24
+        },
+        "evidence": {
+          "date": "2026-12-13",
+          "summary": "V97 post-IndexNow read-only audit 44/44; 24 canonical live URLs, protected technical alias, www redirect, no ads; Cloudflare version reported by Codex. Separate graph audit 24/24 reachable, no duplicates or unknown internal link targets; two title length warnings remain live until V97 deployment.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49152238542"
+        },
+        "asOf": "2026-12-13"
       }
     },
     {
