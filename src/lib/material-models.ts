@@ -106,6 +106,14 @@ function gravel(v: Values): MaterialModel {
       packageSize: metric('Weight unit', 1, 'bulkMass'), priceField: 'weightPrice' }] };
 }
 
+function insulation(v: Values): MaterialModel {
+  const net = netRectangle(v.length!, v.width!, v.deduction!) * v.count!;
+  const required = net * wasteFactor(v);
+  const packs = packageCount(required, v.pack!);
+  return { metrics: [metric('Net insulation area', net, 'area'), metric('Area with allowance', required, 'area'), metric('Area in full packages', packs * v.pack!, 'area')],
+    purchases: [{item: 'Insulation', packs, packUnit: 'pack', packageSize: metric('Labelled coverage', v.pack!, 'area'), priceField: 'price'}] };
+}
+
 function mulch(v: Values): MaterialModel {
   const net = netRectangle(v.length!, v.width!, v.deduction!) * v.count!;
   const volume = net * v.depth!;
@@ -140,5 +148,5 @@ function wallpaper(v: Values): MaterialModel {
 
 export const materialModels: Record<Slug, (values: Values) => MaterialModel> = {
   paint, flooring, tile, concrete, pavers: (values) => masonry(values, 'paver'), brick: (values) => masonry(values, 'brick'),
-  gravel, wallpaper, mulch,
+  gravel, wallpaper, mulch, insulation,
 };
