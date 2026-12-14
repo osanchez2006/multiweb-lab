@@ -193,7 +193,7 @@ export const guides = [
       ],
       [
         "Make a material list",
-        "Use the paver calculator for surface pieces and packs, and the gravel calculator for a separately specified layer and supplier density or yield. For sand, use the volume arithmetic above and supplier information; there is no dedicated bedding sand or jointing sand calculator here. Check the actual site, excavation and edging separately. Save separate estimates rather than treating the entire patio as one material."
+        "Use the paver calculator for surface pieces and packs, and the gravel calculator for a separately specified layer and supplier density or yield. Use the paver base calculator for separate loose aggregate and bedding volumes, the sand calculator for weight-based bag orders and the polymeric sand calculator for product-chart joint coverage. Check the actual site, excavation and edging separately. Save separate estimates rather than treating the entire patio as one material."
       ]
     ]
   }
