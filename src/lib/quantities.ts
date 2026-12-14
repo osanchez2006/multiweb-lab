@@ -8,7 +8,7 @@ export type Purchase = {
   packUnit: 'can' | 'box' | 'roll' | 'bag' | 'pack' | 'paver' | 'brick' | 'volume' | 'weight' | 'board' | 'sheet' | 'block' | 'cap' | 'bundle' | 'panel' | 'post' | 'piece' | 'pallet';
   packageSize: Metric;
   spec?: string;
-  quantityDimension?: 'bulkVolume' | 'bulkMass';
+  quantityDimension?: 'bulkVolume' | 'bulkMass' | 'boardFoot';
   unitPrice?: number;
   cost?: number;
 };
