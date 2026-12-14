@@ -15,7 +15,7 @@ export type Sketch = {
   patternPath?: string;
 };
 
-const sketchFields: Record<Slug, readonly string[]> = {
+const sketchFields: Partial<Record<Slug, readonly string[]>> = {
   paint: ['length', 'width', 'height'],
   flooring: ['length', 'width'],
   tile: ['length', 'width', 'tileLength', 'tileWidth'],
@@ -34,10 +34,11 @@ const display = (value: number, dimension: Dimension, system: UnitSystem) =>
 const px = (value: number) => Math.round(value * 10) / 10;
 
 export function isSketchField(slug: Slug, field: string): boolean {
-  return sketchFields[slug].includes(field);
+  return sketchFields[slug]?.includes(field) ?? false;
 }
 
 export function buildSketch(slug: Slug, values: Values, system: UnitSystem): Sketch | undefined {
+  if (!sketchFields[slug]) return;
   const groups: Field[][] = tools[slug].fields;
   const measurements = new Map<string, number>();
   for (const field of groups.flat().filter(({ id }) => isSketchField(slug, id))) {
