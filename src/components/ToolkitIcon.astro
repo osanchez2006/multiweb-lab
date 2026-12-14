@@ -1,4 +1,5 @@
 ---
+import { isExpansion, expansionIcons, type ExpansionSlug } from '../lib/expansion';
 // The 24-unit drawings share a 2-unit inset and a uniform drafting stroke.
 const drawings = {
   paint: { line: 'M3 4h14v5H3z M17 6.5h3v5l-8 3v2 M10.5 16.5h3v5h-3z', detail: 'M5.5 6.5h9' },
@@ -16,9 +17,9 @@ const drawings = {
   'shopping-list': { line: 'M8 5H5v16h14V5h-3 M8 3.5h8v4H8z M11 11h5m-5 4h5m-5 3h5 M8 11h.2m-.2 4h.2m-.2 3h.2', detail: 'M10 5.5h4' },
 } as const;
 
-interface Props { kind: keyof typeof drawings }
+interface Props { kind: keyof typeof drawings | ExpansionSlug }
 const { kind } = Astro.props;
-const { line, detail } = drawings[kind];
+const { line, detail } = drawings[isExpansion(kind) ? expansionIcons[kind] : kind];
 ---
 <svg class="tool-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
   stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
