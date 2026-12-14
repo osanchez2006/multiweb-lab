@@ -85,13 +85,13 @@
         },
         "factory": {
           "date": "2026-12-14",
-          "summary": "V100 read-only opportunity planner and strict page CSV import; platform run 49303032647 (20 tests including 9 factory; generated app 9 tests). Full historical G32–G66 bank 45,551 distinct rows scanned for 7 material families, 1,379 filtered rows, 887 review-quantity; not current demand. Mulch pilot CI 56 unit+80 browser; insulation and 9 guide quick answers expansion pending final CI. Original social campaign still not confirmed published. No new spend or live changes.",
+          "summary": "V100 read-only opportunity planner and strict page CSV import; platform run 49303032647 (20 tests including 9 factory; generated app 9 tests). Full historical G32–G66 bank 45,551 distinct rows scanned for 7 material families, 1,379 filtered rows, 887 review-quantity; not current demand. Mulch pilot CI 56 unit+80 browser; insulation and 9 guide quick answers expansion CI success (58 unit + 82 browser, 27 synthetic canonical pages). Original social campaign still not confirmed published. No new spend or live changes.",
           "source": "https://github.com/osanchez2006/multiweb-lab/tree/develop/multiweb-platform/platform/factory"
         }
       },
       "next": [
         "Publish original V97 approved campaign using authorized brand profiles when access available. V100 second wave only after first posts, no duplicates.",
-        "Confirm final V100 expansion CI; one local authorized release only if all gates pass, retain V97 rollback, exact private profile and existing IndexNow key. No deploy if CI not green.",
+        "V100 expansion CI confirmed; one local authorized release only if remaining private release gates pass, retain V97 rollback, exact private profile and existing IndexNow key. No deploy if CI not green.",
         "Import fresh page-level GSC/Bing exports after report dates advance; use factory planner and keep sources/markets separate.",
         "Continue bounded evidence-based expansion; no automated uncontrolled publication or fabricated volumes. No ad/CMP scripts until unresolved gates cleared."
       ],
@@ -130,7 +130,7 @@
       "candidate": {
         "branch": "develop/build-toolkit-factory-v100-expansion",
         "sha": "025893466fe1a5901b85aa9f0d81cf21bc4af10e",
-        "status": "Typecheck/unit/build completed; browser and full release CI pending at record. Not deployed. Mulch-only fallback 61fc1ba93241991d94e0381f820a3023d3cb47c3 validated separately.",
+        "status": "CI success (58 unit, 82 Chromium), 27 canonical pages in synthetic release; not deployed.",
         "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49303554964",
         "fallbackCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49302473057"
       },
