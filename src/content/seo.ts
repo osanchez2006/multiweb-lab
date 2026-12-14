@@ -51,6 +51,13 @@ export const seo = {
     "example": "For a specified 3 in layer, the volume is 12 × 10 × 3 ÷ 12 = 30 ft³. With 10% extra, allow 33 ft³ (about 1.22 yd³). If the supplier’s bulk density is 100 lb/ft³, that equals 3,300 lb or 1.65 US short tons. This density is illustrative; check it with your supplier.",
     "purchase": "Compare loose gravel by cubic yard or tonne with bags sold by weight. Do not assume a density or layer thickness for load-bearing or drainage design."
   },
+  "mulch": {
+    "title": "Mulch Calculator: Cubic Yards, Bags & Cost",
+    "description": "Calculate mulch for garden beds in cubic yards or cubic metres. Compare bulk volume, full bags and material cost using your supplier's bag size.",
+    "heading": "How many bags of mulch for a 12 × 10 ft garden bed?",
+    "example": "A 120 ft² bed with a specified additional 3 in layer needs 120 × 3 ÷ 12 = 30 ft³ (about 1.11 yd³). With no extra allowance, 2 ft³ bags require 15 bags; 3 ft³ bags require 10. At $4 per 2 ft³ bag, the material estimate is $60. Use actual supplier volume and a suitable depth for your planting.",
+    "purchase": "Compare the total cost of full bags with the supplier's loose-delivery increments and charges. Save each separate bed or material to your project, and record purchases as you go."
+  },
   "wallpaper": {
     "title": "Wallpaper Calculator: Rolls, Drops & Pattern Repeat",
     "description": "Calculate how many rolls of wallpaper you need for a wall or room. Enter roll width, wall height, trim and straight pattern repeat in US or metric units.",
