@@ -1,6 +1,6 @@
 import type { Dimension } from './units.ts';
 
-export const slugs = ['paint', 'flooring', 'tile', 'concrete', 'pavers', 'brick', 'gravel', 'wallpaper'] as const;
+export const slugs = ['paint', 'flooring', 'tile', 'concrete', 'pavers', 'brick', 'gravel', 'wallpaper', 'mulch'] as const;
 export type Slug = (typeof slugs)[number];
 export const currencies = ['EUR', 'USD', 'GBP', 'CAD', 'AUD', 'NZD', 'MXN', 'CHF', 'JPY', 'INR', 'BRL', 'ZAR'] as const;
 export type Currency = (typeof currencies)[number];
@@ -132,6 +132,17 @@ export const tools = {
         bulkPrice('volumePrice', 'Price per volume unit', 'bulkVolume', 0),
         bulkPrice('weightPrice', 'Price per weight unit', 'bulkMass', 1),
         { ...price, label: 'Price per bag', when: inMode(2) }],
+    ],
+  },
+  mulch: {
+    name: 'Mulch calculator',
+    fields: [
+      [surfaceLength, surfaceWidth, { ...floorDeduction, help: 'Subtract uncovered paths and other excluded areas.' },
+        { ...depth, label: 'New mulch layer depth', initial: 0.075, help: 'Use the additional depth you want to apply, not the existing total depth.' }, count, { ...waste, label: 'Extra allowance', initial: 0 }],
+      [priceMode(['Loose mulch by volume', 'Bags by volume']),
+        { id: 'pack', label: 'Volume per bag', dimension: 'yieldVolume', min: 0.0001, max: 10, initial: 0.05, when: inMode(1), help: 'Use the volume printed on the bag, not its weight.' },
+        bulkPrice('volumePrice', 'Price per volume unit', 'bulkVolume', 0),
+        { ...price, label: 'Price per bag', when: inMode(1) }],
     ],
   },
   wallpaper: {
