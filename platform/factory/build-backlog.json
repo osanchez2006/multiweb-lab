@@ -88,12 +88,13 @@
       "distinct": true,
       "safety": "medium",
       "complexity": 2,
-      "status": "candidate",
+      "status": "validated",
       "sources": [
         "https://www.rockwool.com/north-america/applications/products/comfortbatt/",
         "https://www.knaufnorthamerica.com/en-us/products/rolls-insulation/performance-plus-ecoroll/install"
       ],
-      "notes": "Implemented labelled batt/roll coverage, no thermal design or loose-fill. Expansion CI pending full confirmation, do not deploy before success."
+      "notes": "Expansion CI success 58 unit + 82 Chromium, 27 synthetic canonical pages, dry run. Not deployed; release review only.",
+      "validation": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49303554964"
     },
     {
       "id": "drywall",
