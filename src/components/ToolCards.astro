@@ -4,8 +4,8 @@ import { categories, directoryData } from '../content/directory';
 import { slugs, tools, type Slug } from '../lib/tools';
 import ToolkitIcon from './ToolkitIcon.astro';
 
-interface Props { items?: readonly Slug[]; directory?: boolean }
-const { items = slugs, directory = false } = Astro.props;
+interface Props { items?: readonly Slug[]; directory?: boolean; includeProject?: boolean }
+const { items = slugs, directory = false, includeProject = directory } = Astro.props;
 ---
 <ul class="tool-cards">
   {items.map((slug) => (
@@ -20,7 +20,7 @@ const { items = slugs, directory = false } = Astro.props;
       </a>
     </li>
   ))}
-  {directory && (
+  {includeProject && (
     <li data-tool-category="planning" data-tool-terms="save estimates zones rooms budget purchase shopping csv json">
       <a class="tool-card" href="/projects/">
         <ToolkitIcon kind="room-planner" />
