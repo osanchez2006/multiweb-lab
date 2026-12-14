@@ -26,6 +26,14 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Save actual category and calculator visual evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-prep-kit-v102-visual-review
+          path: visual-review/*.png
+          if-no-files-found: warn
+          retention-days: 7
       - run: npm audit
       - run: npx wrangler deploy --dry-run
 
