@@ -3,7 +3,20 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import AdSlot from '../components/AdSlot.astro';
 import ToolCards from '../components/ToolCards.astro';
 import { slugs } from '../lib/tools';
-import { categories } from '../content/directory';
+import { categories, directoryData, type Category } from '../content/directory';
+import ToolkitIcon from '../components/ToolkitIcon.astro';
+const categoryOrder = ['measurement','construction','flooring','garden','carpentry','decorating','roofing','planning'] as const satisfies readonly Category[];
+const categoryInfo = {
+  measurement: { icon: 'flooring', description: 'Square footage, cubic yards and material volume.' },
+  construction: { icon: 'brick', description: 'Concrete, masonry, drywall and insulation.' },
+  flooring: { icon: 'tile', description: 'Tiles, carpet, adhesives and floor preparation.' },
+  garden: { icon: 'mulch', description: 'Patios, soil, lawns, fencing and outdoor materials.' },
+  carpentry: { icon: 'flooring', description: 'Deck boards, lumber, trim and sheet materials.' },
+  decorating: { icon: 'paint', description: 'Paint, wallpaper and wood finishes.' },
+  roofing: { icon: 'tile', description: 'Shingles, metal panels and roof underlayment.' },
+  planning: { icon: 'room-planner', description: 'Save estimates and plan a combined shopping list.' },
+} as const;
+const groups = categoryOrder.map(id => ({ id, items: slugs.filter(slug => directoryData[slug].category === id), ...categoryInfo[id] }));
 ---
 <SiteLayout title="Free Construction & Home Improvement Calculators" description="Free DIY and construction calculators for flooring, masonry, paint, decking, roofing, insulation and landscaping. Estimate quantities, full packs and material costs.">
   <div class="shell">
@@ -21,12 +34,30 @@ import { categories } from '../content/directory';
           <label for="tool-category">Category</label>
           <select id="tool-category" data-tool-category-filter>
             <option value="">All categories</option>
-            {Object.entries(categories).map(([id, label]) => <option value={id}>{label}</option>)}
+            {categoryOrder.map(id => <option value={id}>{categories[id]}</option>)}
           </select>
         </div>
       </div>
+      <div class="directory-heading">
+        <div><h2>Browse by category</h2><p>Choose a category to see its calculators, or search for a material.</p></div>
+        <button class="button button-quiet" type="button" data-expand-all hidden>Show all tools</button>
+      </div>
       <p class="sr-only" data-tool-count role="status"></p>
-      <ToolCards directory />
+      <div class="category-grid" data-category-grid>
+        {groups.map(({id,items,icon,description}) => (
+          <details class="category-panel" id={`category-${id}`} data-category-panel={id}>
+            <summary>
+              <ToolkitIcon kind={icon} />
+              <span class="category-copy"><strong>{categories[id]}</strong><span>{description}</span></span>
+              <span class="category-count">{id === 'planning' ? '1 planner' : `${items.length} tools`}</span>
+              <span class="category-chevron" aria-hidden="true"></span>
+            </summary>
+            <div class="category-tools">
+              <ToolCards items={items} directory includeProject={id === 'planning'} />
+            </div>
+          </details>
+        ))}
+      </div>
       <div class="notice" data-tool-empty hidden>
         <p>No tools match your search.</p>
         <button class="button button-quiet" data-tool-clear type="button">Clear filters</button>
@@ -54,13 +85,30 @@ import { categories } from '../content/directory';
   const tools = Array.from(document.querySelectorAll<HTMLElement>('[data-tool-category]'), (card) => ({
     card, text: searchTerms(`${card.textContent} ${card.dataset.toolTerms}`).join(' '),
   }));
+  const panels = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-category-panel]'));
+  const allButton = document.querySelector<HTMLButtonElement>('[data-expand-all]')!;
+  let beforeFilter: Set<HTMLDetailsElement> | undefined;
+  function updateExpandButton() {
+    allButton.textContent = panels.every(panel => panel.open) ? 'Collapse all categories' : 'Show all tools';
+  }
   function filterDirectory() {
     const terms = searchTerms(search.value);
+    const filtering = Boolean(terms.length || category.value);
+    if (filtering && !beforeFilter) beforeFilter = new Set(panels.filter(panel => panel.open));
     let visible = 0;
     for (const { card, text } of tools) {
       card.hidden = Boolean(category.value && card.dataset.toolCategory !== category.value) || !terms.every((term) => text.includes(term));
       if (!card.hidden) visible++;
     }
+    for (const panel of panels) {
+      const match = tools.some(({card}) => panel.contains(card) && !card.hidden);
+      panel.hidden = !match;
+      if (filtering) panel.open = match;
+      else if (beforeFilter) panel.open = beforeFilter.has(panel);
+    }
+    if (!filtering) beforeFilter = undefined;
+    allButton.hidden = filtering;
+    updateExpandButton();
     empty.hidden = visible !== 0;
     count.textContent = visible === 0 ? 'No matching tools.' : visible === 1 ? 'One matching tool.' : `${visible} matching tools.`;
   }
@@ -72,6 +120,23 @@ import { categories } from '../content/directory';
     filterDirectory();
     search.focus();
   });
+  allButton.addEventListener('click', () => {
+    const open = !panels.every(panel => panel.open);
+    panels.forEach(panel => { panel.open = open; });
+    updateExpandButton();
+  });
+  panels.forEach(panel => panel.addEventListener('toggle', updateExpandButton));
+  function openLinkedCategory() {
+    const panel = panels.find(item => '#' + item.id === location.hash);
+    if (panel) {
+      search.value = ''; category.value = '';
+      filterDirectory();
+      panel.open = true;
+      panel.scrollIntoView({block:'start'});
+    }
+  }
   controls.hidden = false;
-  if (search.value || category.value) filterDirectory();
+  filterDirectory();
+  openLinkedCategory();
+  window.addEventListener('hashchange', openLinkedCategory);
 </script>
