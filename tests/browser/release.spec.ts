@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { slugs } from '../../src/lib/tools';
 
 test('development metadata is unique and no preview page creates advertising requests', async ({ page, request, baseURL }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(360_000);
   const tools = slugs;
   const declared = new Set<string>();
   const titles = new Set<string>();
@@ -12,7 +12,7 @@ test('development metadata is unique and no preview page creates advertising req
     externalRequests.push(route.request().url());
     return route.abort();
   });
-  for (const route of ['/', ...tools.map((slug) => `/calculators/${slug}/`), '/projects/', '/about/', '/how-it-works/', '/limitations/', '/privacy/', '/guides/flooring-boxes/', '/guides/', '/guides/paint-cans/', '/guides/tile-boxes/', '/guides/concrete-bags/', '/guides/gravel-volume/', '/guides/bricks-per-square-foot/', '/guides/pavers-12x12-patio/', '/guides/wallpaper-rolls-pattern-repeat/', '/guides/paver-base-and-sand/']) {
+  for (const route of ['/', ...tools.map((slug) => `/calculators/${slug}/`), '/projects/', '/widgets/', '/about/', '/how-it-works/', '/limitations/', '/privacy/', '/guides/flooring-boxes/', '/guides/', '/guides/paint-cans/', '/guides/tile-boxes/', '/guides/concrete-bags/', '/guides/gravel-volume/', '/guides/bricks-per-square-foot/', '/guides/pavers-12x12-patio/', '/guides/wallpaper-rolls-pattern-repeat/', '/guides/paver-base-and-sand/']) {
     expect((await page.goto(route))?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
     const description = await page.locator('meta[name="description"]').getAttribute('content');
