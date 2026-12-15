@@ -1,0 +1,20 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { widgets, widgetDocument, widgetSnippet } from '../lib/widgets.mjs';
+---
+<SiteLayout title="Free DIY Calculator Widgets for Blogs" description="Embed six free construction and garden calculators in your blog with a sandboxed HTML snippet. No account, external scripts, tracking or paid plan.">
+ <div class="shell tool-page">
+  <header class="tool-intro"><h1>Free calculator widgets for your website</h1><p class="lede">Give readers a quick estimate without sending their measurements anywhere. Copy the HTML into a custom HTML block. The full calculators remain available on Build Prep Kit.</p></header>
+  <article class="method"><div class="reading">
+   <h2>How to embed a calculator</h2><p>Choose a widget, copy either HTML version and paste it into your site's HTML editor. The optional credit link is not required. No account, external resource, storage, analytics or advertising is included. Each compact widget covers the scope described here; the full tools offer more settings.</p>
+   <p>Some publishing platforms strip iframe or script content, and strict content-security policies may block inline scripts. In that case, link to the full calculator instead. Do not remove the iframe sandbox. Adjust height if your layout needs it.</p>
+   <h2>Working example</h2><iframe title="Rectangle area demonstration" sandbox="allow-scripts" referrerpolicy="no-referrer" srcdoc={widgetDocument('square-footage')} width="100%" height="580" style="border:1px solid #b6bec6;max-width:100%;" />
+   {Object.entries(widgets).map(([id,w])=><section class="widget-option"><h2>{w.name}</h2><p>{w.description}</p><p><a href={'/calculators/'+id+'/'}>Open full calculator</a></p>
+    <details><summary>Copy HTML with optional credit</summary><label for={'with-'+id}>Embed code</label><textarea id={'with-'+id} readonly rows="6" class="widget-code">{widgetSnippet(id)}</textarea></details>
+    <details><summary>Copy HTML without a credit link</summary><label for={'without-'+id}>Embed code without credit</label><textarea id={'without-'+id} readonly rows="6" class="widget-code">{widgetSnippet(id,false)}</textarea></details>
+   </section>)}
+   <h2>Privacy and use</h2><p>The snippet performs its arithmetic locally in an isolated frame. It makes no requests to Build Prep Kit. The optional visible credit link only opens our site if clicked. Website owners choose whether to include it. Check the full tool's assumptions before using results for purchasing.</p>
+  </div></article>
+ </div>
+</SiteLayout>
+<style>.widget-code{display:block;max-width:100%;width:100%;font:13px monospace;white-space:pre;overflow:auto;margin:.5rem 0 1rem;padding:.7rem}.widget-option{border-top:1px solid var(--rule);padding:1rem 0}.widget-option summary{cursor:pointer}</style>
