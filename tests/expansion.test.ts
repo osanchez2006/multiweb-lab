@@ -3,6 +3,7 @@ import test from 'node:test';
 import { expansion, expansionSlugs } from '../src/lib/expansion.ts';
 import { defaultValues, slugs, tools, fieldActive } from '../src/lib/tools.ts';
 import { estimate } from '../src/lib/estimate.ts';
+import { materialModels } from '../src/lib/material-models.ts';
 import { fromDisplay, toDisplay } from '../src/lib/units.ts';
 import { shoppingCsv } from '../src/lib/csv.ts';
 
@@ -148,7 +149,7 @@ test('all active required fields reject missing, nonfinite and out-of-range valu
    if(!field.optional)assert.throws(()=>estimate(slug,{...v,[field.id]:undefined},'EUR'),slug+': '+field.id);
    if(field.integer)assert.throws(()=>estimate(slug,{...v,[field.id]:field.min+.5},'EUR'));
   }
-  const zeros=Object.fromEntries(fields.filter(f=>f.price&&f.id!=='capPrice'&&fieldActive(f,v)).map(f=>[f.id,0]));
+  const zeros=Object.fromEntries(materialModels[slug](v).purchases.map(p=>[p.priceField,0]));
   const a=estimate(slug,{...v,...zeros},'EUR');
   assert.equal(a.cost,0,slug);
  }
