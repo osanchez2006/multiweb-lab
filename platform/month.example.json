@@ -1,0 +1,22 @@
+{
+  "month": "2026-12",
+  "currency": "EUR",
+  "rows": [
+    {
+      "product": "build-toolkit",
+      "kind": "observed",
+      "pageViews": null,
+      "users": null,
+      "organicImpressions": null,
+      "organicClicks": null,
+      "toolUses": null,
+      "returningUsers": null,
+      "adPageViews": null,
+      "adsRevenueCents": null,
+      "complementRevenueCents": null,
+      "costCents": null,
+      "maintenanceMinutes": null,
+      "references": []
+    }
+  ]
+}

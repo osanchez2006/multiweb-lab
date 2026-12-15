@@ -1,0 +1,9 @@
+---
+import Page from '../components/Page.astro';
+import { product } from '../config';
+---
+<Page title={product.name} description={product.description}>
+  <h1>{product.name}</h1>
+  <p>{product.description}</p>
+  <a class="call" href="/tools/">Browse tools</a>
+</Page>

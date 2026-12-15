@@ -1,0 +1,69 @@
+name: V76 Build historical preview equivalence check
+on:
+  push:
+    branches: [develop/multiweb-platform]
+    paths: ['.github/workflows/v76-build-public-equivalence.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the exact candidate and compare public Build files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import hashlib,io,json,subprocess,urllib.request,urllib.error,zipfile
+          from pathlib import Path
+          m=json.loads(Path('platform/v76-pilot-launch.json').read_text())
+          p=next(x for x in m['pilotProducts'] if x['slug']=='build')
+          registry=json.loads(Path('platform/registry.json').read_text())
+          b=next(x for x in registry['products'] if x['slug']=='build-toolkit')['delivery']
+          origin=b['preview'].rstrip('/')
+          assert origin=='https://faca01a9-multiweb-lab.oscarsnzz2006-0ed.workers.dev'
+          raw=subprocess.check_output(['gh','api','repos/'+__import__('os').environ['GITHUB_REPOSITORY']+'/actions/artifacts/'+str(p['artifact'])+'/zip'])
+          assert hashlib.sha256(raw).hexdigest()==p['outerSha256']
+          with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            assert z.read('SOURCE-COMMIT.txt').decode().strip()==p['sha']
+            inner=z.read('build-preview.zip')
+            assert hashlib.sha256(inner).hexdigest()==p['innerSha256']
+            manifest={n[2:]:h for h,n in (line.split('  ',1) for line in z.read('SHA256SUMS.txt').decode().splitlines())}
+            with zipfile.ZipFile(io.BytesIO(inner)) as q:
+              files=[i.filename for i in q.infolist() if not i.is_dir()]
+              assert set(files)==set(manifest) and len(files)==p['files']
+              for n in files:assert hashlib.sha256(q.read(n)).hexdigest()==manifest[n]
+          def fetch(path):
+            req=urllib.request.Request(origin+path,headers={'Accept-Encoding':'identity','User-Agent':'Multiweb-Launch-Readiness/1.0'})
+            try: res=urllib.request.urlopen(req,timeout=20)
+            except urllib.error.HTTPError as e: res=e
+            with res:
+              assert res.geturl().startswith(origin+'/'),res.geturl()
+              return res.status,res.headers,res.read()
+          compared=[];routes=[]
+          for n,digest in manifest.items():
+            if n in ('_headers','404.html'):continue
+            path='/'+n[:-10] if n.endswith('index.html') else '/'+n
+            status,headers,data=fetch(path)
+            row={'file':n,'path':path,'status':status,'equal':hashlib.sha256(data).hexdigest()==digest}
+            compared.append(row)
+            if n.endswith('index.html'):
+              routes.append({'path':path,'http200':status==200,'noindex_header':'noindex' in headers.get('X-Robots-Tag','').lower(),'noindex_meta':b'noindex' in data.lower()})
+          missing,h,body=fetch('/__multiweb_v76_not_found__/')
+          ads,_,_=fetch('/ads.txt')
+          result={'historicalUrl':origin+'/','historicalCommit':b['previewCommit'],'candidateCommit':p['sha'],'matched':sum(x['status']==200 and x['equal'] for x in compared),'compared':len(compared),'routes':routes,'files':compared,'missingStatus':missing,'missingBodyMatches':hashlib.sha256(body).hexdigest()==manifest['404.html'],'adsStatus':ads}
+          result['equivalent']=result['matched']==len(compared) and all(x['http200'] and x['noindex_header'] and x['noindex_meta'] for x in routes) and missing==404 and result['missingBodyMatches'] and ads==404
+          Path('v76-build-public-report.json').write_text(json.dumps(result,indent=2)+'\n')
+          print(json.dumps(result,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v76-build-public-report
+          path: v76-build-public-report.json
+          retention-days: 7
+          if-no-files-found: error

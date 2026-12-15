@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {buildReport} from '../factory/seo-cohorts.mjs';
+const j=p=>JSON.parse(readFileSync(new URL(p,import.meta.url),'utf8'));
+const b=j('../factory/build-backlog.json'),m=j('../releases/build-prep-kit-v104.json');
+const meta={source:'google',market:'usa',dimension:'page',from:'2026-12-16',to:'2026-12-22'};
+const prev={...meta,from:'2026-12-09',to:'2026-12-15'};
+const csv='Page,Clicks,Impressions\n/calculators/pavers/,2,20\n/calculators/pool-volume/,0,100\n/widgets/,0,0\n/projects/,1,3';
+test('exact release cohorts, weighted CTR and unreported pages',()=>{const r=buildReport(b,m,csv,meta);assert.equal(r.current.cohorts.existingV102.canonicalPages,67);assert.equal(r.current.cohorts.newV104.canonicalPages,51);assert.equal(r.current.cohorts.newV104.unreportedPages,49);assert.equal(r.current.exportedTotals.clicks,2);assert.equal(r.current.exportedTotals.ctrPercent,100*2/120);assert.equal(r.current.ignored,1);assert.equal(r.ranked[0].review,'REVIEW_QUERY_INTENT_AND_SNIPPET');assert.equal(r.ranked.find(x=>x.path==='/widgets/').ctrPercent,null);});
+test('comparison distinguishes explicit zero from missing rows',()=>{const r=buildReport(b,m,csv,meta,'Page,Clicks,Impressions\n/calculators/pavers/,0,0',prev);const p=r.ranked.find(x=>x.path==='/calculators/pavers/');assert.equal(p.clickDelta,2);assert.equal(p.impressionDelta,20);assert.equal(r.ranked[0].previous,null);});
+test('reject overlap, unequal periods, mixed markets, source or missing metadata',()=>{for(const bad of [{...prev,to:meta.from},{...prev,from:'2026-12-08'},{...prev,market:'all'},{...prev,source:'bing'}])assert.throws(()=>buildReport(b,m,csv,meta,csv,bad));assert.throws(()=>buildReport(b,m,csv,meta,csv));});
+test('reject corrupt cohort or mismatched manifest, duplicate pages and invalid counts',()=>{assert.throws(()=>buildReport(b,{...m,new:[...m.new,m.existing[0]]},csv,meta));assert.throws(()=>buildReport(b,{...m,canonical:m.canonical.slice(1)},csv,meta));assert.throws(()=>buildReport(b,m,csv+'\n/widgets/,1,2',meta));assert.throws(()=>buildReport(b,m,'Page,Clicks,Impressions\n/widgets/,5,1',meta));});

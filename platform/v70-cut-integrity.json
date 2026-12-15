@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-09",
+  "status": "candidate-not-deployed",
+  "records": [
+    {
+      "slug": "cut",
+      "sha": "d468c17e5a09f78fccbb5ac6418f207f9a5a070b",
+      "artifact": 16320547332,
+      "outerSha256": "1d86ce8485621d80bc083f2035287422081f44d29c539d18d67abdf478ff36c3",
+      "innerSha256": "a91e758dfaca306da0f6dc72881e72b21ca37d62c092ec5bbc7f4bd168ef31af",
+      "files": 12,
+      "html": 6,
+      "localReferences": 46,
+      "route": "/tools/linear-cut-planner/",
+      "run": 48376653331,
+      "unit": 20,
+      "browser": 20
+    }
+  ],
+  "previousRecord": {
+    "slug": "cut",
+    "sha": "6462a3a49d7b73e84c703291bc8ffba85e8ebc80",
+    "artifact": 16322595160,
+    "outerSha256": "731c042ae66cf4f16bbda1b9d2531fe30d4203eb7a7316cc83370778747d9224",
+    "innerSha256": "67f0195016b731c62cfae30e248069c0ab3a628b44dadb229178abb7ff6e13df",
+    "files": 12,
+    "html": 6,
+    "localReferences": 46,
+    "route": "/tools/linear-cut-planner/",
+    "run": 48375590407,
+    "unit": 20,
+    "browser": 18
+  }
+}

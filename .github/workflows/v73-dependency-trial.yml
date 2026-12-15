@@ -1,0 +1,57 @@
+name: V73 isolated css-what compatibility trial
+on:
+  push:
+    branches: [develop/multiweb-platform]
+    paths: ['.github/workflows/v73-dependency-trial.yml']
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      MULTIWEB_STAGE: preview
+      ASTRO_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: df07629c2a7a292cda153f8da123f82a4d751fa6
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Generate narrow override and lock using npm
+        run: |
+          cp package-lock.json /tmp/v73-original-lock.json
+          npm pkg set overrides.css-what=8.1.0
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const a=JSON.parse(fs.readFileSync('/tmp/v73-original-lock.json','utf8')),b=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          const entries={};
+          for(const k of new Set([...Object.keys(a.packages),...Object.keys(b.packages)])){if(JSON.stringify(a.packages[k])!==JSON.stringify(b.packages[k]))entries[k]=b.packages[k]??null;}
+          console.log('LOCK_PATCH '+JSON.stringify(entries));
+          console.log('LOCK_SHA256 '+(await import('node:crypto')).createHash('sha256').update(fs.readFileSync('package-lock.json')).digest('hex'));
+          JS
+      - run: npm ci
+      - run: npm audit
+      - name: Verify SVG optimizer compatibility
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {optimize} from 'svgo';
+          const r=optimize('<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><style>.label{fill:#123456}</style><rect class="label" width="80" height="40"/></svg>');
+          assert.match(r.data,/<svg/);
+          assert.match(r.data,/#123456/);
+          console.log('SVGO smoke test passed');
+          JS
+      - run: npm run verify
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v73-dependency-trial
+          path: |
+            package.json
+            package-lock.json
+          retention-days: 7
+          if-no-files-found: error

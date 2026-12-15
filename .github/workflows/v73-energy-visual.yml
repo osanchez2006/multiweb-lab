@@ -1,0 +1,76 @@
+name: V73 exact Energy design visual gate
+on:
+  push:
+    branches: [develop/multiweb-platform]
+    paths:
+      - '.github/workflows/v73-energy-visual.yml'
+      - 'platform/v73-energy-integrity.json'
+      - 'platform/v73-energy-visual.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  archive-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 0b44928b27f751b65ed5ea5ad18cbae1cfdaedcb
+          path: .candidate-runner
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Download exact artifacts and verify archive integrity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p .candidate-runner/archives
+          python3 - <<'PY'
+          import hashlib,io,json,re,stat,subprocess,zipfile
+          from pathlib import Path,PurePosixPath
+          root=Path('.candidate-runner/archives')
+          records=json.loads(Path('platform/v73-energy-integrity.json').read_text())['records']
+          for r in records:
+            slug=r['slug']
+            raw=subprocess.check_output(['gh','api','repos/'+__import__('os').environ['GITHUB_REPOSITORY']+'/actions/artifacts/'+str(r['artifact'])+'/zip'])
+            assert hashlib.sha256(raw).hexdigest()==r['outerSha256'],slug+' outer digest'
+            with zipfile.ZipFile(io.BytesIO(raw)) as z:
+              assert z.read('SOURCE-COMMIT.txt').decode().strip()==r['sha']
+              inner=z.read(slug+'-preview.zip')
+              assert hashlib.sha256(inner).hexdigest()==r['innerSha256']
+              manifest={n[2:]:h for h,n in (l.split('  ',1) for l in z.read('SHA256SUMS.txt').decode().splitlines())}
+              with zipfile.ZipFile(io.BytesIO(inner)) as q:
+                files=[i for i in q.infolist() if not i.is_dir()]
+                assert len(files)==r['files'] and set(i.filename for i in files)==set(manifest)
+                assert len({i.filename.casefold() for i in files})==len(files)
+                dest=root/slug
+                for i in files:
+                  n=i.filename
+                  assert not n.startswith('/') and ':' not in n and '\\' not in n and '..' not in PurePosixPath(n).parts and not stat.S_ISLNK(i.external_attr>>16)
+                  data=q.read(i)
+                  assert hashlib.sha256(data).hexdigest()==manifest[n]
+                  p=dest/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
+            print(slug,'archive SHA and all files OK')
+          PY
+      - name: Install existing pinned Playwright
+        working-directory: .candidate-runner
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Capture exact Energy design screens
+        run: |
+          cp platform/v73-energy-visual.mjs .candidate-runner/
+          node .candidate-runner/v73-energy-visual.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v73-energy-visual-review
+          path: .candidate-runner/visual-review/
+          retention-days: 7
+          if-no-files-found: warn

@@ -1,0 +1,19 @@
+{
+  "runId": 48651769483,
+  "jobId": 149535229641,
+  "attempt": 2,
+  "sourceSha": "365d08746d86ae432f109f6533b0d495d7969ec8",
+  "resourcesCompared": 32,
+  "exactSha256Matches": 31,
+  "crossPlatformLineEndingMatches": 32,
+  "nonExactPaths": [
+    {
+      "path": "/favicon.svg",
+      "normalizedMatch": true
+    }
+  ],
+  "unexpectedContentDifferences": 0,
+  "cloudflareMx": true,
+  "cloudflareSpf": true,
+  "errors": []
+}

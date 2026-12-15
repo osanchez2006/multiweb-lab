@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-08",
+  "status": "candidate-not-deployed",
+  "records": [
+    {
+      "slug": "work",
+      "sha": "5c57b54e42ee732b1d20a283a854f8edaec7fdf1",
+      "artifact": 16201954278,
+      "outerSha256": "62fe411417999388a5e5f8928319add80ed511fbbccd0a1f26419187b1d75985",
+      "innerSha256": "e35f6b42c18fbb219f57d7608110ac34a2822889cfc569d31ac76a7225fa7e50",
+      "files": 19,
+      "html": 11,
+      "localReferences": 146,
+      "unit": 41,
+      "browser": 18,
+      "route": "/planner/"
+    },
+    {
+      "slug": "data",
+      "sha": "d857b006b1910218e610e72fde8993bb63437b67",
+      "artifact": 16202291668,
+      "outerSha256": "7593d574ccb47a11d3107ceb1ae8c300b1511d8a4ce0d073e5e00ec9d53dc924",
+      "innerSha256": "413f2427a2d571f654435ef207d135e424686e8b047959a1efa1b7a62e19311b",
+      "files": 12,
+      "html": 6,
+      "localReferences": 42,
+      "unit": 31,
+      "browser": 36,
+      "route": "/tools/csv-compare/"
+    },
+    {
+      "slug": "cut",
+      "sha": "33ebaf6c7cf70f493d76fd0d29c075c899a5081b",
+      "artifact": 16200983326,
+      "outerSha256": "47e4fe678ed64f6febc81c2d37799ab5a99cc7c2458d30ace01a1bd517d8d0ca",
+      "innerSha256": "58f0ffabb7ccdceb3ea94ee3cb0964e592a31ee44782c07b71aa272ac2a97390",
+      "files": 11,
+      "html": 6,
+      "localReferences": 39,
+      "unit": 20,
+      "browser": 16,
+      "route": "/tools/linear-cut-planner/"
+    }
+  ]
+}

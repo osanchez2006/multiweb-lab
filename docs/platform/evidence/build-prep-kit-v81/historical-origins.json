@@ -1,0 +1,147 @@
+{
+  "total": 20,
+  "verified": 20,
+  "unverified": [],
+  "rows": [
+    {
+      "origin": "https://8dc5e362-multiweb-lab.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex",
+      "meta": "<meta name=\"robots\" content=\"noindex\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://ef392095-multiweb-lab.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex",
+      "meta": "<meta name=\"robots\" content=\"noindex\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://faca01a9-multiweb-lab.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex",
+      "meta": "<meta name=\"robots\" content=\"noindex\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://multiweb-auto-toolkit-preview-403824c.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "meta": "<meta name=\"robots\" content=\"noindex, nofollow\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://multiweb-auto-toolkit-preview-d877ad2.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "meta": "<meta name=\"robots\" content=\"noindex, nofollow\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://multiweb-cargo-toolkit-preview-2de8854.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "meta": "<meta name=\"robots\" content=\"noindex, nofollow\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://multiweb-cut-toolkit-preview-0c64914.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "meta": "<meta name=\"robots\" content=\"noindex, nofollow\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://multiweb-cut-toolkit-preview-9b41069.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "meta": "<meta name=\"robots\" content=\"noindex, nofollow\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://multiweb-data-toolkit-preview-cccab11.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "meta": "<meta name=\"robots\" content=\"noindex, nofollow\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://multiweb-data-toolkit-preview-e94f8af.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "meta": "<meta name=\"robots\" content=\"noindex, nofollow\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://multiweb-energy-toolkit-preview-2831b5e.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "meta": "<meta name=\"robots\" content=\"noindex, nofollow\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://multiweb-energy-toolkit-preview-2cd1052.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "meta": "<meta name=\"robots\" content=\"noindex, nofollow\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://multiweb-image-toolkit-preview-ad40e9e.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "meta": "<meta name=\"robots\" content=\"noindex, nofollow\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://multiweb-image-toolkit-preview-e85403f.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "meta": "<meta name=\"robots\" content=\"noindex, nofollow\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://multiweb-label-print-kit-preview-01aa104.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "meta": "<meta name=\"robots\" content=\"noindex, nofollow\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://multiweb-label-print-kit-preview-bdaf34b.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "meta": "<meta name=\"robots\" content=\"noindex, nofollow\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://multiweb-pdf-toolkit-preview-5765c3f.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "meta": "<meta name=\"robots\" content=\"noindex, nofollow\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://multiweb-pdf-toolkit-preview-d47c053.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "meta": "<meta name=\"robots\" content=\"noindex, nofollow\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://multiweb-work-toolkit-preview-e2d8dea.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "meta": "<meta name=\"robots\" content=\"noindex, nofollow\">",
+      "noindex": true
+    },
+    {
+      "origin": "https://multiweb-work-toolkit-preview-ebd9771.oscarsnzz2006-0ed.workers.dev",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "meta": "<meta name=\"robots\" content=\"noindex, nofollow\">",
+      "noindex": true
+    }
+  ]
+}

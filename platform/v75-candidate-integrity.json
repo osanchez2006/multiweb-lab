@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-10",
+  "status": "candidates-not-deployed",
+  "records": [
+    {
+      "slug": "pdf",
+      "sha": "664bf74606338f915fa921415fbeb17d57676d74",
+      "artifact": 16408872802,
+      "outerSha256": "da770a4b730714a2b4dd5372fe92db2418dea6007599015af345c5a0bf8e5a05",
+      "innerSha256": "71f5db6f46d60258aa59b29a478d5536deb2bcfcd33414ba4b6b1dd39d5b202f",
+      "files": 12,
+      "html": 6,
+      "localReferences": 46,
+      "run": 48553201318,
+      "unit": 10,
+      "browser": 20
+    },
+    {
+      "slug": "image",
+      "sha": "c998a7659c123b4ec1fd352bbe8aba63aa29ed83",
+      "artifact": 16408408845,
+      "outerSha256": "09f5cfa2c0c59d58358bda8849a258e246d6988889cff67eff740da406354cdd",
+      "innerSha256": "8435dd9dfdbb051eb451ff810b04d1784eb9b8d7f911511413b4deffda2f45a3",
+      "files": 12,
+      "html": 6,
+      "localReferences": 46,
+      "run": 48553464698,
+      "unit": 9,
+      "browser": 20
+    }
+  ]
+}

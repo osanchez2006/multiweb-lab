@@ -1,0 +1,85 @@
+name: Package Work V68 candidate
+on:
+  push:
+    branches: [develop/multiweb-platform]
+    paths:
+      - '.github/workflows/v68-work-package.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - slug: work
+            sha: 5c57b54e42ee732b1d20a283a854f8edaec7fdf1
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+      WORK_TOOLKIT_INDEXABLE: 'false'
+      CARGO_INDEXABLE: 'false'
+      WORKERS_CI_BRANCH: develop/${{ matrix.slug }}-toolkit
+      PRODUCT: ${{ matrix.slug }}
+      EXPECTED_SHA: ${{ matrix.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: npm audit
+      - name: Validate static output and prepare isolated config
+        run: |
+          grep -q 'X-Robots-Tag: noindex, nofollow' dist/_headers
+          test -f dist/404.html
+          test ! -f dist/ads.txt
+          # Legacy products intentionally produce an empty sitemap in preview.
+          if test -f dist/sitemap.xml; then
+            node --input-type=module -e 'import fs from "node:fs"; import assert from "node:assert/strict"; assert.match(fs.readFileSync("dist/sitemap.xml","utf8"), /^<\?xml version="1\.0" encoding="UTF-8"\?><urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"><\/urlset>\s*$/);'
+          fi
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import assert from 'node:assert/strict';
+          const files=fs.readdirSync('dist',{recursive:true}).filter(x=>x.endsWith('.html'));
+          assert(files.length>1);
+          for(const file of files){
+            const html=fs.readFileSync(path.join('dist',file),'utf8');
+            assert(/<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html)||/<meta\b[^>]*content=["'][^"']*noindex[^"']*["'][^>]*name=["']robots/i.test(html),file+' missing noindex');
+            assert(!/rel=["']canonical["']|adsbygoogle|googlesyndication\.com/i.test(html),file+' has commercial markup');
+          }
+          const sha=process.env.EXPECTED_SHA,slug=process.env.PRODUCT;
+          assert(/^[a-f0-9]{40}$/.test(sha));
+          assert(['work','cargo'].includes(slug));
+          const config={name:'multiweb-'+slug+'-toolkit-preview-'+sha.slice(0,7),compatibility_date:'2026-12-01',workers_dev:true,preview_urls:true,assets:{directory:'./dist',html_handling:'force-trailing-slash',not_found_handling:'404-page'}};
+          fs.writeFileSync('wrangler.preview.json',JSON.stringify(config,null,2)+'\n');
+          console.log('Audited '+files.length+' HTML pages');
+          JS
+      - run: npx --no-install wrangler deploy --config wrangler.preview.json --dry-run
+      - name: Archive verified build (no deployment)
+        run: |
+          mkdir -p package
+          git rev-parse HEAD > package/SOURCE-COMMIT.txt
+          cp wrangler.preview.json package/
+          (cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum) > package/SHA256SUMS.txt
+          (cd dist && sha256sum -c ../package/SHA256SUMS.txt)
+          (cd dist && zip -q -r "../package/$PRODUCT-preview.zip" .)
+          printf '%s\n' 'Extract inner ZIP into dist beside wrangler.preview.json.' 'Verify source SHA and checksums, then authorized dry-run. No live deployment performed.' > package/DEPLOY.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.slug }}-preview-${{ matrix.sha }}
+          path: package/
+          retention-days: 7
+          if-no-files-found: error

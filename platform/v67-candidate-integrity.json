@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-08",
+  "status": "candidate-not-deployed",
+  "supersedes": "V66 candidates for work, data and cut only",
+  "records": [
+    {
+      "slug": "work",
+      "sha": "72fd09de17ba3e487922565702ff8d2cacc38b6b",
+      "run": 48131526081,
+      "packageRun": 48132288789,
+      "artifact": 16198224886,
+      "outerSha256": "f67abe272b675c06001037faff5cc2cdb24734985a25ab23e90902265916c945",
+      "innerSha256": "94efe4418c49fa896b951b36d74baddebc6462438e885f9afa99e074ac174509",
+      "files": 19,
+      "html": 11,
+      "localReferences": 146,
+      "unit": 40,
+      "browser": 16,
+      "expires": "2026-12-15T18:37:15Z"
+    },
+    {
+      "slug": "data",
+      "sha": "340ff11cd038e2b78ad493bfa0e6f1fad9246a80",
+      "run": 48132068788,
+      "artifact": 16199237919,
+      "outerSha256": "3063de7e6360deb6dc6e6cb1a11072bfe2f6d355265bca68413b7eeffc789add",
+      "innerSha256": "10d35845453af8cdf222dc7240f7bb5eae3f57e1c53c52b025ba3458bc20b7d0",
+      "files": 12,
+      "html": 6,
+      "localReferences": 42,
+      "unit": 30,
+      "browser": 34,
+      "expires": "2026-12-15T18:37:59Z"
+    },
+    {
+      "slug": "cut",
+      "sha": "00ab693e9e0abdf84fa90a28c81ddddc804d6eb0",
+      "run": 48131963853,
+      "artifact": 16199397509,
+      "outerSha256": "2cf9aa9dd5b3505854815fbcfb13d2a14c009aeb0070801330d16d5edbfb8e6f",
+      "innerSha256": "27856d7699cdcbc7d90ad95b9033721e262b8b5686967faedc47a369de9d8ce7",
+      "files": 11,
+      "html": 6,
+      "localReferences": 39,
+      "unit": 19,
+      "browser": 14,
+      "expires": "2026-12-15T18:36:58Z"
+    }
+  ]
+}
