@@ -1,4 +1,5 @@
 import type { Slug } from '../lib/tools.ts';
+import { topicLinks } from './v104-topics.ts';
 import { expansionDirectory } from '../lib/expansion.ts';
 
 export const categories = {
@@ -26,6 +27,8 @@ export const directoryData: Record<Slug, { category: Category; terms: string; re
   mulch: { category: 'garden', terms: 'garden landscaping bark wood chips cubic yards bags litres liters top up bed', related: ['raised-bed-soil', 'sod', 'grass-seed'] },
   wallpaper: { category: 'decorating', terms: 'roll strips drops pattern wallcovering walls', related: ['paint', 'baseboard', 'drywall'] },
 };
+
+for (const [slug,related] of Object.entries(topicLinks)) directoryData[slug as Slug].related=related;
 
 export function searchTerms(value: string) {
   return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').match(/[a-z0-9]+/g) ?? [];
