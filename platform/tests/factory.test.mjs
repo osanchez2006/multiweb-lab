@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { validateBacklog, csvRows, parsePageCsv, plan } from '../factory/planner.mjs';
-const b=JSON.parse(readFileSync(new URL('../factory/build-backlog.json',import.meta.url),'utf8'));
+const b=JSON.parse(readFileSync(new URL('./fixtures/build-backlog-v100.json',import.meta.url),'utf8'));
 const meta={source:'google',from:'2026-12-10',to:'2026-12-12',market:'all',dimension:'page'};
 const copy=()=>structuredClone(b);
 test('factory backlog preserves 25 canonical URLs and all deployed items are excluded',()=>{
@@ -48,3 +48,5 @@ test('factory candidate cannot skip sources, validated cannot skip CI',()=>{
 test('factory CSV supports commas and escaped quotation, rejects invalid quote',()=>{
  assert.deepEqual(csvRows('a,b\r\n"x,y","a""b"'),[['a','b'],['x,y','a"b']]);assert.throws(()=>csvRows('"a"x,b'));
 });
+
+test('current V102 manifest accepts all 67 live-reported paths, not candidate V104 routes',()=>{const current=JSON.parse(readFileSync(new URL('../factory/build-backlog.json',import.meta.url),'utf8'));assert.equal(validateBacklog(current).existingPaths.length,67);assert.ok(current.existingPaths.includes('/calculators/sand/'));assert.ok(!current.existingPaths.includes('/calculators/pool-volume/'));assert.equal(plan(current).length,2);const report=parsePageCsv('Page,Clicks,Impressions\n/calculators/sand/,0,2\n/calculators/pool-volume/,0,5',current,meta);assert.equal(report.rows.length,1);assert.equal(report.ignored,1);});
