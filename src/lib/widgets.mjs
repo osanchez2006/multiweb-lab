@@ -18,7 +18,7 @@ export function widgetResult(id, system, v) {
  const a=v.length*v.width*(imperial?ft**2:1);
  const depth=v.depth*(imperial?(id==='pool-volume'?ft:.0254):id==='pool-volume'?1:.001);
  const volume=a*depth;
- const ceil=x=>{const nearest=Math.round(x);return Math.ceil(Math.abs(x-nearest)<=Math.min(1e-5,Number.EPSILON*Math.max(1,x)*8)?nearest:x)};
+ const ceil=x=>{const nearest=Math.round(x);return Math.ceil(nearest>0&&Math.abs(x-nearest)<=Math.min(1e-5,Number.EPSILON*Math.max(1,x)*8)?nearest:x)};
  let result;
  if(id==='square-footage')result=[['Square metres',a],['Square feet',a/(ft**2)]];
  if(id==='cubic-yard')result=[['Cubic metres',volume],['Cubic yards',volume/(.9144**3)],['Cubic feet',volume/cf]];
@@ -38,13 +38,13 @@ export function widgetDocument(id){
  const data=JSON.stringify({[id]:w}).replaceAll('<','\\u003c');
  const script='const widgets='+data+';const id='+JSON.stringify(id)+';const widgetResult='+widgetResult.toString()+';'+
  'const form=document.querySelector("form"),units=document.querySelector("#units"),out=document.querySelector("#result");'+
- 'function update(){try{const v=Object.fromEntries(widgets[id].fields.map(([k])=>[k,form.elements[k].valueAsNumber]));const r=widgetResult(id,units.value,v);out.textContent=r.map(([k,n])=>k+": "+n.toLocaleString("en",{maximumFractionDigits:3})).join(" · ");}catch(e){out.textContent=e.message;}}'+
+ 'function update(){try{const v=Object.fromEntries(widgets[id].fields.map(([k])=>[k,form.elements[k].valueAsNumber]));const r=widgetResult(id,units.value,v);out.textContent=r.map(([k,n])=>k+": "+n.toLocaleString("en",n<.001?{maximumSignificantDigits:3}:{maximumFractionDigits:3})).join(" · ");}catch(e){out.textContent=e.message;}}'+
  'form.addEventListener("submit",e=>{e.preventDefault();update()});units.addEventListener("change",()=>{const us=units.value==="imperial";for(const [k,,m,i,a,b] of widgets[id].fields){form.elements[k].value=us?b:a;document.getElementById(k+"-unit").textContent="("+(us?i:m)+")";}update()});update();';
  return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; form-action \'none\'; base-uri \'none\'"><title>'+escape(w.name)+'</title><style>*,*::before,*::after{box-sizing:border-box}body{font:15px/1.45 system-ui,sans-serif;background:#f2f4f6;color:#242b33;margin:0;padding:16px}h1{font-size:20px;margin:0 0 8px}p{margin:0 0 12px}form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center}label{font-weight:600;overflow-wrap:anywhere}input,select,button{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid #59636d;border-radius:4px;background:white;color:#242b33}button{grid-column:1/-1;background:#242b33;color:white;cursor:pointer}output{display:block;border:1px solid #59636d;background:white;padding:10px;margin-top:12px;overflow-wrap:anywhere}small{display:block;margin-top:8px}@media(max-width:280px){form{grid-template-columns:1fr}}</style><h1>'+escape(w.name)+'</h1><p>'+escape(w.description)+'</p><form><label for="units">Units (switch resets example)</label><select id="units"><option value="metric">Metric</option><option value="imperial">US imperial</option></select>'+inputs+'<button>Calculate</button></form><output id="result" aria-live="polite"></output><noscript>Enable JavaScript to calculate.</noscript><small>Illustrative material estimate. Verify actual measurements and supplier specifications.</small><script>'+script+'</'+'script></html>';
 }
 export function widgetSnippet(id, attribution=true){
+ if(!Object.hasOwn(widgets,id))throw Error('Unknown calculator.');
  const w=widgets[id];
- if(!w)throw Error('Unknown calculator.');
  const link=attribution?'<p><a href="https://buildprepkit.com/calculators/'+id+'/" rel="nofollow">Full '+escape(w.name.toLowerCase())+' calculator at Build Prep Kit</a></p>':'';
  return '<iframe title="'+escape(w.name)+'" sandbox="allow-scripts" referrerpolicy="no-referrer" loading="lazy" width="100%" height="580" style="border:1px solid #b6bec6;max-width:100%;" srcdoc="'+escape(widgetDocument(id))+'"></iframe>'+link;
 }
