@@ -108,13 +108,18 @@
           "date": "2026-12-14",
           "summary": "Category-first home, 50 calculators and all prior content retained, 7 new tools; 274 passing checks in exact functional CI. Offline private dashboard delivered locally (manual/CSV, no private API). 7 draft Pins + 4 draft Shorts with captions, all held until route live. No new spend or deployment.",
           "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V102-CATEGORY-FIRST-AND-GROWTH-2026-12-14.md"
+        },
+        "v104": {
+          "date": "2026-12-15",
+          "summary": "50 new calculators, 6 local sandbox embeds, 381 unique mapped queries (33 external estimates, 348 unmeasured hypotheses), 16 new answers, 65 revised related lists, 67-route live manifest; 441 exact candidate checks pass. Four outreach prospects prepared, no submission or new backlink confirmed. No new spend or deployment.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V104-BUILD-PREP-KIT-100-WIDGETS-SEO-2026-12-15.md"
         }
       },
       "next": [
-        "Verify scheduled posts when due; prepare staged V100/V102 organic distribution, verify destinations before scheduling, no duplicates.",
-        "Keep V102 reported production unchanged; no redeployment or repeated IndexNow. Record release branch mismatch; reconcile only after deployment trigger check.",
-        "Review fresh page-level Google/Bing exports Dec 17–21 when reports advance; update factory canonical manifest before importing V102 pages.",
-        "Resolve consent/privacy gates before ad activation; continue free promotion and measured improvements."
+        "Retain V102 production; when owner authorizes V104 release, verify protected preview, all 118 canonical pages, external embeds, real legal profile and rollback; no repeat of prior IndexNow.",
+        "Verify first social campaign publications when due. For V104 outreach, verify public destinations, use authorized brand sender only, free editorial proposals, no required followed links. No confirmed new backlinks.",
+        "Review Search Console/Bing after reporting dates advance; current factory manifest 67 V102 routes; update only after verified deployment.",
+        "Resolve consent/privacy gates before ad activation."
       ],
       "previousRegistrySnapshot": {
         "asOf": "2026-12-10",
@@ -149,13 +154,11 @@
       },
       "statusAsOf": "2026-12-14",
       "candidate": {
-        "branch": "develop/build-toolkit-factory-v102",
-        "sha": "61a3b5815862fa3bb0bf08aabaa0d9eda8f349f2",
-        "status": "Reported deployed 100% by Codex; independent public web retrieval unavailable. Exact development CI successful.",
-        "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49354764630",
-        "visualCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49354764630",
-        "fallbackCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49330145865",
-        "functionalCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49354128999"
+        "branch": "develop/build-toolkit-factory-v104",
+        "sha": "d7ea1ff22712555b57fc68fe1542adc8bb7ec599",
+        "status": "Exact candidate CI success: 165 unit, 276 browser; 100 calculators, six compact widgets, 118 synthetic canonical routes. Not deployed.",
+        "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49536051872",
+        "platformCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49536184584"
       },
       "previousCommercialSnapshot": {
         "delivery": {
@@ -247,6 +250,15 @@
           },
           "bingKeywordResearch": "Codex reports query limit again on Dec 14; no new verified volume."
         }
+      },
+      "previousCandidateV102": {
+        "branch": "develop/build-toolkit-factory-v102",
+        "sha": "61a3b5815862fa3bb0bf08aabaa0d9eda8f349f2",
+        "status": "Reported deployed 100% by Codex; independent public web retrieval unavailable. Exact development CI successful.",
+        "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49354764630",
+        "visualCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49354764630",
+        "fallbackCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49330145865",
+        "functionalCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49354128999"
       }
     },
     {
