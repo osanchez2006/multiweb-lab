@@ -82,10 +82,10 @@ jobs:
           from xml.etree import ElementTree as ET
           root = Path('dist')
           origin = 'https://buildprepkit.com'
-          paths = ['', 'about/', 'how-it-works/', 'limitations/', 'privacy/', 'contact/', 'legal/', 'guides/']
+          paths = ['', 'about/', 'how-it-works/', 'limitations/', 'privacy/', 'contact/', 'legal/', 'guides/', 'widgets/']
           paths += ['calculators/'+slug+'/' for slug in json.loads(Path('/tmp/build-prep-kit-tool-slugs.json').read_text())]
           paths += ['guides/'+slug+'/' for slug in ['concrete-bags','flooring-boxes','gravel-volume','paint-cans','tile-boxes','bricks-per-square-foot','pavers-12x12-patio','wallpaper-rolls-pattern-repeat','paver-base-and-sand']]
-          assert len(paths) == len(set(paths)) == 117, paths
+          assert len(paths) == len(set(paths)) == 118, paths
           for path in paths:
               html = (root/path/'index.html').read_text()
               assert f'href="{origin}/{path}"' in html, path
