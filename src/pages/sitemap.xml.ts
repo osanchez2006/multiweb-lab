@@ -5,7 +5,7 @@ import { guides } from '../content/guides';
 import { slugs } from '../lib/tools';
 
 export const GET: APIRoute = ({ site }) => {
-  const paths = ['/', '/about/', '/how-it-works/', '/privacy/', '/limitations/', '/guides/', '/guides/flooring-boxes/', ...guides.map((guide) => `/guides/${guide.slug}/`), ...slugs.map(toolPath)];
+  const paths = ['/', '/about/', '/how-it-works/', '/privacy/', '/limitations/', '/guides/', '/widgets/', '/guides/flooring-boxes/', ...guides.map((guide) => `/guides/${guide.slug}/`), ...slugs.map(toolPath)];
   if (verifiedContact(process.env)) paths.push('/contact/');
   if (legalProfile(process.env)) paths.push('/legal/');
   const entries = site ? paths.map((path) => `  <url><loc>${new URL(path, site)}</loc></url>`).join('\n') : '';
