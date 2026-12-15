@@ -142,13 +142,18 @@
           "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V107-SEO-COHORTS-AND-OUTREACH-2026-12-15.md",
           "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49608539797",
           "externalMention": "https://firstsited.com/launch/ob1q90yv/free-construction-and-renovation-calculators-build-prep-kit"
+        },
+        "v108": {
+          "date": "2026-12-15",
+          "summary": "Independent clean-browser public verification: homepage 100 calculators, 118 unique sitemap locs (100 calculator paths, widgets present, projects excluded), six widgets named, two production calculations passed. public.tools suggestion received (Tally explicit receipt); Free Tool Directory free submission attempted but no visible receipt or email. No indexing, backlink, traffic, new analytics, private cloud version identity or new ad status confirmed. No new spend or deployment.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V108-LIVE-VERIFICATION-AND-DIRECTORY-SUBMISSIONS-2026-12-15.md"
         }
       },
       "next": [
-        "Retain V104 reported production, no redeploy or repeat IndexNow; reconcile release ref only after checking deployment triggers.",
-        "Use V107 consolidated handoff for targeted editorial pitch and two relevant free tool submissions, check duplicates and destination live; authorized brand sender only. No links or acceptance claimed.",
-        "Review reports after data advances; import page CSV into V107 private cohort tool and compare equal nonoverlapping periods, Google/Bing separately. Latest actual data still V103.",
-        "Resolve consent/privacy gates before ad activation."
+        "Retain V104 production, no redeploy or repeat IndexNow; reconcile release ref only after checking deployment triggers.",
+        "Do not duplicate public.tools submission (confirmed received), or Free Tool Directory submission (attempted, no receipt). Check public listings and inbox later; editorial acceptance and backlinks unconfirmed. Brand sender only for remaining pitches; personal sending unavailable.",
+        "Review reports after data advances, Dec 17–21; import page CSV into V107 private cohort tool and compare equal nonoverlapping periods, Google/Bing separately. Latest actual data still V103.",
+        "Verify existing scheduled social calendar without duplicates; resolve consent/privacy gates before ad activation."
       ],
       "previousRegistrySnapshot": {
         "asOf": "2026-12-10",
@@ -181,11 +186,11 @@
           "Mantener noindex y AdSense desactivado hasta autorización del titular"
         ]
       },
-      "statusAsOf": "2026-12-14",
+      "statusAsOf": "2026-12-15",
       "candidate": {
         "branch": "develop/build-toolkit-factory-v104",
         "sha": "d7ea1ff22712555b57fc68fe1542adc8bb7ec599",
-        "status": "Reported deployed 100% by Codex; independent public web retrieval unavailable. Exact development CI successful.",
+        "status": "Reported deployed 100% by Codex; V108 independently verified public surface, sitemap count, widget library and two calculation spot checks. Exact Worker identity not independently verified. Exact development CI successful.",
         "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49536051872",
         "platformCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49536184584"
       },
