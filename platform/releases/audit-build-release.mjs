@@ -8,6 +8,8 @@ export function validateManifest(m){
  const all=[...m.existing,...m.new];
  if(all.some(p=>!valid(p))||new Set(all).size!==118||JSON.stringify([...all].sort())!==JSON.stringify([...m.canonical].sort()))throw Error('Manifest route mismatch');
  if(m.canonical.filter(p=>p.startsWith('/calculators/')).length!==100||!m.canonical.includes('/widgets/'))throw Error('Missing tools or widgets');
+ const d=m.indexNowProposed;
+ if(!d||!Array.isArray(d.new)||!Array.isArray(d.changedExisting)||JSON.stringify([...d.new].sort())!==JSON.stringify([...m.new].sort())||d.changedExisting.length!==17||new Set(d.changedExisting).size!==17||d.changedExisting.some(p=>!m.existing.includes(p)))throw Error('Incorrect proposed IndexNow delta');
  return m;
 }
 export function checkSitemap(xml,m){
