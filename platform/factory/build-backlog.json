@@ -2,8 +2,8 @@
   "version": 1,
   "site": "build-prep-kit",
   "origin": "https://buildprepkit.com",
-  "asOf": "2026-12-14",
-  "notes": "Historical buckets from Multiweb_Base_palabras_G32-G66.csv, not verified market/monthly volumes. Public reference supports feasibility, not traffic. Candidate backlog is not a publication order.",
+  "asOf": "2026-12-15",
+  "notes": "Historical buckets from Multiweb_Base_palabras_G32-G66.csv, not verified market/monthly volumes. Public reference supports feasibility, not traffic. Candidate backlog is not a publication order. V102 67-route manifest derived from exact V102 source and owner-relayed production report; no independent live fetch. V104 routes remain excluded until deployment confirmed.",
   "existingPaths": [
     "/",
     "/guides/",
@@ -29,7 +29,49 @@
     "/guides/bricks-per-square-foot/",
     "/guides/pavers-12x12-patio/",
     "/guides/wallpaper-rolls-pattern-repeat/",
-    "/guides/paver-base-and-sand/"
+    "/guides/paver-base-and-sand/",
+    "/calculators/mulch/",
+    "/calculators/insulation/",
+    "/calculators/asphalt/",
+    "/calculators/linear-feet/",
+    "/calculators/french-drain/",
+    "/calculators/concrete-steps/",
+    "/calculators/caulk/",
+    "/calculators/gravel-driveway/",
+    "/calculators/rebar-quantity/",
+    "/calculators/square-footage/",
+    "/calculators/cubic-yard/",
+    "/calculators/board-foot/",
+    "/calculators/sand/",
+    "/calculators/decking/",
+    "/calculators/drywall/",
+    "/calculators/grout/",
+    "/calculators/mortar/",
+    "/calculators/retaining-wall-blocks/",
+    "/calculators/shingles/",
+    "/calculators/metal-roof/",
+    "/calculators/carpet/",
+    "/calculators/fence/",
+    "/calculators/baseboard/",
+    "/calculators/exterior-paint/",
+    "/calculators/raised-bed-soil/",
+    "/calculators/sod/",
+    "/calculators/grass-seed/",
+    "/calculators/tile-adhesive/",
+    "/calculators/polymeric-sand/",
+    "/calculators/paver-base/",
+    "/calculators/concrete-block/",
+    "/calculators/concrete-footing/",
+    "/calculators/blown-in-insulation/",
+    "/calculators/spray-foam/",
+    "/calculators/chain-link-fence/",
+    "/calculators/self-leveling/",
+    "/calculators/screed/",
+    "/calculators/roof-underlayment/",
+    "/calculators/plywood-sheathing/",
+    "/calculators/deck-stain/",
+    "/calculators/joint-compound/",
+    "/calculators/drop-ceiling/"
   ],
   "baseline": {
     "source": "Codex V98 owner report",
@@ -37,7 +79,17 @@
     "to": "2026-12-12",
     "clicks": 0,
     "impressions": 0,
-    "coverage": "property total; no page-level evidence"
+    "coverage": "property total; no page-level evidence",
+    "latestReported": {
+      "source": "Codex V103 owner report",
+      "date": "2026-12-14",
+      "window": "last 24h",
+      "clicks": 0,
+      "impressions": 2,
+      "path": "/calculators/pavers/",
+      "market": "usa",
+      "note": "Not a current traffic measurement; no new query CSV."
+    }
   },
   "candidates": [
     {
@@ -52,12 +104,12 @@
       "distinct": true,
       "safety": "low",
       "complexity": 2,
-      "status": "validated",
+      "status": "deployed",
       "sources": [
         "https://yardandgarden.extension.iastate.edu/how-to/how-determine-amount-mulch-needed-garden-bed",
         "https://yardandgarden.extension.iastate.edu/how-to/using-mulch-garden"
       ],
-      "notes": "Validated pilot CI 56 unit + 80 browser, 26 synthetic release URLs; not live. Included in expansion candidate; release review only.",
+      "notes": "V102 production reported by Codex; do not rebuild or duplicate. Historical candidate provenance retained in fixture.",
       "validation": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49302473057"
     },
     {
@@ -72,9 +124,9 @@
       "distinct": true,
       "safety": "low",
       "complexity": 2,
-      "status": "research",
+      "status": "deployed",
       "sources": [],
-      "notes": "Must separate bedding from jointing sand; supplier bag volume/density, no compaction assumptions; verify demand by market."
+      "notes": "V102 production reported by Codex; do not rebuild or duplicate. Historical candidate provenance retained in fixture."
     },
     {
       "id": "insulation",
@@ -88,12 +140,12 @@
       "distinct": true,
       "safety": "medium",
       "complexity": 2,
-      "status": "validated",
+      "status": "deployed",
       "sources": [
         "https://www.rockwool.com/north-america/applications/products/comfortbatt/",
         "https://www.knaufnorthamerica.com/en-us/products/rolls-insulation/performance-plus-ecoroll/install"
       ],
-      "notes": "Expansion CI success 58 unit + 82 Chromium, 27 synthetic canonical pages, dry run. Not deployed; release review only.",
+      "notes": "V102 production reported by Codex; do not rebuild or duplicate. Historical candidate provenance retained in fixture.",
       "validation": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49303554964"
     },
     {
@@ -108,9 +160,9 @@
       "distinct": true,
       "safety": "medium",
       "complexity": 3,
-      "status": "research",
+      "status": "deployed",
       "sources": [],
-      "notes": "US drywall and UK plasterboard one page; specify sheet dimensions, openings, cutting limits and layers."
+      "notes": "V102 production reported by Codex; do not rebuild or duplicate. Historical candidate provenance retained in fixture."
     },
     {
       "id": "decking",
@@ -124,9 +176,9 @@
       "distinct": true,
       "safety": "medium",
       "complexity": 4,
-      "status": "research",
+      "status": "deployed",
       "sources": [],
-      "notes": "Boards and gaps only, no spans, fastener or structural advice without authoritative specs."
+      "notes": "V102 production reported by Codex; do not rebuild or duplicate. Historical candidate provenance retained in fixture."
     },
     {
       "id": "grout",
@@ -140,9 +192,9 @@
       "distinct": true,
       "safety": "medium",
       "complexity": 3,
-      "status": "research",
+      "status": "deployed",
       "sources": [],
-      "notes": "Manufacturer-specific yield/density and joint dimensions; do not generalize proprietary formulas."
+      "notes": "V102 production reported by Codex; do not rebuild or duplicate. Historical candidate provenance retained in fixture."
     },
     {
       "id": "mortar",
@@ -156,9 +208,9 @@
       "distinct": true,
       "safety": "medium",
       "complexity": 4,
-      "status": "research",
+      "status": "deployed",
       "sources": [],
-      "notes": "Specify joint pattern, brick geometry and yield; no mix-strength advice."
+      "notes": "V102 production reported by Codex; do not rebuild or duplicate. Historical candidate provenance retained in fixture."
     },
     {
       "id": "ceiling-paint",
@@ -190,11 +242,11 @@
       "distinct": true,
       "safety": "low",
       "complexity": 2,
-      "status": "research",
+      "status": "deployed",
       "sources": [
         "https://yardandgarden.extension.iastate.edu/faq/how-do-i-determine-amount-soil-needed-fill-container-or-raised-bed"
       ],
-      "notes": "Distinct shapes and bag sizes; no universal plant depth or composition."
+      "notes": "V102 production reported by Codex; do not rebuild or duplicate. Historical candidate provenance retained in fixture."
     },
     {
       "id": "fence",
@@ -208,9 +260,9 @@
       "distinct": true,
       "safety": "medium",
       "complexity": 4,
-      "status": "research",
+      "status": "deployed",
       "sources": [],
-      "notes": "Bank cost variants do not establish demand for quantity tool. No load or post-depth guidance."
+      "notes": "V102 production reported by Codex; do not rebuild or duplicate. Historical candidate provenance retained in fixture."
     },
     {
       "id": "flooring-cost",
