@@ -8,8 +8,8 @@ import { shoppingCsv } from '../src/lib/csv.ts';
 
 const close=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-8, a+' != '+b);
 const pack=(s:typeof expansionSlugs[number],v:Record<string,number|undefined>={})=>estimate(s,{...defaultValues(s),...v},'USD').purchases.map(p=>p.packs);
-test('V101 has 50 distinct calculators, 40 additional models, unique input ids and defined defaults',()=>{
- assert.equal(slugs.length,50);assert.equal(expansionSlugs.length,40);assert.equal(new Set(slugs).size,50);
+test('V104 has 100 distinct calculators, 90 additional models, unique input ids and defined defaults',()=>{
+ assert.equal(slugs.length,100);assert.equal(expansionSlugs.length,90);assert.equal(new Set(slugs).size,100);
  for(const slug of slugs){
    const fields=tools[slug].fields.flat() as import('../src/lib/tools.ts').Field[];
    assert.equal(new Set(fields.map(f=>f.id)).size,fields.length,slug);
@@ -107,4 +107,49 @@ test('additional V102 tools: independent geometry and purchase boundaries',()=>{
  assert.throws(()=>pack('rebar-quantity',{stock:1}));
  assert.deepEqual(pack('rebar-quantity',{count:30,stock:20,length:5}),[8]);
  const layers=pack('gravel-driveway',{waste:0,depth:.125,topDepth:.05}); close(layers[0],2400);close(layers[1],900);
+});
+
+test('V104 independent geometry and material purchase cases',()=>{
+ assert.deepEqual(pack('siding',{area:60,deduction:10,waste:0}),[9]);
+ assert.throws(()=>pack('siding',{deduction:60}));
+ assert.throws(()=>pack('house-wrap',{overlap:1.5}));
+ assert.throws(()=>pack('house-wrap',{stock:5}));
+ assert.deepEqual(pack('board-and-batten',{width:3,face:.05,gap:.5}),[7]);
+ assert.throws(()=>pack('board-and-batten',{width:.05}));
+ assert.deepEqual(pack('soffit',{count:1}),[5]);
+ assert.throws(()=>pack('soffit',{stock:.1}));
+ assert.deepEqual(pack('downspout',{offset:0}),[6]);
+ assert.throws(()=>pack('drip-edge',{stock:.1,overlap:.1}));
+ assert.deepEqual(pack('tile-spacers',{rows:2,columns:2,waste:0,pack:1}),[1]);
+ assert.deepEqual(pack('shelf-boards',{kerf:0}),[4]);
+ assert.throws(()=>pack('shelf-boards',{stock:.1}));
+ assert.deepEqual(pack('primer-and-paint',{count:2}),[2,3]);
+ assert.throws(()=>pack('concrete-wall',{deduction:12}));
+ assert.throws(()=>pack('fill-dirt',{start:0,end:0}));
+ close(pack('fill-dirt',{start:0,end:.3})[0],1.8);
+ assert.deepEqual(pack('compost-mix',{fraction:50}),[6,6]);
+ assert.deepEqual(pack('garden-edging',{mode:1,diameter:2,opening:0,stock:1}),[7]);
+ close(pack('pool-volume',{mode:1,diameter:2,depth:1})[0],Math.PI);
+ assert.throws(()=>pack('tank-fill',{depth:2}));
+ assert.throws(()=>pack('pond-liner',{stock:2}));
+ assert.throws(()=>pack('plant-spacing',{margin:2}));
+ assert.deepEqual(pack('plant-spacing',{length:1,width:1,margin:.5}),[1]);
+ assert.throws(()=>pack('greenhouse-film',{face:5}));
+ assert.throws(()=>pack('window-film',{face:.5}));
+ assert.deepEqual(pack('window-film',{count:3}),[1]);
+});
+test('all active required fields reject missing, nonfinite and out-of-range values; optional price zero is valid',()=>{
+ for(const slug of slugs){
+  const v=defaultValues(slug);
+  const fields=tools[slug].fields.flat() as import('../src/lib/tools.ts').Field[];
+  for(const field of fields){
+   if(!fieldActive(field,v))continue;
+   for(const invalid of [NaN,Infinity,-Infinity,field.min-1,field.max+1])assert.throws(()=>estimate(slug,{...v,[field.id]:invalid},'EUR'),slug+': '+field.id);
+   if(!field.optional)assert.throws(()=>estimate(slug,{...v,[field.id]:undefined},'EUR'),slug+': '+field.id);
+   if(field.integer)assert.throws(()=>estimate(slug,{...v,[field.id]:field.min+.5},'EUR'));
+  }
+  const zeros=Object.fromEntries(fields.filter(f=>f.price&&f.id!=='capPrice'&&fieldActive(f,v)).map(f=>[f.id,0]));
+  const a=estimate(slug,{...v,...zeros},'EUR');
+  assert.equal(a.cost,0,slug);
+ }
 });
