@@ -7,6 +7,7 @@ import { catalog, toolPath } from '../../content/catalog';
 import { seo } from '../../content/seo';
 import { isExpansion, expansionSources } from '../../lib/expansion';
 import { widgets } from '../../lib/widgets.mjs';
+import { searchAnswers } from '../../content/v104-topics';
 import { guides } from '../../content/guides';
 import { categories, directoryData } from '../../content/directory';
 import SiteLayout from '../../layouts/SiteLayout.astro';
@@ -61,7 +62,7 @@ const breadcrumbs = Astro.site ? {
         {isExpansion(slug) && <p>Product and measurement reference: <a href={expansionSources[slug].url}>{expansionSources[slug].label}</a>. Use the exact product specifications for your job; the worked examples use illustrative inputs.</p>}
         {relatedGuides.map((guide) => <p><a href={`/guides/${guide.slug}/`}>{guide.title}</a></p>)}
         <h2>Common questions</h2>
-        {copy.questions.map(([question, answer]) => (
+        {[...copy.questions, ...(searchAnswers[slug] ?? [])].map(([question, answer]) => (
           <details>
             <summary>{question}</summary>
             <p>{answer}</p>
