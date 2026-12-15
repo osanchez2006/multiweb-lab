@@ -7,18 +7,19 @@
       "targetVersion": "V4",
       "branch": "develop/build-toolkit",
       "delivery": {
-        "version": "V102 commercial (Codex reported production verification)",
-        "commit": "61a3b5815862fa3bb0bf08aabaa0d9eda8f349f2",
+        "version": "V104 commercial (Codex reported production verification)",
+        "commit": "d7ea1ff22712555b57fc68fe1542adc8bb7ec599",
         "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/1",
         "preview": "https://faca01a9-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
         "domain": "https://buildprepkit.com/",
         "previewCommit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0",
         "releaseBranch": "release/build-prep-kit",
-        "cloudflareVersionReported": "c84e1b13",
-        "rollbackVersionReported": "0134667c",
-        "canonicalPages": 67,
-        "calculators": 50,
-        "releaseBranchObservedCommit": "c1c2d2eb5421a23c2ce47e943c02505fd725b5c7"
+        "cloudflareVersionReported": "ee2e6bbe",
+        "rollbackVersionReported": "c84e1b13",
+        "canonicalPages": 118,
+        "calculators": 100,
+        "releaseBranchObservedCommit": "c1c2d2eb5421a23c2ce47e943c02505fd725b5c7",
+        "widgets": 6
       },
       "lastKnownReference": {
         "version": "V3.1",
@@ -28,14 +29,14 @@
       },
       "evidence": {
         "technical": {
-          "date": "2026-12-14",
-          "summary": "V102 exact-head CI success: 110 unit + 164 Chromium; 67 synthetic canonical pages, visual evidence.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49354764630"
+          "date": "2026-12-15",
+          "summary": "V104 exact-head CI success: 165 unit + 276 Chromium; 118 synthetic canonicals. V105 release-helper CI success.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49536051872"
         },
         "deployment": {
-          "date": "2026-12-14",
-          "summary": "Owner-relayed Codex: first attempt 65658fe9 flooring guide HTTP500, restored V97 0134667c, same SHA retry c84e1b13 active 100%, 84 resources, 67 canonical, 50 calculators, 26 sketches, eight categories, CSV/local save and protections checked. Root cause unknown. Independent public retrieval unavailable. GitHub release branch still V97; no ref changes.",
-          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V103-V102-PRODUCTION-AND-SEO-2026-12-14.md"
+          "date": "2026-12-15",
+          "summary": "Owner-relayed Codex: ee2e6bbe active 100%, protected preview 121/121 and production 242/242 HTTP, 100 calculators, 118 canonical, six widgets desktop and external 390 px, CSV/save verified, protection and ads-disabled preserved. V102 rollback c84e1b13. Independent public retrieval unavailable. Release branch still V97.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V106-V104-PRODUCTION-AND-DISTRIBUTION-2026-12-15.md"
         },
         "users": null,
         "monetization": null,
@@ -62,7 +63,7 @@
           },
           "bingIndex": "Homepage live test indexable; old crawl noindex; selected calculators and three new guides discovered, pending crawl.",
           "graphAudit": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49259282892",
-          "latestSitemapPublicCount": 67,
+          "latestSitemapPublicCount": 118,
           "v97IndexNow": {
             "date": "2026-12-13",
             "timeMadrid": "20:41",
@@ -77,6 +78,15 @@
             "submitted": 61,
             "new": 42,
             "modified": 19,
+            "http": 200,
+            "source": "Codex report supplied by owner",
+            "status": "Do not repeat; receipt not indexing."
+          },
+          "v104IndexNow": {
+            "date": "2026-12-15",
+            "submitted": 68,
+            "new": 51,
+            "modified": 17,
             "http": 200,
             "source": "Codex report supplied by owner",
             "status": "Do not repeat; receipt not indexing."
@@ -119,12 +129,18 @@
           "summary": "V104 candidate unchanged and original 441 tests rechecked. Exact 118-route manifest and read-only 242-check production audit prepared; final platform CI 26 + 9 unit and 8 browser checks successful. Proposed 68 IndexNow URLs: 51 new, 17 changed existing. No deployment, notification or third-party publication. Visual mobile widget host requires real narrow-width check.",
           "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V105-V104-RELEASE-HANDOFF-2026-12-15.md",
           "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49540370306"
+        },
+        "v106": {
+          "date": "2026-12-15",
+          "summary": "Reported V104 live, new widgets Pin published, prior calendar intact; no new search report or earned backlinks. Brand Gmail approval blocked. No deployment, notifications or external submissions by ChatGPT.",
+          "pin": "https://es.pinterest.com/pin/240027855141794774/",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V106-V104-PRODUCTION-AND-DISTRIBUTION-2026-12-15.md"
         }
       },
       "next": [
-        "Owner requested continuation after V104; authenticated release handoff V105 prepared. Use exact candidate SHA, protected production-equivalent preview, two-pass HTTP audit (242 checks), actual mobile widget host, rollback on failure; no deployment from ChatGPT. Proposed 68 IndexNow URLs only after confirmed production.",
-        "Verify first social campaign publications when due. For V104 outreach, verify public destinations, use authorized brand sender only, free editorial proposals, no required followed links. No confirmed new backlinks.",
-        "Review Search Console/Bing after reporting dates advance; current factory manifest 67 V102 routes; update only after verified deployment.",
+        "Retain V104 reported production, no redeploy or repeat IndexNow; reconcile release ref only after checking deployment triggers.",
+        "Transfer recovered V100/V102 drafts and V104 outreach material; verify destinations and duplicates, brand-only publishing, free editorial proposals. No acquired backlinks confirmed.",
+        "Review Search Console/Bing after reports advance (Dec 17–21 suggested), compare existing and new routes; latest actual data still V103.",
         "Resolve consent/privacy gates before ad activation."
       ],
       "previousRegistrySnapshot": {
@@ -162,7 +178,7 @@
       "candidate": {
         "branch": "develop/build-toolkit-factory-v104",
         "sha": "d7ea1ff22712555b57fc68fe1542adc8bb7ec599",
-        "status": "Exact candidate CI success: 165 unit, 276 browser; 100 calculators, six compact widgets, 118 synthetic canonical routes. Not deployed.",
+        "status": "Reported deployed 100% by Codex; independent public web retrieval unavailable. Exact development CI successful.",
         "ci": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49536051872",
         "platformCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49536184584"
       },
@@ -265,6 +281,74 @@
         "visualCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49354764630",
         "fallbackCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49330145865",
         "functionalCI": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49354128999"
+      },
+      "previousCommercialV102": {
+        "delivery": {
+          "version": "V102 commercial (Codex reported production verification)",
+          "commit": "61a3b5815862fa3bb0bf08aabaa0d9eda8f349f2",
+          "pullRequest": "https://github.com/osanchez2006/multiweb-lab/pull/1",
+          "preview": "https://faca01a9-multiweb-lab.oscarsnzz2006-0ed.workers.dev/",
+          "domain": "https://buildprepkit.com/",
+          "previewCommit": "2a4e8db7fb902ab0d1af046bd4e84a34481484a0",
+          "releaseBranch": "release/build-prep-kit",
+          "cloudflareVersionReported": "c84e1b13",
+          "rollbackVersionReported": "0134667c",
+          "canonicalPages": 67,
+          "calculators": 50,
+          "releaseBranchObservedCommit": "c1c2d2eb5421a23c2ce47e943c02505fd725b5c7"
+        },
+        "technical": {
+          "date": "2026-12-14",
+          "summary": "V102 exact-head CI success: 110 unit + 164 Chromium; 67 synthetic canonical pages, visual evidence.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49354764630"
+        },
+        "deployment": {
+          "date": "2026-12-14",
+          "summary": "Owner-relayed Codex: first attempt 65658fe9 flooring guide HTTP500, restored V97 0134667c, same SHA retry c84e1b13 active 100%, 84 resources, 67 canonical, 50 calculators, 26 sketches, eight categories, CSV/local save and protections checked. Root cause unknown. Independent public retrieval unavailable. GitHub release branch still V97; no ref changes.",
+          "source": "https://github.com/osanchez2006/multiweb-lab/blob/develop/multiweb-platform/docs/platform/V103-V102-PRODUCTION-AND-SEO-2026-12-14.md"
+        },
+        "search": {
+          "date": "2026-12-14",
+          "google": "Codex report: sitemap 25 discovered read Dec 14; pavers indexed, sand unknown, aggregate cutoff Dec 11; last 24h 2 impressions, 0 clicks, CTR 0%, average position 39.5, pavers USA only.",
+          "bing": "Codex report: sitemap 24 discovered read Dec 13; pavers/sand discovered pending crawl; aggregate and performance processing.",
+          "indexingConfirmed": true,
+          "trafficConfirmed": false,
+          "indexNow": {
+            "date": "2026-12-13",
+            "timeMadrid": "19:33",
+            "submitted": 13,
+            "http": 202,
+            "validation": "pending",
+            "source": "Codex report supplied by owner"
+          },
+          "bingScan": {
+            "pages": 24,
+            "errors": 0,
+            "warnings": 2,
+            "source": "Codex report supplied by owner"
+          },
+          "bingIndex": "Homepage live test indexable; old crawl noindex; selected calculators and three new guides discovered, pending crawl.",
+          "graphAudit": "https://github.com/osanchez2006/multiweb-lab/actions/runs/49259282892",
+          "latestSitemapPublicCount": 67,
+          "v97IndexNow": {
+            "date": "2026-12-13",
+            "timeMadrid": "20:41",
+            "submitted": 9,
+            "http": 200,
+            "source": "Codex V98 report supplied by owner",
+            "status": "Receipt confirmed; actual indexing not established. Do not repeat."
+          },
+          "bingKeywordResearch": "Codex reports query limit again on Dec 14; no new verified volume.",
+          "v102IndexNow": {
+            "date": "2026-12-14",
+            "submitted": 61,
+            "new": 42,
+            "modified": 19,
+            "http": 200,
+            "source": "Codex report supplied by owner",
+            "status": "Do not repeat; receipt not indexing."
+          }
+        }
       }
     },
     {
