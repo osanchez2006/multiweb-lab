@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {compareInUnits} from '../src/lib/ownership-units.ts';import {KM_PER_MILE,US_GALLON_L,UK_GALLON_L} from '../src/lib/travel.ts';import type {Vehicle,Scenario} from '../src/lib/ownership.ts';
+const a:Vehicle={power:'fuel',purchase:20000,resale:8000,upfront:0,finance:0,annualFixed:1200,maintenancePer100:3,fuelUse:6.5,fuelPrice:1.6,electricUse:18,homeRate:.2,publicRate:.5,publicShare:20,chargingLoss:10,electricShare:50};
+const b:Vehicle={...a,power:'electric',purchase:28000,resale:12000,upfront:800,annualFixed:1100,maintenancePer100:2};
+const s:Scenario={years:5,km:15000,currency:'EUR',a,b};
+const near=(x:number,y:number)=>assert.ok(Math.abs(x-y)<1e-7,x+' != '+y);
+for(const units of ['us','uk'] as const)test('equivalent '+units+' ownership costs',()=>{const gallon=units==='us'?US_GALLON_L:UK_GALLON_L,change=(v:Vehicle)=>({...v,maintenancePer100:v.maintenancePer100*KM_PER_MILE,fuelUse:100*gallon/(v.fuelUse*KM_PER_MILE),fuelPrice:units==='us'?v.fuelPrice*gallon:v.fuelPrice,electricUse:100/(v.electricUse*KM_PER_MILE)});const m=compareInUnits(s,'metric'),u=compareInUnits({...s,km:s.km/KM_PER_MILE,a:change(a),b:change(b)},units);near(m.results.a.total,u.results.a.total);near(m.results.b.total,u.results.b.total);near(m.results.equalAnnualKm!,u.results.equalAnnualKm!);});
+test('inactive efficiency inputs ignored by conversion',()=>{const r=compareInUnits({...s,a:{...a,electricUse:0},b:{...b,fuelUse:0}},'metric');near(r.results.a.total,28050);});
