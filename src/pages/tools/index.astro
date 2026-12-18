@@ -1,0 +1,13 @@
+---
+import Page from '../../components/Page.astro';
+import { product } from '../../config';
+---
+<Page title="Tools" description={`Browse the browser-based label and identifier tools in ${product.name}.`}>
+  <h1>Tools</h1>
+  {product.categories.map((category) => {
+    const tools = product.tools.filter((tool) => tool.category === category.id);
+    return tools.length > 0 && <section><h2>{category.title}</h2><ul class="tool-list">
+      {tools.map((tool) => <li class="panel"><a href={`/tools/${tool.slug}/`}>{tool.name}</a><p>{tool.description}</p></li>)}
+    </ul></section>;
+  })}
+</Page>
