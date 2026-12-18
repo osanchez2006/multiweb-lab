@@ -1,0 +1,52 @@
+---
+import { product } from '../config';
+import '../styles.css';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  breadcrumb?: { name: string; path: string }[];
+}
+
+const { title, description, noindex = false, breadcrumb = [] } = Astro.props;
+const canonical = !noindex && Astro.site && new URL(Astro.url.pathname, Astro.site).href;
+const schema = canonical && breadcrumb.length > 1 && {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: breadcrumb.map(({ name, path }, index) => ({
+    '@type': 'ListItem', position: index + 1, name, item: new URL(path, Astro.site).href,
+  })),
+};
+const fullTitle = title === product.name ? title : `${title} | ${product.name}`;
+---
+<!doctype html>
+<html lang={product.language} style={`--brand: ${product.accent}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {!canonical && <meta name="robots" content="noindex, nofollow" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {canonical && <meta property="og:url" content={canonical} />}
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />}
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header>
+      <a class="brand" href="/"><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true" focusable="false"><rect width="38" height="38" rx="8" fill="#204b3c"/><path d="M7 27h6V18H7zm9 0h6V11h-6zm9 0h6V6h-6z" fill="#c6dcc5"/><path d="M7 30h24" stroke="#eac66d" stroke-width="2"/></svg><span>{product.name}</span></a>
+      <nav aria-label="Main"><a href="/tools/" aria-current={Astro.url.pathname.startsWith("/tools/") ? "page" : undefined}>Tools</a><a href="/guide/" aria-current={Astro.url.pathname === "/guide/" ? "page" : undefined}>Guide</a><a href="/privacy/" aria-current={Astro.url.pathname === "/privacy/" ? "page" : undefined}>Privacy</a></nav>
+    </header>
+    <main id="content">
+      {breadcrumb.length > 1 && <nav aria-label="Breadcrumb"><ol class="breadcrumb">
+        {breadcrumb.map(({ name, path }, index) => <li>{index === breadcrumb.length - 1 ? <span aria-current="page">{name}</span> : <a href={path}>{name}</a>}</li>)}
+      </ol></nav>}
+      <slot />
+    </main>
+    <footer><span>Energy Toolkit · Local electricity models</span><a href="/privacy/">Privacy</a>{Astro.site && product.contactEmail && <a href={`mailto:${product.contactEmail}`}>Contact</a>}</footer>
+  </body>
+</html>
