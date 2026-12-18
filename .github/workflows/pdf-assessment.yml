@@ -1,0 +1,27 @@
+name: PDF dependency assessment
+on:
+  push:
+    branches: [develop/pdf-toolkit]
+    paths: ['.github/workflows/pdf-assessment.yml']
+permissions:
+  contents: read
+jobs:
+  assess:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          cp package-lock.json original-lock.json
+          npm install --package-lock-only --ignore-scripts --save-exact pdf-lib@1.17.1
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const a=JSON.parse(fs.readFileSync('original-lock.json')),b=JSON.parse(fs.readFileSync('package-lock.json'));
+          console.log('LOCK_DELTA='+JSON.stringify({changes:Object.fromEntries(Object.entries(b.packages).filter(([k,v])=>JSON.stringify(a.packages[k])!==JSON.stringify(v))),removed:Object.keys(a.packages).filter(k=>!(k in b.packages))}));
+          JS
+          npm audit
+          npm ci --ignore-scripts
+          node --input-type=module -e "import {PDFDocument} from 'pdf-lib';const d=await PDFDocument.create();d.addPage();const b=await d.save();console.log('PDF_TEST', (await PDFDocument.load(b)).getPageCount());"

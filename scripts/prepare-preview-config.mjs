@@ -1,0 +1,3 @@
+import assert from 'node:assert/strict';import {readFile,writeFile,mkdir} from 'node:fs/promises';
+const info=JSON.parse(await readFile('dist/release-info.json','utf8'));assert.equal(info.product,'pdf-toolkit');assert.equal(info.stage,'preview');assert.match(info.commit,/^[a-f0-9]{40}$/);assert.match(await readFile('dist/_headers','utf8'),/X-Robots-Tag: noindex, nofollow/);
+const base=JSON.parse(await readFile('wrangler.jsonc','utf8'));assert.equal(base.name,'multiweb-pdf-toolkit');await mkdir('package',{recursive:true});await writeFile('package/wrangler.preview.json',JSON.stringify({name:base.name+'-preview-'+info.commit.slice(0,7),compatibility_date:base.compatibility_date,workers_dev:true,assets:{directory:'./dist',not_found_handling:'404-page'}},null,2)+'\n');
