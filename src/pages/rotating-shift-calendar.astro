@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Rotating Shift Calendar and Schedule Generator" description="Generate a 4-on, 4-off or custom rotating calendar with days, nights, time zone rules and an ICS export." active="tools">
+  <section class="hero compact"><div class="shell"><h1>Rotating shift calendar</h1><p>Generate a 4-on, 4-off schedule or write your own cycle of day, night and rest days.</p><div class="actions"><a class="button" href="/planner/#rotation">Set up a rotation</a></div></div></section>
+  <article class="shell section article group">
+    <h2>Find the first day of your cycle</h2>
+    <p>Set the anchor date to the day that should show the first symbol of your pattern. For 4-on, 4-off days, use DDDDOOOO. For four days, four off, four nights, four off, use DDDDOOOONNNNOOOO. Keep the same anchor when viewing later months.</p>
+    <h2>How the planner assigns shifts</h2>
+    <p>The planner counts calendar days from the anchor and uses the remainder after dividing by your cycle length. This lets a shift cycle continue across month and year boundaries. An anchor of February 27, 2024 with DDDDOOOO gives day shifts from February 27 through March 1, then four rest days.</p>
+    <h2>Overnight and daylight saving</h2>
+    <p>An earlier end time finishes on the following date. In elapsed mode, a wall-clock change can lengthen or shorten the recorded duration. A skipped clock time is flagged in the planner.</p>
+    <h2>Bring your shifts to another calendar</h2>
+    <p>Download ICS for the displayed month. Wall-clock mode exports floating times that follow the receiving calendar’s local clock. Elapsed mode exports fixed UTC instants calculated from the selected zone. The calendar event spans the whole planned shift, including breaks.</p>
+    <p><a href="/timesheet-calculator/">Record actual hours against your plan</a> · <a href="/tools/time-duration-calculator/">Check a shift across a clock change</a></p>
+  </article>
+</Base>

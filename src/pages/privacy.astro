@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { indexable } from '../lib/site';
+const owner = indexable ? process.env.WORK_TOOLKIT_OWNER : undefined;
+const contact = indexable ? process.env.WORK_TOOLKIT_CONTACT : undefined;
+---
+<Base title="Privacy and local storage" description="Learn which data Work Toolkit stores in your browser and how to manage and back up your shift records.">
+  <section class="hero compact"><div class="shell"><h1>Privacy and local storage</h1><p>Work Toolkit calculates and saves your workspace on your device.</p></div></section>
+  <article class="shell section article group">
+    <h2>Your saved workspace</h2>
+    <p>The shift planner stores the dates, shift times, unpaid breaks, time zone and pay settings you enter in local storage for this browser and site address. Standalone calculators clear when you reload. The application has no account, cloud sync, advertising code or analytics script.</p>
+    <p>Clearing site data, switching browsers, or changing the site address can remove access to a workspace. Use the planner’s JSON backup before switching. Browser profiles shared with other people can expose locally saved data.</p>
+    <h2>Files you download</h2>
+    <p>CSV files can include actual work hours. JSON backups include pay settings and all saved shifts. ICS includes planned shifts for the displayed month. These files stay on your device until you share or import them elsewhere.</p>
+    <h2>Hosting</h2>
+    <p>Cloudflare serves the app and receives routine HTTP request information, such as an IP address. The app does not send work entries to a server. <a href="https://www.cloudflare.com/privacypolicy/" rel="external">Cloudflare privacy policy</a>.</p>
+    {owner && <p>Site operator: {owner}.</p>}
+    {contact && <p><a href={`mailto:${contact}`}>Contact the site operator</a>.</p>}
+    <p><a href="/planner/">Return to the shift planner</a></p>
+  </article>
+</Base>

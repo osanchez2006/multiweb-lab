@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import { tools } from '../../lib/content';
+---
+<Base title="Work Time and Shift Tools" description="Browse free time duration, work hours, decimal time and overtime calculators, and a rotating shift planner." active="tools">
+  <section class="hero compact"><div class="shell"><h1>Work time tools</h1><p>Calculate one shift or keep a month of planned and actual work together.</p></div></section>
+  <section class="shell section group-lg" aria-labelledby="planning-tools">
+    <h2 id="planning-tools">Planning and tracking</h2>
+    <div class="tiles">
+      <a class="card tile" href="/planner/"><h3>Shift planner</h3><p>Build a rotation, log actual shifts and compare your results.</p></a>
+      <a class="card tile" href="/rotating-shift-calendar/"><h3>Rotating shift calendar</h3><p>Learn how to anchor a 4-on, 4-off rotation and export its shifts.</p></a>
+      <a class="card tile" href="/timesheet-calculator/"><h3>Timesheet calculator</h3><p>Open your timesheet and see how weekly and monthly totals are calculated.</p></a>
+    </div>
+  </section>
+  <section class="shell section group-lg" aria-labelledby="calculation-tools">
+    <h2 id="calculation-tools">Time calculations</h2>
+    <div class="tiles">{tools.map(tool => <a class="card tile" href={'/tools/' + tool.slug + '/'}><h3>{tool.title}</h3><p>{tool.description}</p></a>)}</div>
+  </section>
+</Base>

@@ -1,0 +1,14 @@
+---
+---
+<div class="form-grid" data-elapsed hidden>
+  <label>Time zone
+    <input name="zone" value="UTC" list="time-zones" autocomplete="off" spellcheck="false" maxlength="81" required />
+    <small>Enter an IANA zone such as Europe/Madrid.</small>
+  </label>
+  <label>If a clock time repeats
+    <select name="fold"><option value="earlier">Use its first occurrence</option><option value="later">Use its second occurrence</option></select>
+  </label>
+</div>
+<datalist id="time-zones">
+  {['UTC', 'Europe/London', 'Europe/Madrid', 'America/New_York', 'America/Los_Angeles', 'America/Chicago', 'Asia/Kolkata', 'Asia/Tokyo', 'Australia/Sydney', 'Pacific/Auckland'].map(zone => <option value={zone} />)}
+</datalist>

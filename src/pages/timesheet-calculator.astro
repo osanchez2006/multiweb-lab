@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Timesheet Calculator" description="Record actual work hours and breaks, calculate weekly overtime, and compare your worked time with a rotating schedule." active="tools">
+  <section class="hero compact"><div class="shell"><h1>Timesheet calculator</h1><p>Log actual hours, compare them with planned hours and calculate weekly overtime.</p><div class="actions"><a class="button" href="/planner/#actual-shift">Open actual shift log</a></div></div></section>
+  <article class="shell section article group">
+    <h2>Build your timesheet</h2>
+    <p>Open the planner, choose a date, and enter the actual start and finish. Enter unpaid breaks in whole minutes separated by commas. Use “Copy planned times” when the shift went as scheduled. Save the actual shift to include it in the summaries.</p>
+    <h2>How the totals work</h2>
+    <p>Net time is elapsed or wall-clock time less unpaid breaks. The variance compares logs with the plan for those same dates. Dates without a log do not count as missed work. Overnight shifts are assigned to their starting date throughout the timesheet.</p>
+    <p>The overtime estimate uses actual net hours and a Monday–Sunday week. If a month starts in the middle of a week, shifts logged in the previous month still count toward that week's threshold. Currency, hourly rate and multiplier are settings you supply.</p>
+    <h2>Worked example</h2>
+    <p>If a planned shift is 08:00–16:00 with 30 minutes unpaid, the target is 7:30. An actual shift of 08:05–16:30 with 30 minutes unpaid totals 7:55, a difference of +0:25.</p>
+    <h2>Export or review</h2>
+    <p>Export the visible month to CSV for spreadsheets, print a report, or keep a JSON backup of your full workspace. Overtime estimates use one user-defined weekly threshold. They omit deductions and local requirements.</p>
+    <p><a href="/tools/work-hours-calculator/">Calculate one shift and its breaks</a> · <a href="/tools/overtime-calculator/">Estimate overtime for a known total</a></p>
+  </article>
+</Base>
