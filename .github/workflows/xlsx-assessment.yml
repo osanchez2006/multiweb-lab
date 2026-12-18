@@ -1,0 +1,28 @@
+name: Data XLSX dependency assessment (no deployment)
+on:
+  push:
+    branches: [develop/data-toolkit]
+    paths: ['.github/workflows/xlsx-assessment.yml']
+permissions:
+  contents: read
+jobs:
+  assess:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: |
+          cp package-lock.json original-lock.json
+          npm install --package-lock-only --ignore-scripts --save-exact read-excel-file@9.3.22
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const a=JSON.parse(fs.readFileSync('original-lock.json')),b=JSON.parse(fs.readFileSync('package-lock.json'));
+          const changes=Object.fromEntries(Object.entries(b.packages).filter(([k,v])=>JSON.stringify(a.packages[k])!==JSON.stringify(v)));
+          console.log('LOCK_DELTA='+JSON.stringify({changes,removed:Object.keys(a.packages).filter(k=>!(k in b.packages))}));
+          JS
+          npm audit
+          npm ci --ignore-scripts
+          node --input-type=module -e "import * as p from 'read-excel-file/node'; console.log('XLSX_EXPORTS='+Object.keys(p).join(','))"

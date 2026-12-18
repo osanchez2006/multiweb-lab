@@ -1,0 +1,45 @@
+name: Data Toolkit verification
+on:
+  push:
+    branches: [develop/data-toolkit]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MULTIWEB_STAGE: preview
+      ASTRO_TELEMETRY_DISABLED: '1'
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+      - run: npx playwright install --with-deps chromium
+      - name: Generate independent synthetic XLSX fixtures
+        run: |
+          python -m pip install --disable-pip-version-check openpyxl==3.1.5 XlsxWriter==3.2.5 et-xmlfile==2.0.0
+          python tests/fixtures/generate_workbooks.py
+      - run: npm run test:e2e
+      - run: npm audit
+      - run: npx wrangler deploy --dry-run
+      - name: Package verified preview without deployment
+        run: |
+          grep -q 'X-Robots-Tag: noindex, nofollow' dist/_headers
+          test ! -f dist/ads.txt
+          mkdir -p package
+          git rev-parse HEAD > package/SOURCE-COMMIT.txt
+          node scripts/prepare-preview-config.mjs
+          (cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum) > package/SHA256SUMS.txt
+          (cd dist && zip -q -r ../package/data-preview.zip .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data-preview
+          path: package/
+          retention-days: 7
+          if-no-files-found: error

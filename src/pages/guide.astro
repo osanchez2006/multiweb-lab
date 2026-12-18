@@ -1,0 +1,23 @@
+---
+import Page from '../components/Page.astro';
+---
+<Page title="Compare CSV and Excel tables by identifier" description="Learn how to prepare two tables, match exact identifiers, resolve duplicates, interpret changes and safely download a cleaned copy.">
+  <h1>Compare two versions of a table</h1>
+  <p>Use this workflow for inventory snapshots, product catalogues or other simple tables where one column or a combination of up to three columns uniquely identifies a record. Work with copies, especially when your original workbook contains formulas.</p>
+  <h2>1. Prepare your inputs</h2>
+  <p>Put field names in the first row. Both versions must have the same column names, although the columns and records may appear in a different order. Choose a delimiter for each CSV when the files use different separators, or a sheet number before loading a values-only XLSX file. For example, warehouse and SKU together can identify an inventory row even if a SKU appears in multiple warehouses. Every selected key component must be nonblank. Composite report identifiers are JSON array strings, in the chosen column order. Identifiers are compared as exact text: 001 and 1 are different. If Excel stores 001 only as a custom number format, convert identifiers to text before exporting your copy.</p>
+  <h2>2. Find ambiguous identifiers</h2>
+  <p>Run Find duplicates and inspect blank keys. Two records with the same identifier cannot be matched reliably. Review the original records before choosing a first- or last-record cleanup policy. A later row is not necessarily more recent unless you know how the file is sorted.</p>
+  <h2>3. Compare the versions</h2>
+  <p>For example, consider these inventory snapshots:</p>
+  <div class="report-table" tabindex="0" role="region" aria-label="Example inventory comparison">
+    <table><caption>Original and updated quantities</caption><thead><tr><th scope="col">ID</th><th scope="col">Original</th><th scope="col">Updated</th><th scope="col">Expected result</th></tr></thead>
+      <tbody><tr><td>001</td><td>2</td><td>3</td><td>Changed</td></tr><tr><td>002</td><td>4</td><td>Not present</td><td>Removed</td></tr><tr><td>003</td><td>Not present</td><td>1</td><td>Added</td></tr><tr><td>004</td><td>5</td><td>5</td><td>Unchanged</td></tr></tbody></table>
+  </div>
+  <p>The tool reports record counts, not a financial or operational audit. A changed record can have several changed cells. The on-screen preview is intentionally bounded; download the report for the complete result within the export limits.</p>
+  <h2>4. Save a separate report or cleaned copy</h2>
+  <p>JSON retains the exact CSV text and normalized XLSX values. CSV exports protect potentially formula-like text by adding an apostrophe. Import identifiers as text in your spreadsheet application and check the resulting values. The workspace never overwrites your original file.</p>
+  <h2>What this tool does not support</h2>
+  <p>It does not evaluate formulas, edit full workbooks, preserve styling, match similar spellings or repair damaged files. Merged cells, external relationships, macros and unsupported archives are rejected. The workspace supports up to 100,000 data records subject to the stated cell, character and file-size limits. Smaller practical limits may apply on slower devices.</p>
+  <p><a class="call" href="/tools/csv-compare/">Open data workspace</a></p>
+</Page>
