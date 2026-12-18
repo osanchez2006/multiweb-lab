@@ -1,0 +1,34 @@
+{
+  "slug": "cut-toolkit",
+  "workerName": "multiweb-cut-toolkit",
+  "name": "Cut Toolkit",
+  "language": "en",
+  "accent": "#785634",
+  "content": "demo",
+  "description": "Plan linear material cuts from available stock, compare purchase cost and material use, and identify reusable remnants locally.",
+  "origin": null,
+  "operator": null,
+  "contactEmail": null,
+  "storageSuffix": "cut-toolkit",
+  "categories": [
+    {
+      "id": "linear",
+      "title": "Linear material planning"
+    }
+  ],
+  "tools": [
+    {
+      "slug": "linear-cut-planner",
+      "category": "linear",
+      "name": "Linear cut planner",
+      "description": "Allocate required lengths to finite existing and purchasable stock, including explicit kerf and trim allowances."
+    }
+  ],
+  "adsense": {
+    "publisher": null,
+    "sellerVerification": false
+  },
+  "consent": {
+    "mode": "off"
+  }
+}

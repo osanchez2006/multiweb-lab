@@ -1,0 +1,52 @@
+---
+import { product } from '../config';
+import '../styles.css';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  breadcrumb?: { name: string; path: string }[];
+}
+
+const { title, description, noindex = false, breadcrumb = [] } = Astro.props;
+const canonical = !noindex && Astro.site && new URL(Astro.url.pathname, Astro.site).href;
+const schema = canonical && breadcrumb.length > 1 && {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: breadcrumb.map(({ name, path }, index) => ({
+    '@type': 'ListItem', position: index + 1, name, item: new URL(path, Astro.site).href,
+  })),
+};
+const fullTitle = title === product.name ? title : `${title} | ${product.name}`;
+---
+<!doctype html>
+<html lang={product.language} style={`--brand: ${product.accent}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    {!canonical && <meta name="robots" content="noindex, nofollow" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    {canonical && <meta property="og:url" content={canonical} />}
+    {schema && <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />}
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header>
+      <a class="brand" href="/"><svg class="brand-mark" width="38" height="38" viewBox="0 0 38 38" aria-hidden="true" focusable="false"><rect width="38" height="38" rx="8" fill="#303a37"/><path d="M7 12h24v13H7z" fill="#d2c7af"/><path d="M7 12h10v13H7z" fill="#e1a56e"/><path d="M18 10v17M25 10v17" stroke="#303a37" stroke-width="2"/><path d="M8 30v-3m5 3v-3m5 3v-3m5 3v-3m5 3v-3" stroke="#f8f3e7" stroke-width="1"/></svg><span>{product.name}</span></a>
+      <nav aria-label="Main"><a href="/tools/" aria-current={Astro.url.pathname.startsWith("/tools/") ? "page" : undefined}>Tools</a><a href="/guide/" aria-current={Astro.url.pathname === "/guide/" ? "page" : undefined}>Guide</a><a href="/privacy/" aria-current={Astro.url.pathname === "/privacy/" ? "page" : undefined}>Privacy</a></nav>
+    </header>
+    <main id="content">
+      {breadcrumb.length > 1 && <nav aria-label="Breadcrumb"><ol class="breadcrumb">
+        {breadcrumb.map(({ name, path }, index) => <li>{index === breadcrumb.length - 1 ? <span aria-current="page">{name}</span> : <a href={path}>{name}</a>}</li>)}
+      </ol></nav>}
+      <slot />
+    </main>
+    <footer><span>Cut Toolkit · Linear material planning</span><a href="/privacy/">Privacy</a>{Astro.site && product.contactEmail && <a href={`mailto:${product.contactEmail}`}>Contact</a>}</footer>
+  </body>
+</html>
